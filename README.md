@@ -47,6 +47,8 @@ npm start
 | **RPG Maker MZ** | `.rmmzsave` | Pako Deflate (text & binary) | Full Read / Write |
 | **RPG Maker MV** | `.rpgsave` | LZ-String Base64 | Full Read / Write |
 | **RPG Maker VX Ace / VX / XP** | `.rvdata2`, `.rvdata`, `.rxdata` | Ruby Marshal 4.8 binary | Full Read / Write |
+| **RPG Maker 2000 / 2003** | `.lsd` | LCF binary chunks | Full Read / Write |
+| **Generic Saves** | `.json`, `.gz`, `.xml`, Base64 / Zlib | Auto-detected | Full Read / Write |
 | **Database Tables** | `Weapons`, `Armors`, `Items`, `Skills`, `Enemies`, `Classes`, `Actors`, `System.json` | JSON | Multi-file Read / Write |
 | **WOLF RPG Editor** | `.sav` | Binary header | Header Inspection |
 
@@ -64,10 +66,14 @@ npm start
   - `Safe Unlock All (No Key Items)` — skips event/quest items (`イベント用ダミー`, `イベントアイテム`, `貴重品`, `★`, `itypeId` 3/4) and respects `<Max Item: N>`
   - `Max All Party & Inventory` (`Ctrl+Shift+G`)
 - **Safety Controls:** Clickable `CHANGES` drawer, one-click `Revert All`, raw `.bak` backup download, decrypted JSON export, and confirmation modals for destructive actions.
+- **Review Diff & Auto `.bak`:** `Review Diff` modal lists every changed path with per-row `Revert`, validates the save and checks the export round-trip before download, and auto-downloads the original `.bak` backup.
+- **`Help (?)` Quick Guide:** Closed by default. Covers save folder locations (`save/` for MZ, `www/save/` for MV, game root for VX Ace / VX / XP / `.lsd`), loading `Items.json` / `Weapons.json` / `System.json` for names, restoring from `.bak` (remove the `.bak` suffix), and shortcuts.
+- **Utility Motion:** Transitions stay at 110–170ms with custom easing, GPU-only `opacity` / `transform`, interruptible CSS transitions, and full `prefers-reduced-motion` support. See `docs/motion-audit-report.html`.
 
 ### 2. Database Modder
 - **Multi-File Drag & Drop:** Drop multiple `.json` tables (`Weapons.json`, `Armors.json`, `Items.json`, `Skills.json`, `Enemies.json`, `Classes.json`, `Actors.json`, `System.json`) at once.
 - **Smart Content Detection:** Identifies table types by schema even when files are renamed, and safely skips unsupported tables.
+- **Click-Anywhere Dropzone:** The empty Database Modder panels open the file picker on click (and accept drag & drop), same as the Save Editor dropzone.
 - **Batch Actions & Exports:** Per-category presets (max stats, zero price/weight, infinite items, 0 MP/TP, 100% enemy drops, fast EXP curves), per-entry or full-file revert, and `Download All Modified`.
 
 ---
@@ -94,7 +100,9 @@ npm start
 ## Project Structure & Development
 
 - `builder_promax.js` — True source generator that builds `index.html` and syncs SHA-256 CSP hashes into `server.js` and `functions/_middleware.js`
+- `src/save_formats.js` — Unified save parser/serializer, diff, and validator for all supported formats
 - `ruby_marshal.js`, `pako.min.js` — Client-side Ruby Marshal 4.8 and zlib/deflate codecs
+- `docs/motion-audit-report.html` — Self-contained motion audit report (open directly in a browser)
 - `manifest.webmanifest`, `sw.js` — Offline PWA manifest and Service Worker cache
 - `server.js`, `run-server.bat` — Hardened local static HTTP server (`127.0.0.1`)
 - `privacy.html`, `terms.html` — Local privacy & backup documentation pages
@@ -104,7 +112,7 @@ npm start
 # Build index.html and sync CSP hashes
 npm run build
 
-# Build and run all 18 tests (unit + integration + E2E)
+# Build and run all 27 tests (unit + integration + E2E)
 npm run verify
 
 # Run test levels individually

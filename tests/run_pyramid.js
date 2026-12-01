@@ -32,8 +32,10 @@ async function run() {
     console.log('--- 🔺 [LEVEL 1: UNIT TESTS] (Fast & Isolated) ---');
     const rubyMarshalTests = require(path.join(__dirname, 'unit/ruby_marshal.test.js'));
     const compressionTests = require(path.join(__dirname, 'unit/compression.test.js'));
+    const saveFormatsTests = require(path.join(__dirname, 'unit/save_formats.test.js'));
     await rubyMarshalTests(it);
     await compressionTests(it);
+    await saveFormatsTests(it);
     console.log('');
   }
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'saveedit-offline-v1';
+const CACHE_NAME = 'saveedit-offline-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -9,14 +9,8 @@ const CORE_ASSETS = [
   './pako.min.js',
   './ruby_marshal.js',
   './assets/system.css',
-  './assets/ui/cards.css',
-  './assets/motion/motion.css',
-  './assets/backgrounds/backgrounds.css',
   './assets/layout/layout.css',
-  './assets/icons/icon.css',
-  './assets/system.js',
-  './assets/motion/motion.js',
-  './assets/layout/layout.js'
+  './assets/system.js'
 ];
 
 self.addEventListener('install', (e) => {

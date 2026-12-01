@@ -5,6 +5,7 @@ const vm = require('vm');
 const pako = require(path.resolve(__dirname, '../../pako.min.js'));
 const LZString = require(path.resolve(__dirname, '../../node_modules/lz-string/libs/lz-string.min.js'));
 const { RubyMarshal } = require(path.resolve(__dirname, '../../ruby_marshal.js'));
+const SaveFormats = require(path.resolve(__dirname, '../../src/save_formats.js'));
 
 const htmlPath = path.resolve(__dirname, '../../index.html');
 const htmlContent = fs.readFileSync(htmlPath, 'utf8');
@@ -16,6 +17,7 @@ function createDomSandbox() {
   const sectionPanels = [];
   const dbCatBtns = [];
   let lastCreatedBlob = null;
+  const createdBlobs = [];
 
   function makeElement(id = '', tagName = 'DIV') {
     const classSet = new Set();
@@ -123,14 +125,17 @@ function createDomSandbox() {
     pako,
     LZString,
     RubyMarshal,
+    SaveFormats,
     FileReader: MockFileReader,
     TextDecoder,
+    TextEncoder,
     Uint8Array,
     Blob: class {
       constructor(parts, opts) {
         this.parts = parts;
         this.opts = opts;
         lastCreatedBlob = this;
+        createdBlobs.push(this);
       }
     },
     URL: { createObjectURL: () => 'blob:mock', revokeObjectURL: () => {} },
@@ -140,11 +145,12 @@ function createDomSandbox() {
     console
   };
 
-  const appScript = new vm.Script(scriptMatches[3][1], { filename: 'app_main.js' });
+  const inlineScripts = scriptMatches.filter(m => m[1] && m[1].trim().length > 0);
+  const appScript = new vm.Script(inlineScripts[inlineScripts.length - 1][1], { filename: 'app_main.js' });
   const ctx = vm.createContext(sandbox);
   appScript.runInContext(ctx);
 
-  return { sandbox, elementsById, tabBtns, dbCatBtns, getLastBlob: () => lastCreatedBlob };
+  return { sandbox, elementsById, tabBtns, dbCatBtns, getLastBlob: () => lastCreatedBlob, getCreatedBlobs: () => createdBlobs };
 }
 
 module.exports = async function runDomMockIntegrationTests(it) {
@@ -496,5 +502,157 @@ module.exports = async function runDomMockIntegrationTests(it) {
     assert.strictEqual(jpExport.party._items[51], 1, 'Safe Unlock must respect <Max Item: 1> instead of 99');
     assert.strictEqual(jpExport.party._items[55], 99, 'Regular Japanese item without Max tag unlocks to 99');
     assert.strictEqual(jpExport.party._items[101], undefined, 'Safe Unlock must skip イベント用ダミー');
+  });
+
+  await it('DOM Integration: Review Diff modal, auto .bak backup, .lsd round-trip, and #save-error-banner', async () => {
+    const { elementsById, getLastBlob, getCreatedBlobs } = createDomSandbox();
+
+    // 1. Before load, #btn-open-diff must be hidden
+    assert.strictEqual(elementsById['btn-open-diff'].style.display, 'none', 'Review Diff must be hidden before loading a save');
+
+    // 2. Empty and corrupt files show #save-error-banner without alert()
+    elementsById['file-input'].onchange({
+      target: { files: [{ name: 'empty.rmmzsave', _buffer: new Uint8Array(0) }] }
+    });
+    await new Promise(r => setImmediate(r));
+    assert.strictEqual(elementsById['save-error-banner'].style.display, 'flex', 'Empty file must show #save-error-banner');
+    assert.ok(elementsById['save-error-banner-msg'].textContent.toLowerCase().includes('empty'), 'Error banner must describe empty file');
+
+    elementsById['btn-dismiss-save-error'].click();
+    assert.strictEqual(elementsById['save-error-banner'].style.display, 'none', 'Dismiss button must hide #save-error-banner');
+
+    elementsById['file-input'].onchange({
+      target: { files: [{ name: 'corrupt.rmmzsave', _buffer: Buffer.from('not-valid-zlib', 'utf8') }] }
+    });
+    await new Promise(r => setImmediate(r));
+    assert.strictEqual(elementsById['save-error-banner'].style.display, 'flex', 'Corrupt file must show #save-error-banner');
+
+    // 3. Load a valid .rmmzsave, modify Gold, open #diff-modal, verify diff & per-row Revert, then verify #chk-auto-backup
+    const baseSave = {
+      party: { _gold: 500, _items: { 1: 3 } },
+      actors: { _data: [null, { _name: 'Hero', _classId: 1, _level: 10, _hp: 200, _mp: 50 }] }
+    };
+    const origBuf = Buffer.from(pako.deflate(JSON.stringify(baseSave), { to: 'string', level: 1 }), 'utf8');
+    elementsById['file-input'].onchange({
+      target: { files: [{ name: 'diff_test.rmmzsave', _buffer: origBuf }] }
+    });
+    await new Promise(r => setImmediate(r));
+
+    assert.strictEqual(elementsById['save-error-banner'].style.display, 'none', 'Valid load must clear #save-error-banner');
+    assert.strictEqual(elementsById['btn-open-diff'].style.display, '', 'Review Diff must be visible after load');
+    assert.strictEqual(elementsById['chk-auto-backup'].checked, true, '#chk-auto-backup must default to checked');
+
+    elementsById['btn-gold-add-10k'].click();
+    elementsById['btn-open-diff'].click();
+    assert.strictEqual(elementsById['diff-modal'].style.display, 'flex', 'Clicking #btn-open-diff must open #diff-modal');
+    assert.ok(elementsById['diff-modal-summary'].textContent.includes('1 change'), 'Diff modal summary must report 1 change, got: ' + elementsById['diff-modal-summary'].textContent + ' | rows=' + elementsById['diff-modal-tbody'].children.map(r => r.innerHTML).join(' ; '));
+    assert.strictEqual(elementsById['diff-modal-tbody'].children.length, 1, 'Diff modal table must list 1 changed row');
+    assert.ok(elementsById['diff-modal-tbody'].children[0].innerHTML.includes('party._gold'), 'Diff row must show party._gold');
+
+    // Revert via per-row Revert button in modal
+    const rowTdAction = elementsById['diff-modal-tbody'].children[0].children[0];
+    const rowRevertBtn = rowTdAction.children[0];
+    rowRevertBtn.click();
+    assert.strictEqual(Number(elementsById['quick-gold-input'].value), 500, 'Per-row Revert must restore Gold to 500');
+    assert.ok(elementsById['diff-modal-summary'].textContent.includes('0 changes'), 'Diff modal must refresh to 0 changes');
+
+    // Re-apply change and download via #btn-modal-download with #chk-auto-backup checked
+    elementsById['btn-gold-add-10k'].click();
+    const blobsBefore = getCreatedBlobs().length;
+    elementsById['btn-modal-download'].click();
+    const newBlobs = getCreatedBlobs().slice(blobsBefore);
+    assert.strictEqual(newBlobs.length, 2, 'Auto-backup enabled must emit 2 blobs (.bak + edited save)');
+    assert.strictEqual(newBlobs[0].opts.type, 'application/octet-stream', 'First blob must be raw .bak');
+    assert.deepStrictEqual(Buffer.from(newBlobs[0].parts[0]), origBuf, 'First blob must be pristine original rawBytes');
+    const editedExport = JSON.parse(pako.inflate(newBlobs[1].parts[0], { to: 'string' }));
+    assert.strictEqual(editedExport.party._gold, 10500, 'Second (last) blob must be edited save');
+    assert.strictEqual(elementsById['diff-modal'].style.display, 'none', 'Diff modal must close after download');
+
+    // 4. Load & round-trip an RPG Maker 2000/2003 (.lsd) file in DOM
+    function encBer(n) {
+      if (n === 0) return Buffer.from([0]);
+      const out = [n & 0x7f];
+      n = Math.floor(n / 128);
+      while (n > 0) { out.push((n & 0x7f) | 0x80); n = Math.floor(n / 128); }
+      out.reverse();
+      return Buffer.from(out);
+    }
+    function mkChunk(id, buf) { return Buffer.concat([encBer(id), encBer(buf.length), buf]); }
+    const lsdHeader = Buffer.from([0x0b, 0x4c, 0x63, 0x66, 0x53, 0x61, 0x76, 0x65, 0x44, 0x61, 0x74, 0x61]);
+    const actorSub = Buffer.concat([mkChunk(0x01, Buffer.from('Alex', 'utf8')), mkChunk(0x1f, encBer(5)), mkChunk(0x47, encBer(100)), mkChunk(0x48, encBer(20)), Buffer.from([0x00])]);
+    const actorsChunk = mkChunk(0x6c, Buffer.concat([encBer(1), encBer(1), actorSub]));
+    const invChunk = mkChunk(0x6d, Buffer.concat([mkChunk(0x15, encBer(750)), Buffer.from([0x00])]));
+    const lsdBuf = new Uint8Array(Buffer.concat([lsdHeader, actorsChunk, invChunk, Buffer.from([0x00])]));
+
+    elementsById['file-input'].onchange({
+      target: { files: [{ name: 'Save01.lsd', _buffer: lsdBuf }] }
+    });
+    await new Promise(r => setImmediate(r));
+    assert.strictEqual(elementsById['label-format'].textContent, 'RPG Maker 2000/2003 (.lsd)');
+    assert.strictEqual(Number(elementsById['quick-gold-input'].value), 750);
+
+    elementsById['btn-gold-add-10k'].click();
+    elementsById['btn-review-download'].click();
+    const lsdExportBytes = getLastBlob().parts[0];
+    const lsdReparsed = SaveFormats.parseSaveData(lsdExportBytes, 'Save01.lsd', { pako, LZString, RubyMarshal });
+    assert.strictEqual(lsdReparsed.root.party._gold, 10750, '.lsd Gold edit must round-trip cleanly');
+    assert.strictEqual(lsdReparsed.root.actors._data[1]._name, 'Alex', '.lsd Actor name must remain intact');
+  });
+
+  await it('DOM Integration: Help (?) modal lifecycle, dropzone .drag-over class, and motion/reduced-motion CSS contracts', async () => {
+    assert.ok(htmlContent.includes('id="btn-open-help"'), 'index.html must include Help (?) trigger button');
+    assert.ok(htmlContent.includes('id="help-modal"'), 'index.html must include #help-modal');
+    assert.ok(/id="help-modal"[^>]*style="display:none;"/.test(htmlContent), '#help-modal must be hidden by default');
+    ['save/', 'www/save/', 'Items.json', 'Weapons.json', 'System.json', '.bak', 'Ctrl+Shift+G', 'Esc'].forEach(token => {
+      assert.ok(htmlContent.includes(token), `Help modal must document ${token}`);
+    });
+    assert.ok(htmlContent.includes('@media (prefers-reduced-motion: reduce)'), 'index.html must handle prefers-reduced-motion');
+    assert.ok(htmlContent.includes('--ease-ui'), 'index.html must define --ease-ui');
+    assert.ok(htmlContent.includes('@starting-style'), 'index.html must use @starting-style for progressive entry');
+
+    const layoutCss = fs.readFileSync(path.resolve(__dirname, '../../assets/layout/layout.css'), 'utf8');
+    assert.ok(!layoutCss.includes('ly-pulse'), 'layout.css must not contain infinite ly-pulse animation');
+
+    const { elementsById } = createDomSandbox();
+    const btnHelp = elementsById['btn-open-help'];
+    const helpModal = elementsById['help-modal'];
+    const btnHelpClose = elementsById['btn-help-close'];
+
+    assert.notStrictEqual(helpModal.style.display, 'flex', '#help-modal must not auto-open on initial load');
+    assert.strictEqual(helpModal.classList.contains('is-open'), false, '#help-modal must not have is-open on load');
+
+    btnHelp.click();
+    assert.strictEqual(helpModal.style.display, 'flex', 'Clicking #btn-open-help must open #help-modal');
+    assert.strictEqual(btnHelp.getAttribute('aria-expanded'), 'true', 'Opening Help modal must set aria-expanded="true"');
+
+    btnHelpClose.click();
+    assert.strictEqual(helpModal.style.display, 'none', 'Clicking #btn-help-close must close #help-modal');
+    assert.strictEqual(btnHelp.getAttribute('aria-expanded'), 'false', 'Closing Help modal must set aria-expanded="false"');
+
+    btnHelp.click();
+    assert.strictEqual(helpModal.style.display, 'flex', 'Help modal must reopen cleanly');
+    helpModal.onclick({ target: helpModal });
+    assert.strictEqual(helpModal.style.display, 'none', 'Clicking Help modal backdrop must close #help-modal');
+
+    const dropzone = elementsById['dropzone'];
+    dropzone.ondragover({ preventDefault: () => {} });
+    assert.strictEqual(dropzone.classList.contains('drag-over'), true, 'dropzone dragover must add .drag-over');
+    assert.strictEqual(dropzone.style.borderColor, undefined, 'dropzone dragover must not set inline borderColor');
+    dropzone.ondragleave();
+    assert.strictEqual(dropzone.classList.contains('drag-over'), false, 'dropzone dragleave must remove .drag-over');
+
+    const dataDropzone = elementsById['data-dropzone'];
+    dataDropzone.ondragover({ preventDefault: () => {} });
+    assert.strictEqual(dataDropzone.classList.contains('drag-over'), true, 'data-dropzone dragover must add .drag-over');
+    dataDropzone.ondragleave();
+    assert.strictEqual(dataDropzone.classList.contains('drag-over'), false, 'data-dropzone dragleave must remove .drag-over');
+
+    // Database Modder empty area click-to-open
+    elementsById['btn-mode-db'].click();
+    elementsById['db-multi-file-input'].clicked = false;
+    const dbDetailDrop = elementsById['db-detail-empty-dropzone'];
+    assert.ok(dbDetailDrop, 'Database Modder empty detail dropzone must exist');
+    dbDetailDrop.onclick({ target: dbDetailDrop });
+    assert.strictEqual(elementsById['db-multi-file-input'].clicked, true, 'Clicking Database Modder empty area must open file picker');
   });
 };

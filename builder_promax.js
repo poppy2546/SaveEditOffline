@@ -5,9 +5,10 @@ const crypto = require('crypto');
 const pakoCode = fs.readFileSync(path.join(__dirname, 'pako.min.js'), 'utf8');
 const lzCode = fs.readFileSync(path.join(__dirname, 'node_modules/lz-string/libs/lz-string.min.js'), 'utf8');
 const rubyMarshalCode = fs.readFileSync(path.join(__dirname, 'ruby_marshal.js'), 'utf8');
+const saveFormatsCode = fs.readFileSync(path.join(__dirname, 'src/save_formats.js'), 'utf8');
 
 let htmlContent = `<!DOCTYPE html>
-<html lang="en" data-type="software" data-radius="sharp" data-ground="sand" data-motion>
+<html lang="en" data-type="software" data-radius="sharp" data-ground="sand">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -19,8 +20,8 @@ let htmlContent = `<!DOCTYPE html>
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <meta name="theme-color" content="#0c0a08">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="description" content="Universal RPG Maker Save Editor and JSON Database Modder running locally in browser memory for MZ, MV, VX Ace, VX, XP, and Naninovel save archives.">
-<meta name="keywords" content="RPG Maker save editor, rmmzsave editor, rpgsave editor, rvdata2 editor, RPG Maker database modder, RPG save editor online">
+<meta name="description" content="Universal RPG Maker Save Editor and JSON Database Modder running locally in browser memory for MZ, MV, VX Ace, VX, XP, 2000/2003 (.lsd), JSON/Gzip/Zlib/XML/Base64, and WOLF RPG read-only saves.">
+<meta name="keywords" content="RPG Maker save editor, rmmzsave editor, rpgsave editor, rvdata2 editor, lsd editor, RPG Maker database modder, RPG save editor online">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://universal-rpg-save-editor.pages.dev/">
 <meta property="og:title" content="Universal RPG Maker Save Editor">
@@ -33,18 +34,14 @@ let htmlContent = `<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/system.css">
-<link rel="stylesheet" href="assets/ui/cards.css">
-<link rel="stylesheet" href="assets/motion/motion.css">
-<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
-<link rel="stylesheet" href="assets/layout/layout.css">
-<link rel="stylesheet" href="assets/icons/icon.css">
 <style>
   :root {
     --p-bg: #0c0a08; --p-surface: #181512; --p-ink: #ffffff; --p-muted: #b8b2aa;
     --p-accent: #c9a45a; --p-accent-ink: #0c0a08; --p-action: #c9a45a; --p-action-ink: #0c0a08;
     --p-inv-bg: #ffffff; --p-inv-surface: #ecedec; --p-inv-ink: #0c0a08; --p-inv-muted: #66615b;
     --p-inv-accent: #0c0a08; --p-inv-accent-ink: #ffffff; --p-inv-action: #0c0a08; --p-inv-action-ink: #ffffff;
+    --action: var(--p-action);
+    --action-ink: var(--p-action-ink);
     --font-display: "Instrument Sans", system-ui, sans-serif;
     --font-text: "Instrument Sans", system-ui, sans-serif;
     --font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
@@ -53,6 +50,21 @@ let htmlContent = `<!DOCTYPE html>
     --display-tracking-xl: -0.036em;
     --display-stretch: 96%;
     --ly-scale: 1.04;
+
+    /* Layout & radius tokens (inlined from system.css) */
+    --r-sm: 4px;
+    --r-md: 6px;
+    --r-lg: 8px;
+    --r-btn: 6px;
+    --s-4: 16px;
+    --s-5: 20px;
+    --s-6: 24px;
+    --ease-ui: cubic-bezier(0.2, 0, 0, 1);
+    --ease-out-ui: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-in-ui: cubic-bezier(0.4, 0, 1, 1);
+    --dur-fast: 110ms;
+    --dur-ui: 150ms;
+    --dur-modal: 170ms;
 
     /* Workbench surface & ink tokens mapped to warm-black-gold (shadcn dark neutral + warm gold accent) */
     --bg-main: var(--p-bg);
@@ -83,6 +95,18 @@ let htmlContent = `<!DOCTYPE html>
     --radius-lg: var(--r-lg);
   }
 
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; margin: 0; }
+  img, svg, video, canvas { display: block; max-width: 100%; }
+  [hidden] { display: none !important; }
+  a { color: inherit; text-decoration: none; }
+  a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  h1, h2, h3, h4, p, ul, ol { margin: 0; }
+  code { font-family: var(--font-mono); }
+  .wrap { margin-inline: auto; }
+  ::selection { background: rgba(201, 164, 90, 0.3); }
+
   ::placeholder { color: var(--text-muted); opacity: 0.95; }
 
   a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
@@ -91,10 +115,10 @@ let htmlContent = `<!DOCTYPE html>
   }
 
   #studio, #top, main section[id] {
-    scroll-margin-top: calc(var(--nav, 72px) + 12px);
+    scroll-margin-top: 16px;
   }
 
-  /* Skip link and responsive nav safeguards */
+  /* Skip link */
   .skip-link {
     position: fixed;
     left: 12px;
@@ -107,230 +131,47 @@ let htmlContent = `<!DOCTYPE html>
     font: 500 14px/1 var(--font-text);
   }
   .skip-link:focus { top: 12px; }
-  .nav__logo { margin-left: 0; padding-left: 0; font-size: 18px; }
-  @media (max-width: 1279px) and (min-width: 1024px) {
-    .nav__logo { font-size: 16px; }
-  }
-  @media (max-width: 639px) {
-    .nav__logo {
-      font-size: 13px;
-      line-height: 1.15;
-      white-space: normal;
-      min-width: 0;
-      flex: 1 1 auto;
-    }
-    .nav:not(.is-open) .nav__actions .btn {
-      height: 40px;
-      min-height: 40px;
-      padding-inline: 10px;
-      font-size: 13px;
-      white-space: nowrap;
-    }
-  }
 
-  /* Restore 1-screen section rhythm */
+  /* Workbench first-screen full-viewport layout */
+  html, body {
+    min-height: 100%;
+  }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-main);
+    color: var(--text-primary);
+    font-family: var(--font-text);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
+  }
+  main {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
   main > section.section.studio-section {
-    padding: calc(var(--nav, 56px) + 20px) 0 calc(var(--padb) + var(--bar)) !important;
-    height: auto;
-    min-height: calc(var(--hm, var(--h, 1)) * 100vh) !important;
-    min-height: calc(var(--hm, var(--h, 1)) * 100lvh) !important;
+    flex: 1 1 auto;
+    padding: 16px 0 20px !important;
+    height: auto !important;
+    min-height: 0 !important;
     display: flex !important;
     flex-direction: column;
     align-items: stretch;
   }
-  @media (min-width: 640px) {
-    main > section.section.studio-section {
-      --padt: 84px;
-      padding: var(--padt) 0 calc(var(--padb) + var(--bar)) !important;
-      height: auto !important;
-      min-height: calc(var(--h, 1) * 100vh) !important;
-    }
-  }
-  @media (min-width: 1280px) {
-    main > section.section.studio-section {
-      --padt: 84px;
-      min-height: calc(var(--h, 1) * 100svh) !important;
-    }
-  }
   main > section.section > .wrap { flex: 1 1 auto; }
-  .hero--centred .hero__kicker {
-    position: relative;
-    display: block;
-    width: fit-content;
-    margin-inline: auto;
-    text-align: center;
-    color: #e2ddd6;
-    font-size: 14px;
-  }
-  .hero--centred .hero__kicker::before {
-    content: "";
-    position: absolute;
-    left: -14px;
-    top: 50%;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--accent);
-    transform: translateY(-50%);
-  }
-
-  /* Hero CSS fallback + high-contrast lead + workbench preview window */
-  .hero--centred .hero__lead { color: #e2ddd6; }
-  @media (min-width: 1024px) and (max-width: 1279px) {
-    .hero--centred .hero__c { gap: var(--s-3); }
-    .hero--centred .hero__window { margin-top: var(--s-5); }
-  }
-  @media (max-width: 1023px) { .hero--centred .hero__window { margin-top: var(--s-7); } }
-  .hero__window > button.loop-pause:focus-visible {
-    outline: 2px solid #ffffff;
-    outline-offset: 2px;
-    box-shadow: 0 0 0 5px #0c0a08;
-  }
-  .hero__window {
-    background:
-      radial-gradient(115% 70% at 78% 16%, rgba(217, 204, 183, 0.42) 0 42%, transparent 66%),
-      radial-gradient(95% 65% at 14% 86%, rgba(201, 164, 90, 0.45) 0 44%, transparent 72%),
-      linear-gradient(155deg, #3a3126 0%, #6e5c46 48%, #c9bba6 100%);
-  }
-  .hero--centred .hero__window > .ly-piece { z-index: 2; }
-  .hero--centred .hero__window > button.loop-pause {
-    position: absolute;
-    right: 12px;
-    bottom: 12px;
-    left: auto;
-    top: auto;
-    z-index: 6;
-  }
-  .d-win {
-    background: #ffffff;
-    color: #0c0a08;
-    border-radius: var(--r-md);
-    overflow: hidden;
-    font: 400 14px/1.4 var(--font-text);
-    box-shadow: 0 0 0 1px rgba(12, 10, 8, 0.14), 0 28px 64px -26px rgba(0, 0, 0, 0.65);
-    text-align: left;
-  }
-  .d-win--dark {
-    background: #14110e;
-    color: #ffffff;
-    box-shadow: 0 0 0 1px rgba(201, 164, 90, 0.22), 0 30px 70px -28px rgba(0, 0, 0, 0.85);
-  }
-  .d-win__bar {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    height: 34px;
-    padding: 0 14px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
-    font-size: 13px;
-    color: #c8c2ba;
-  }
-  .d-win__bar b { font-weight: 500; color: #ffffff; }
-  .d-win__bar .sp { flex: 1; }
-  .d-win__dots { display: flex; gap: 6px; }
-  .d-win__dots i { width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 255, 255, 0.24); }
-  .d-win__body { display: grid; grid-template-columns: 196px 1fr; min-height: 184px; }
-  .d-side {
-    padding: 10px;
-    border-right: 1px solid rgba(255, 255, 255, 0.09);
-    display: grid;
-    align-content: start;
-    gap: 2px;
-    font-size: 13px;
-    color: #d4cec6;
-  }
-  .d-side > span {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    white-space: nowrap;
-    height: 28px;
-    padding: 0 9px;
-    border-radius: var(--r-sm);
-  }
-  .d-side > span.is-on { background: rgba(201, 164, 90, 0.16); color: #e0be75; font-weight: 500; }
-  .d-side > span em { font-style: normal; font-family: var(--font-mono); font-size: 13px; opacity: 0.85; }
-  .d-main { padding: 12px 16px; display: grid; align-content: start; gap: 8px; min-width: 0; }
-  .d-main__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-  .d-main__head h4 { font: 500 15px/1.2 var(--font-text); margin: 0; color: #ffffff; }
-  .d-pill {
-    display: inline-flex;
-    align-items: center;
-    height: 26px;
-    padding: 0 11px;
-    border-radius: var(--r-btn);
-    background: #c9a45a;
-    color: #0c0a08;
-    font-size: 13px;
-    font-weight: 500;
-  }
-  .d-rows { display: grid; border-top: 1px solid rgba(255, 255, 255, 0.09); }
-  .d-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    align-items: center;
-    gap: 12px;
-    padding: 7px 2px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
-    font-size: 13px;
-  }
-  .d-row b { font-weight: 500; color: #ffffff; display: block; }
-  .d-row small { color: #c8c2ba; font-size: 13px; display: block; }
-  .d-row .num { font-family: var(--font-mono); color: #e0be75; font-variant-numeric: tabular-nums; }
-  .d-chip {
-    display: inline-flex;
-    align-items: center;
-    height: 22px;
-    padding: 0 8px;
-    border-radius: var(--r-sm);
-    background: rgba(201, 164, 90, 0.16);
-    color: #e0be75;
-    font-size: 13px;
-    font-family: var(--font-mono);
-  }
-  @media (max-width: 639px) {
-    .hero__window .d-win__body { grid-template-columns: 1fr; min-height: 156px; }
-    .hero__window .d-side, .hero__window .d-win__bar .sp ~ span, .hero__window .d-pill { display: none; }
-  }
-
-  /* Footer closing spacing, summary facts, off-grid mark fix, and phone height fit */
-  footer.closing {
-    height: auto !important;
-    min-height: 0 !important;
-    padding-block: var(--s-7) var(--s-6) !important;
-  }
-  footer.closing > .wrap {
-    grid-template-rows: auto auto !important;
-    row-gap: var(--s-5) !important;
-    min-width: 0;
-    max-width: 100%;
-  }
-  .closing__lead { max-width: 58ch; color: var(--muted); }
-  .closing__facts { border-top: 0; padding-top: 0; }
-  @media (max-width: 1023px) {
-    .closing__facts > div { grid-column: auto / span 6; }
-  }
-  @media (min-width: 640px) {
-    footer.closing { padding-block: var(--s-8) var(--s-7) !important; }
-    footer.closing > .wrap { row-gap: var(--s-6) !important; }
-    footer.closing .closing__cta { gap: var(--s-4); }
-    footer.closing .closing__links { gap: var(--s-5); }
-  }
-  .footer__mark .mark.mark--initial { width: 28px; height: 28px; font-size: 16px; margin-right: 8px; }
-  footer.closing .closing__cta { min-width: 0; max-width: 100%; }
-  @media (max-width: 639px) {
-    footer.closing { padding-block: var(--s-6) var(--s-5) !important; }
-    footer.closing > .wrap { row-gap: var(--s-4) !important; }
-    footer.closing .closing__cta { gap: var(--s-3); }
-    .closing__facts { gap: var(--s-3); }
-    .closing__lead { font-size: 15px; line-height: 1.45; }
-    footer.closing .closing__links { gap: var(--s-3); }
-    footer.closing .closing__links > .grid { row-gap: var(--s-3); }
-    footer.closing .footer__legal { margin-top: var(--s-2); padding-top: var(--s-3); }
-  }
-  @media (max-width: 1023px), (pointer: coarse) {
-    .hero--centred .hero__window > button.loop-pause { width: 40px; height: 40px; min-width: 40px; min-height: 40px; }
+  #studio > .wrap,
+  footer.footer > .wrap {
+    max-width: 1440px;
+    width: 100%;
+    padding-inline: 20px;
   }
 
   /* Studio Workbench Shell (ui-studio marks internal UI layout as product interface) */
@@ -339,7 +180,6 @@ let htmlContent = `<!DOCTYPE html>
     display: flex;
     flex-direction: column;
     gap: var(--s-5);
-    height: 100%;
     min-width: 0;
   }
   @media (min-width: 640px) and (max-width: 1023px) { #studio > .wrap { gap: var(--s-6); } }
@@ -442,6 +282,13 @@ let htmlContent = `<!DOCTYPE html>
     }
   }
 
+  .header-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
   .mode-switch-bar {
     display: flex;
     gap: 8px;
@@ -460,12 +307,13 @@ let htmlContent = `<!DOCTYPE html>
     font-size: 15px;
     font-weight: 500;
     cursor: pointer;
-    transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    transition: background var(--dur-fast) var(--ease-ui), color var(--dur-fast) var(--ease-ui), border-color var(--dur-fast) var(--ease-ui), transform var(--dur-fast) var(--ease-ui);
     display: inline-flex;
     align-items: center;
     gap: 7px;
   }
   .mode-btn:hover { background: var(--bg-card-hover); border-color: var(--text-secondary); }
+  .mode-btn:active:not(:disabled) { transform: scale(0.98); }
   .mode-btn.active, .mode-btn.active-db {
     background: var(--bg-card);
     color: var(--accent-sand);
@@ -498,9 +346,22 @@ let htmlContent = `<!DOCTYPE html>
     justify-content: center;
     text-align: center;
     gap: 12px;
-    transition: border-color 0.15s ease, background 0.15s ease;
+    transition: border-color var(--dur-fast) var(--ease-ui), background var(--dur-fast) var(--ease-ui);
   }
-  .studio-dropzone:hover { border-color: var(--accent-sand); background: var(--bg-card-hover); }
+  .studio-dropzone:hover, .studio-dropzone.drag-over { border-color: var(--accent-sand); background: var(--bg-card-hover); }
+  .data-dropzone {
+    border: 1px dashed var(--text-secondary);
+    border-radius: var(--radius-md);
+    padding: 32px;
+    text-align: center;
+    cursor: pointer;
+    background: var(--bg-header);
+    transition: border-color var(--dur-fast) var(--ease-ui), background var(--dur-fast) var(--ease-ui);
+  }
+  .data-dropzone:hover, .data-dropzone.drag-over {
+    border-color: var(--accent-sand);
+    background: var(--bg-card-hover);
+  }
   .drop-label-mobile { display: none; }
   @media (hover: none), (max-width: 639px) {
     .drop-label-desktop { display: none; }
@@ -544,12 +405,13 @@ let htmlContent = `<!DOCTYPE html>
     border: 1px solid var(--border-color);
     background: var(--bg-card);
     color: var(--text-primary);
-    transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease, opacity 0.12s ease;
+    transition: background-color 0.12s var(--ease-ui), border-color 0.12s var(--ease-ui), color 0.12s var(--ease-ui), opacity 0.12s var(--ease-ui), transform 0.12s var(--ease-ui);
     user-select: none;
     white-space: nowrap;
   }
   #studio .btn::after { display: none; content: none; }
   #studio .btn:hover:not(:disabled) { background: var(--bg-card-hover); border-color: var(--text-secondary); }
+  #studio .btn:active:not(:disabled) { transform: scale(0.98); }
   #studio .btn:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
   #studio .btn:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
   #studio .btn-primary, #studio .btn-blue {
@@ -646,9 +508,10 @@ let htmlContent = `<!DOCTYPE html>
     font-size: 0.8125rem;
     font-weight: 500;
     cursor: pointer;
-    transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+    transition: background var(--dur-fast) var(--ease-ui), border-color var(--dur-fast) var(--ease-ui), color var(--dur-fast) var(--ease-ui), transform var(--dur-fast) var(--ease-ui);
   }
   .change-pill:hover { border-color: var(--text-secondary); color: var(--text-primary); }
+  .change-pill:active { transform: scale(0.98); }
   .change-pill.has-changes {
     background: rgba(201, 164, 90, 0.18);
     border-color: var(--accent-sand);
@@ -676,13 +539,25 @@ let htmlContent = `<!DOCTYPE html>
     border: 1px solid var(--border-color);
     border-radius: var(--radius-md);
     padding: 6px;
-    display: none;
+    display: flex;
     flex-direction: column;
     gap: 4px;
     z-index: 40;
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform-origin: top right;
+    transform: translateY(-3px) scale(0.985);
+    transition: opacity var(--dur-fast) var(--ease-in-ui), transform var(--dur-fast) var(--ease-in-ui), visibility 0s linear var(--dur-fast);
   }
-  .more-menu.open { display: flex; }
+  .more-menu.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+    transition: opacity var(--dur-ui) var(--ease-out-ui), transform var(--dur-ui) var(--ease-out-ui), visibility 0s;
+  }
   #studio .more-menu .more-menu-item {
     width: 100%;
     justify-content: flex-start;
@@ -792,11 +667,12 @@ let htmlContent = `<!DOCTYPE html>
     align-items: center;
     gap: 8px;
     border-bottom: 2px solid transparent;
-    transition: color 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    transition: color var(--dur-fast) var(--ease-ui), border-color var(--dur-fast) var(--ease-ui), background var(--dur-fast) var(--ease-ui), transform var(--dur-fast) var(--ease-ui);
     white-space: nowrap;
     flex-shrink: 0;
   }
   .tab-btn:hover { color: var(--text-primary); background: rgba(201, 164, 90, 0.06); }
+  .tab-btn:active:not(:disabled) { transform: scale(0.98); }
   .tab-btn.active {
     color: var(--accent-sand);
     border-bottom-color: var(--accent-sand);
@@ -817,9 +693,28 @@ let htmlContent = `<!DOCTYPE html>
     border-color: var(--border-color);
   }
 
-  /* Section Panels */
+  /* Section Panels & Workspace Screen Transitions */
   .section-panel { display: none; flex-direction: column; gap: 16px; }
   .section-panel.active { display: flex; }
+  @media (prefers-reduced-motion: no-preference) {
+    .section-panel.active,
+    #upload-section,
+    #save-editor-screen,
+    #db-modder-screen {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 140ms var(--ease-out-ui), transform 140ms var(--ease-out-ui);
+    }
+    @starting-style {
+      .section-panel.active,
+      #upload-section,
+      #save-editor-screen,
+      #db-modder-screen {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+    }
+  }
 
   /* Card and Stat Inputs */
   .stat-card {
@@ -830,7 +725,7 @@ let htmlContent = `<!DOCTYPE html>
     display: flex;
     flex-direction: column;
     gap: 8px;
-    transition: border-color 0.12s ease;
+    transition: border-color 0.12s var(--ease-ui);
   }
   .stat-card:hover { border-color: var(--text-secondary); }
   .stat-title {
@@ -874,7 +769,7 @@ let htmlContent = `<!DOCTYPE html>
     display: flex;
     flex-direction: column;
     gap: 10px;
-    transition: border-color 0.12s ease;
+    transition: border-color 0.12s var(--ease-ui);
   }
   .item-card:hover { border-color: var(--text-secondary); }
   .item-card.is-modified {
@@ -897,7 +792,7 @@ let htmlContent = `<!DOCTYPE html>
     top: 0; left: 0; right: 0; bottom: 0;
     background-color: var(--bg-input);
     border: 1px solid var(--border-color);
-    transition: 0.15s;
+    transition: background-color 0.15s var(--ease-ui), border-color 0.15s var(--ease-ui);
     border-radius: 22px;
   }
   .slider:before {
@@ -908,7 +803,7 @@ let htmlContent = `<!DOCTYPE html>
     left: 3px;
     bottom: 3px;
     background-color: var(--text-secondary);
-    transition: 0.15s;
+    transition: transform 0.15s var(--ease-ui), background-color 0.15s var(--ease-ui);
     border-radius: 50%;
   }
   input:checked + .slider {
@@ -930,6 +825,7 @@ let htmlContent = `<!DOCTYPE html>
     padding: 2px 6px;
     border-radius: var(--radius-sm);
     display: none;
+    transition: background var(--dur-fast) var(--ease-ui), color var(--dur-fast) var(--ease-ui), border-color var(--dur-fast) var(--ease-ui), transform var(--dur-fast) var(--ease-ui);
   }
   .revert-btn.show {
     display: inline-block;
@@ -940,6 +836,7 @@ let htmlContent = `<!DOCTYPE html>
     color: var(--text-primary);
     background: var(--bg-elevated);
   }
+  .revert-btn:active { transform: scale(0.97); }
 
   /* ============================================================== */
   /* DATABASE MODDER STUDIO (MASTER - DETAIL 2-COLUMN LAYOUT)       */
@@ -1013,13 +910,12 @@ let htmlContent = `<!DOCTYPE html>
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    transition: background 0.1s ease;
+    transition: background var(--dur-fast) var(--ease-ui), box-shadow var(--dur-fast) var(--ease-ui);
   }
   .db-list-row:hover { background: var(--bg-card-hover); }
   .db-list-row.active {
     background: var(--bg-elevated);
-    border-left: 3px solid var(--accent-sand);
-    padding-left: 11px;
+    box-shadow: inset 3px 0 0 var(--accent-sand);
   }
   .db-list-row.is-modified .db-row-name {
     color: var(--accent-sage-bright);
@@ -1155,7 +1051,7 @@ let htmlContent = `<!DOCTYPE html>
     justify-content: space-between;
     gap: 14px;
     flex-wrap: wrap;
-    transition: border-color 0.15s ease, background 0.15s ease;
+    transition: border-color 0.12s var(--ease-ui), background 0.12s var(--ease-ui);
     cursor: pointer;
   }
   .db-drop-banner:hover, .db-drop-banner.drag-over {
@@ -1185,7 +1081,7 @@ let htmlContent = `<!DOCTYPE html>
     align-items: flex-start;
     gap: 6px;
     cursor: pointer;
-    transition: background 0.12s ease, border-color 0.12s ease;
+    transition: background var(--dur-fast) var(--ease-ui), border-color var(--dur-fast) var(--ease-ui), box-shadow var(--dur-fast) var(--ease-ui), transform var(--dur-fast) var(--ease-ui);
     text-align: left;
     color: var(--text-primary);
   }
@@ -1193,12 +1089,15 @@ let htmlContent = `<!DOCTYPE html>
     background: var(--bg-card-hover);
     border-color: var(--text-secondary);
   }
+  .db-cat-btn:active:not(:disabled) {
+    transform: scale(0.985);
+  }
   .db-cat-btn.active {
     background: var(--bg-elevated);
     border-color: var(--accent-sand);
   }
   .db-cat-btn.loaded {
-    border-left: 3px solid var(--accent-sage-bright);
+    box-shadow: inset 3px 0 0 var(--accent-sage-bright);
   }
   .db-slot-top {
     display: flex;
@@ -1231,7 +1130,7 @@ let htmlContent = `<!DOCTYPE html>
     color: var(--text-secondary);
   }
 
-  /* Confirm Modal & Toast scoped inside #studio */
+  /* Confirm, Diff & Help Modals + Toast scoped inside #studio */
   .confirm-backdrop {
     position: fixed;
     inset: 0;
@@ -1241,6 +1140,17 @@ let htmlContent = `<!DOCTYPE html>
     justify-content: center;
     padding: 16px;
     z-index: 1200;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    overscroll-behavior: contain;
+    transition: opacity var(--dur-fast) var(--ease-in-ui), visibility 0s linear var(--dur-fast);
+  }
+  .confirm-backdrop.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity var(--dur-modal) var(--ease-out-ui), visibility 0s;
   }
   .confirm-dialog {
     width: 100%;
@@ -1253,6 +1163,104 @@ let htmlContent = `<!DOCTYPE html>
     flex-direction: column;
     gap: 14px;
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    overscroll-behavior: contain;
+    transform: translateY(3px) scale(0.985);
+    transition: transform var(--dur-fast) var(--ease-in-ui);
+  }
+  .confirm-backdrop.is-open .confirm-dialog {
+    transform: translateY(0) scale(1);
+    transition: transform var(--dur-modal) var(--ease-out-ui);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @starting-style {
+      .confirm-backdrop.is-open { opacity: 0; }
+      .confirm-backdrop.is-open .confirm-dialog { transform: translateY(6px) scale(0.96); }
+    }
+  }
+  .help-dialog {
+    max-width: 640px;
+    max-height: 86vh;
+    overflow-y: auto;
+  }
+  .help-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 639px) {
+    .help-grid { grid-template-columns: 1fr; }
+  }
+  .help-card {
+    background: var(--bg-header);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .help-card h4 {
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--accent-sand);
+    margin: 0;
+  }
+  .help-card p, .help-card ul {
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+    margin: 0;
+  }
+  .help-card ul {
+    padding-left: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .help-card code, .kbd-tag {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    padding: 1px 5px;
+    color: var(--text-primary);
+  }
+  .kbd-tag {
+    border-color: var(--border-color);
+    color: #f3d284;
+  }
+  #save-error-banner {
+    opacity: 0;
+    transform-origin: top center;
+    transform: translateY(-3px);
+    transition: opacity var(--dur-fast) var(--ease-in-ui), transform var(--dur-fast) var(--ease-in-ui);
+  }
+  #save-error-banner.is-open {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity var(--dur-ui) var(--ease-out-ui), transform var(--dur-ui) var(--ease-out-ui);
+  }
+  #save-changes-drawer {
+    display: flex;
+    background: var(--bg-card);
+    border: 1px solid var(--accent-sage);
+    border-radius: var(--radius-md);
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 14px;
+    opacity: 0;
+    transform-origin: top center;
+    transform: translateY(-3px);
+    pointer-events: none;
+    transition: opacity var(--dur-fast) var(--ease-in-ui), transform var(--dur-fast) var(--ease-in-ui);
+  }
+  #save-changes-drawer.is-open {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+    transition: opacity var(--dur-ui) var(--ease-out-ui), transform var(--dur-ui) var(--ease-out-ui);
   }
   .confirm-dialog h3 {
     margin: 0;
@@ -1274,6 +1282,98 @@ let htmlContent = `<!DOCTYPE html>
     margin-top: 4px;
   }
 
+  /* Diff Review Modal */
+  .diff-dialog {
+    max-width: 780px;
+    max-height: 85vh;
+  }
+  .diff-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .diff-validation-box {
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .diff-validation-errors {
+    background: var(--accent-terra-bg);
+    border: 1px solid var(--accent-terra);
+    color: #f4aca0;
+  }
+  .diff-validation-warnings {
+    background: var(--accent-amber-bg);
+    border: 1px solid var(--accent-amber);
+    color: #f3d284;
+  }
+  .diff-table-wrap {
+    overflow: auto;
+    max-height: 44vh;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--bg-header);
+  }
+  .diff-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8125rem;
+  }
+  .diff-table th, .diff-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border-subtle);
+    text-align: left;
+    vertical-align: middle;
+  }
+  .diff-table th {
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    font-weight: 600;
+    position: sticky;
+    top: 0;
+  }
+  .diff-path {
+    font-family: var(--font-mono);
+    color: var(--text-primary);
+    word-break: break-all;
+  }
+  .diff-val {
+    font-family: var(--font-mono);
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .diff-val-before { color: #f4aca0; }
+  .diff-val-after { color: #e0be75; }
+  .diff-badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+  .diff-badge-changed { background: var(--accent-amber-bg); color: #f3d284; border: 1px solid #8a6c2d; }
+  .diff-badge-added { background: var(--accent-sage-bg); color: var(--accent-sage-bright); border: 1px solid var(--accent-sage); }
+  .diff-badge-removed { background: var(--accent-terra-bg); color: #f4aca0; border: 1px solid #8a4332; }
+  .diff-backup-opt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    user-select: none;
+  }
+
   .toast {
     position: fixed;
     bottom: 24px;
@@ -1287,8 +1387,9 @@ let htmlContent = `<!DOCTYPE html>
     font-size: 0.875rem;
     font-weight: 500;
     opacity: 0;
-    transform: translateY(8px);
-    transition: opacity 0.2s ease, transform 0.2s ease;
+    transform-origin: bottom right;
+    transform: translateY(4px) scale(0.99);
+    transition: opacity var(--dur-fast) var(--ease-in-ui), transform var(--dur-fast) var(--ease-in-ui);
     z-index: 1100;
     pointer-events: none;
     display: flex;
@@ -1296,7 +1397,12 @@ let htmlContent = `<!DOCTYPE html>
     gap: 10px;
     overflow-wrap: anywhere;
   }
-  .toast.show { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .toast.show {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+    transition: opacity var(--dur-modal) var(--ease-out-ui), transform var(--dur-modal) var(--ease-out-ui);
+  }
   .toast-undo {
     background: var(--bg-card);
     color: #f3d284;
@@ -1308,7 +1414,9 @@ let htmlContent = `<!DOCTYPE html>
     cursor: pointer;
     min-height: 30px;
     flex-shrink: 0;
+    transition: background var(--dur-fast) var(--ease-ui), border-color var(--dur-fast) var(--ease-ui), transform var(--dur-fast) var(--ease-ui);
   }
+  .toast-undo:active { transform: scale(0.97); }
   @media (max-width: 639px) {
     .toast {
       left: 12px;
@@ -1318,78 +1426,73 @@ let htmlContent = `<!DOCTYPE html>
       justify-content: space-between;
       flex-wrap: wrap;
       word-break: break-word;
+      transform-origin: bottom center;
     }
   }
   .toast-undo:hover { background: #3a341e; border-color: var(--accent-amber); }
   .toast.success { border-color: var(--accent-sage-bright); background: var(--accent-sage-bg); color: var(--text-primary); }
   .toast.warn { border-color: var(--accent-amber); background: var(--accent-amber-bg); }
   .toast.error, .toast.danger { border-color: var(--accent-terra); background: var(--accent-terra-bg); }
+  .pwa-install-btn {
+    display: none;
+    align-items: center;
+    padding: 4px 10px;
+    font-size: 0.78rem;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--border-color);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: background var(--dur-fast) var(--ease-ui), border-color var(--dur-fast) var(--ease-ui), transform var(--dur-fast) var(--ease-ui);
+  }
+  .pwa-install-btn:hover { background: var(--bg-card-hover); border-color: var(--text-secondary); }
+  .pwa-install-btn:active { transform: scale(0.98); }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto !important; }
+    #studio,
+    #studio *,
+    .confirm-backdrop,
+    .confirm-dialog,
+    .more-menu,
+    #save-error-banner,
+    #save-changes-drawer,
+    .toast,
+    .toast-undo,
+    .slider,
+    .slider:before,
+    .btn,
+    .mode-btn,
+    .tab-btn,
+    .db-cat-btn,
+    .change-pill,
+    .revert-btn,
+    .pwa-install-btn {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+    .confirm-dialog,
+    .confirm-backdrop.is-open .confirm-dialog,
+    .more-menu,
+    .more-menu.open,
+    #save-error-banner,
+    #save-error-banner.is-open,
+    #save-changes-drawer,
+    #save-changes-drawer.is-open,
+    .toast,
+    .toast.show {
+      transform: none !important;
+    }
+  }
 </style>
 </head>
 <body>
-<!-- type: software | deal: hero centred, nav nav-mega, close close-word, footer footer-dark, rhythm surface-pairs, mark initial, ground sand, palette warm-black-gold (shadcn dark neutral and warm gold fits a clean 2-mode save and database workbench), type instrument, hero fx silk-folds, backgrounds studio:surface, moments cursor-spotlight -->
-
-<header class="nav">
-  <a class="skip-link" href="#top">Skip to content</a>
-  <div class="wrap nav__bar">
-    <a class="nav__logo" href="#top"><span class="mark mark--initial" aria-hidden="true">U</span>Universal RPG Maker Save Editor</a>
-    <nav class="nav__links" aria-label="Main">
-      <div class="nav__item">
-        <a class="nav__link" href="#studio">Workbench <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-        <div class="nav__menu">
-          <div class="wrap grid">
-            <div class="menu-col span-3"><p class="t-label">Modes</p><a href="#studio" data-open-mode="save">Save Editor<span>Edit stats, party, inventory, switches, and gold</span></a><a href="#studio" data-open-mode="db">Database Modder<span>Edit Weapons, Armors, Items, Skills, Enemies, and Actors JSON</span></a></div>
-            <div class="menu-col span-3"><p class="t-label">Project</p><a href="privacy.html">Local privacy<span>All parsing stays in browser memory</span></a><a href="terms.html">Backup guidelines<span>Keep original save copies before exporting</span></a><a href="https://github.com/poppy2546/SaveEditOffline" target="_blank" rel="noopener noreferrer">GitHub source<span>Inspect code or download offline package</span></a></div>
-          </div>
-        </div>
-      </div>
-      <div class="nav__item"><a class="nav__link" href="#studio" data-open-mode="save" aria-current="page">Save Editor</a></div>
-      <div class="nav__item"><a class="nav__link" href="#studio" data-open-mode="db">Database Modder</a></div>
-    </nav>
-    <div class="nav__actions">
-      <a class="btn btn--primary" id="nav-primary-cta" href="#studio" data-open-mode="save">Open save file</a>
-    </div>
-    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
-  </div>
-</header>
+<a class="skip-link" href="#studio">Skip to workbench</a>
 
 <main id="top">
-  <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
-    <div class="wrap"><div class="hero-text">
-      <div class="hero__c">
-        <p class="hero__kicker">2 Modes · 6 Engines</p>
-        <h1 id="hero-h">Edit RPG Maker saves locally</h1>
-        <p class="hero__lead">Edit 6 save formats (.rmmzsave, .rpgsave, .rvdata2, .rvdata, .rxdata, .sav) and 7 JSON database tables directly inside your browser.</p>
-        <div class="btn-row"><a class="btn btn--primary" href="#studio" data-open-mode="save">Open save file</a><a class="btn btn--secondary" href="#studio" data-open-mode="db">Open database JSON</a></div>
-      </div>
-      <div class="hero__window" data-fx="silk-folds" data-fx-seed="7" data-moment="cursor-spotlight" data-moment-opts='{"rest":[0.72,0.28],"radius":420}' data-visual role="img" aria-label="Universal RPG Maker Save Editor workspace preview showing Save Editor and Database Modder modes">
-        <div class="ly-piece ui d-win d-win--dark" aria-hidden="true">
-          <div class="d-win__bar"><span class="d-win__dots"><i></i><i></i><i></i></span><span><b>savegame.rmmzsave</b> · MZ Archive</span><span class="sp"></span><span>Local Memory</span></div>
-          <div class="d-win__body">
-            <div class="d-side">
-              <span class="is-on">Save Editor<em>6 fmt</em></span>
-              <span>Database<em>7 tbl</em></span>
-              <span>Field Diff<em>Ready</em></span>
-            </div>
-            <div class="d-main">
-              <div class="d-main__head"><h4>Party &amp; Table Inspector</h4><span class="d-pill">Export Clean File</span></div>
-              <div class="d-rows">
-                <div class="d-row"><div><b>Harold</b><small>Actor #001 · Lv 42</small></div><span class="num">HP 9,999</span><span class="d-chip">Modified</span></div>
-                <div class="d-row"><div><b>Party Gold</b><small>System wallet</small></div><span class="num">999,999</span><span class="d-chip">+950K</span></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div></div>
-  </section>
-
-  <section class="section ground-surface studio-section" id="studio" aria-labelledby="studio-h">
+  <section class="section ground-surface studio-section" id="studio" aria-label="Universal RPG Maker Save Editor">
     <div class="wrap">
-      <div class="section-head">
-        <h2 id="studio-h">Workbench. <span class="muted">Save Editor and Database Modder.</span></h2>
-      </div>
-
       <div class="studio-shell ui ui-studio" data-visual>
         <div class="studio-header">
           <div class="logo-wrap">
@@ -1404,20 +1507,25 @@ let htmlContent = `<!DOCTYPE html>
             <div>
               <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
                 <span class="brand-title">Universal RPG Maker Save Editor</span>
-                <span class="badge-offline">Local Memory Only</span>
               </div>
             </div>
           </div>
 
-          <!-- Primary Mode Switcher -->
-          <div class="mode-switch-bar" role="group" aria-label="Workspace Mode">
-            <button class="mode-btn active" id="btn-mode-save" type="button">
-              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-              Save Editor
-            </button>
-            <button class="mode-btn" id="btn-mode-db" type="button">
-              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
-              Database Modder
+          <!-- Primary Mode Switcher & Help Trigger -->
+          <div class="header-controls">
+            <div class="mode-switch-bar" role="group" aria-label="Workspace Mode">
+              <button class="mode-btn active" id="btn-mode-save" type="button">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                Save Editor
+              </button>
+              <button class="mode-btn" id="btn-mode-db" type="button">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                Database Modder
+              </button>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="btn-open-help" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="help-modal" title="Quick guide: save folders, reference JSON, .bak recovery &amp; shortcuts">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.7 2.7 0 0 1 5.2 0.9c0 1.8-2.5 2.2-2.5 3.6"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor"/></svg>
+              Help (?)
             </button>
           </div>
 
@@ -1441,6 +1549,11 @@ let htmlContent = `<!DOCTYPE html>
 
         <div class="container studio-container">
 
+  <div id="save-error-banner" role="alert" style="display:none; align-items:center; justify-content:space-between; gap:12px; background:var(--accent-terra-bg); border:1px solid var(--accent-terra); color:#f4aca0; border-radius:var(--radius-md); padding:10px 14px; margin-bottom:12px; font-size:0.875rem;">
+    <span id="save-error-banner-msg"></span>
+    <button type="button" class="btn btn-secondary btn-sm" id="btn-dismiss-save-error" aria-label="Dismiss error">Dismiss</button>
+  </div>
+
   <!-- ========================================================= -->
   <!-- 1. WELCOME / DROPZONE SCREEN                             -->
   <!-- ========================================================= -->
@@ -1450,11 +1563,11 @@ let htmlContent = `<!DOCTYPE html>
         <svg class="ico ico-xl" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
       </div>
       <div style="font-size:1.125rem; font-weight:500; color:var(--text-primary); letter-spacing:-0.01em;">
-        <span class="drop-label-desktop">Drop a save archive or JSON database table</span>
-        <span class="drop-label-mobile">Choose a save archive or JSON database table</span>
+        <span class="drop-label-desktop">Drop a save file or data/*.json</span>
+        <span class="drop-label-mobile">Choose a save file or data/*.json</span>
       </div>
-      <div style="color:#e2ddd6; font-size:0.9375rem; max-width:68ch; line-height:1.5;">
-        Reads <code>.rmmzsave</code>, <code>.rpgsave</code>, <code>.rvdata2</code>, <code>.rvdata</code>, <code>.rxdata</code>, <code>.sav</code>, and RPG Maker JSON tables inside local memory.
+      <div style="color:#e2ddd6; font-size:0.875rem; line-height:1.5;">
+        Runs locally in your browser.
       </div>
       <input type="file" id="file-input" multiple style="display:none;">
       <div style="display:flex; gap:10px; margin-top:4px; flex-wrap:wrap; justify-content:center;">
@@ -1464,16 +1577,11 @@ let htmlContent = `<!DOCTYPE html>
       <div class="studio-codec-bar" aria-label="Supported formats">
         <span class="studio-codec-tag">.rmmzsave</span>
         <span class="studio-codec-tag">.rpgsave</span>
-        <span class="studio-codec-tag">.rvdata2</span>
-        <span class="studio-codec-tag">.rvdata</span>
-        <span class="studio-codec-tag">.rxdata</span>
-        <span class="studio-codec-tag">.sav</span>
-        <span class="studio-codec-tag">+ JSON tables</span>
-      </div>
-      <div style="font-size:0.8125rem; color:var(--text-secondary); display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap;">
-        <span>Open source · Works offline</span>
-        <a href="https://github.com/poppy2546/SaveEditOffline" target="_blank" rel="noopener noreferrer" style="color:var(--accent-sand); text-decoration:underline; text-underline-offset:3px;">GitHub Repository</a>
-        <button type="button" class="btn btn-secondary btn-sm" id="btn-install-pwa" style="display:none;">Install Offline App</button>
+        <span class="studio-codec-tag">.rvdata2 / .rvdata / .rxdata</span>
+        <span class="studio-codec-tag">.lsd</span>
+        <span class="studio-codec-tag">.json / .gz / .xml</span>
+        <span class="studio-codec-tag">.sav (WOLF read-only)</span>
+        <span class="studio-codec-tag">+ DB JSON</span>
       </div>
     </div>
   </div>
@@ -1491,6 +1599,7 @@ let htmlContent = `<!DOCTYPE html>
       </div>
       <div class="loaded-file-actions">
         <button class="change-pill" id="label-changes" title="Click to inspect changes" type="button" aria-expanded="false">0 CHANGES</button>
+        <button class="btn btn-secondary btn-sm" id="btn-open-diff" type="button" title="Review diff &amp; backup">Review Diff</button>
         <button class="btn btn-primary btn-sm" id="btn-review-download" type="button">
           <span class="unsaved-dot" aria-hidden="true"></span>
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -1500,16 +1609,16 @@ let htmlContent = `<!DOCTYPE html>
           <button class="btn btn-secondary btn-sm" id="btn-more-actions" type="button" aria-haspopup="menu" aria-expanded="false">More &#9662;</button>
           <div class="more-menu" id="more-actions-menu" role="menu">
             <button class="btn btn-secondary btn-sm more-menu-item" id="btn-export-json" type="button" role="menuitem">Export JSON</button>
-            <button class="btn btn-secondary btn-sm more-menu-item" id="btn-backup-raw" type="button" role="menuitem" title="Download original unmodified save file (.bak)">Backup (.bak)</button>
+            <button class="btn btn-secondary btn-sm more-menu-item" id="btn-backup-raw" type="button" role="menuitem" title="Download original .bak">Backup (.bak)</button>
             <button class="btn btn-secondary btn-sm more-menu-item" id="btn-change-file" type="button" role="menuitem">Open another file</button>
             <div class="more-menu-sep" role="separator"></div>
-            <button class="btn btn-warn btn-sm more-menu-item" id="btn-revert-save" type="button" role="menuitem" title="Revert all edits back to the original loaded save file">Revert All</button>
-            <button class="btn btn-danger btn-sm more-menu-item" id="btn-clear-save" type="button" role="menuitem" title="Close and clear current save file">Clear file</button>
+            <button class="btn btn-warn btn-sm more-menu-item" id="btn-revert-save" type="button" role="menuitem" title="Reset all changes">Revert All</button>
+            <button class="btn btn-danger btn-sm more-menu-item" id="btn-clear-save" type="button" role="menuitem" title="Close current file">Clear file</button>
           </div>
         </div>
       </div>
     </div>
-    <div id="save-changes-drawer" style="display:none; background:var(--bg-card); border:1px solid var(--accent-sage); border-radius:var(--radius-md); padding:10px 14px; flex-wrap:wrap; align-items:center; gap:6px;"></div>
+    <div id="save-changes-drawer" style="display:none;"></div>
 
     <!-- Quick Gold Edit & Max Preset -->
     <div class="quick-actions-bar">
@@ -1521,7 +1630,7 @@ let htmlContent = `<!DOCTYPE html>
         <button class="btn btn-secondary btn-sm" id="btn-gold-add-100k" type="button">+100K</button>
         <button class="btn btn-warn btn-sm" id="btn-gold-max" type="button">Max 9.9M</button>
       </div>
-      <button class="btn btn-warn btn-sm" id="btn-secret-godmode" type="button" title="Max Gold (9.9M), Full HP/MP, All Stats 9999, and 99x Owned Items (Shortcut: Ctrl+Shift+G)">
+      <button class="btn btn-warn btn-sm" id="btn-secret-godmode" type="button" title="Max gold, HP/MP, stats &amp; owned items (Ctrl+Shift+G)">
         Max All Party &amp; Inventory
       </button>
     </div>
@@ -1567,7 +1676,7 @@ let htmlContent = `<!DOCTYPE html>
           </label>
           <select id="inventory-picker-select" style="display:none; height:34px; line-height:1.2; min-width:0; max-width:240px; padding:4px 8px; background:var(--bg-input); border:1px solid var(--border-color); border-radius:var(--radius-sm); color:var(--text-primary); font-size:0.82rem;"></select>
           <button class="btn btn-secondary btn-sm" id="btn-items-set-all-99" type="button">Set All Owned to 99</button>
-          <button class="btn btn-warn btn-sm" id="btn-items-unlock-safe" type="button" title="Grant all regular items from Items.json while skipping Key Items (itypeId=2) to protect story quests">Add All Regular Items</button>
+          <button class="btn btn-warn btn-sm" id="btn-items-unlock-safe" type="button" title="Add all regular items (skips Key Items)">Add All Regular Items</button>
           <input type="number" id="inventory-add-id" placeholder="ID" min="1" aria-label="Item ID to add" style="width:72px; padding:5px 8px; background:var(--bg-input); border:1px solid var(--border-color); border-radius:var(--radius-sm); color:var(--text-primary); font-size:0.82rem;">
           <input type="number" id="inventory-add-qty" value="99" min="1" title="Quantity" aria-label="Item quantity to add" style="width:64px; padding:5px 8px; background:var(--bg-input); border:1px solid var(--border-color); border-radius:var(--radius-sm); color:var(--text-primary); font-size:0.82rem;">
           <button class="btn btn-primary btn-sm" id="btn-add-item-dialog" type="button">+ Add Item</button>
@@ -1621,7 +1730,7 @@ let htmlContent = `<!DOCTYPE html>
             <input type="checkbox" id="vars-nonzero-only" checked> Non-zero only
           </label>
           <input type="file" id="compare-save-input" style="display:none;">
-          <button class="btn btn-secondary btn-sm" id="btn-compare-save-vars" type="button" title="Compare with another save file to find which variables changed">Compare Save (Diff Finder)</button>
+          <button class="btn btn-secondary btn-sm" id="btn-compare-save-vars" type="button" title="Compare with another save file to find which variables changed">Compare save</button>
           <button class="btn btn-secondary btn-sm" id="btn-clear-compare-vars" type="button" style="display:none;">Clear Diff</button>
         </div>
       </div>
@@ -1650,7 +1759,7 @@ let htmlContent = `<!DOCTYPE html>
         <p style="color:var(--text-secondary); font-size:0.84rem; margin-bottom:16px;">
           Drop <code>Items.json</code>, <code>Weapons.json</code>, <code>Armors.json</code>, or <code>System.json</code> to resolve raw IDs into readable names across all tabs.
         </p>
-        <div style="border:1px dashed var(--text-secondary); border-radius:var(--radius-md); padding:32px; text-align:center; cursor:pointer; background:var(--bg-header);" id="data-dropzone">
+        <div class="data-dropzone" id="data-dropzone">
           <div style="color:var(--accent-sand); margin-bottom:8px;" aria-hidden="true">
             <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
           </div>
@@ -1658,7 +1767,7 @@ let htmlContent = `<!DOCTYPE html>
           <input type="file" id="data-file-input" multiple accept=".json" style="display:none;">
         </div>
         <div style="margin-top:14px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
-          <span style="font-size:0.78rem; color:var(--text-secondary);">Japanese RPG files auto-decode stats &amp; tags offline (0 tokens).</span>
+          <span style="font-size:0.78rem; color:var(--text-secondary);">Japanese RPG files auto-decode stats &amp; tags offline.</span>
           <button class="btn btn-secondary btn-sm" id="btn-translate-jp" type="button" style="display:none;">Translate JP (Browser AI)</button>
         </div>
         <div id="datafiles-status-list" style="margin-top:12px; display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px;"></div>
@@ -1795,7 +1904,7 @@ let htmlContent = `<!DOCTYPE html>
         <span class="meta-pill" style="color:var(--text-primary);" id="db-label-filename">Weapons.json</span>
         <span class="meta-pill" id="db-label-count">0 ITEMS</span>
         <span class="meta-pill" style="color:var(--accent-sage-bright); border-color:var(--accent-sage); display:none;" id="db-label-modified">0 MODIFIED</span>
-        <button class="btn btn-secondary btn-sm" id="btn-db-translate-jp" type="button" style="display:none;" title="Decode Japanese stats/tags &amp; use browser offline translator if supported">Translate JP</button>
+        <button class="btn btn-secondary btn-sm" id="btn-db-translate-jp" type="button" style="display:none;" title="Translate Japanese names (offline)">Translate JP</button>
       </div>
 
       <!-- Bulk Quick-Mod Actions for Current File -->
@@ -1834,7 +1943,7 @@ let htmlContent = `<!DOCTYPE html>
 
         </div>
       </div>
-      <div id="studio-confirm-modal" class="confirm-backdrop" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title" aria-describedby="confirm-modal-msg">
+      <div id="studio-confirm-modal" class="confirm-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title" aria-describedby="confirm-modal-msg" style="display:none;">
         <div class="confirm-dialog">
           <h3 id="confirm-modal-title">Confirm Action</h3>
           <p id="confirm-modal-msg"></p>
@@ -1844,30 +1953,85 @@ let htmlContent = `<!DOCTYPE html>
           </div>
         </div>
       </div>
-      <div class="toast" id="toast" role="status" aria-live="polite">Notification</div>
+      <div id="diff-modal" class="confirm-backdrop" role="dialog" aria-modal="true" aria-labelledby="diff-modal-title" style="display:none;">
+        <div class="confirm-dialog diff-dialog">
+          <div class="diff-modal-header">
+            <h3 id="diff-modal-title">Review Save Changes</h3>
+            <span class="meta-pill" id="diff-modal-summary">0 changes</span>
+          </div>
+          <div id="diff-modal-validation" style="display:none; flex-direction:column; gap:8px;"></div>
+          <div class="diff-table-wrap" id="diff-modal-table-wrap">
+            <table class="diff-table">
+              <thead>
+                <tr>
+                  <th>Path</th>
+                  <th>Type</th>
+                  <th>Before</th>
+                  <th>After</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="diff-modal-tbody"></tbody>
+            </table>
+          </div>
+          <label class="diff-backup-opt">
+            <input type="checkbox" id="chk-auto-backup" checked>
+            <span>Auto-download original .bak backup before saving</span>
+          </label>
+          <div class="confirm-actions">
+            <button class="btn btn-secondary btn-sm" id="btn-modal-bak" type="button">Download .bak Only</button>
+            <button class="btn btn-secondary btn-sm" id="btn-modal-cancel" type="button">Cancel</button>
+            <button class="btn btn-primary btn-sm" id="btn-modal-download" type="button">Confirm &amp; Download</button>
+          </div>
+        </div>
+      </div>
+      <div id="help-modal" class="confirm-backdrop" role="dialog" aria-modal="true" aria-labelledby="help-modal-title" style="display:none;">
+        <div class="confirm-dialog help-dialog">
+          <div class="diff-modal-header">
+            <h3 id="help-modal-title">Quick Guide &amp; Shortcuts</h3>
+            <button class="btn btn-secondary btn-sm" id="btn-help-close-top" type="button" aria-label="Close help dialog">Close</button>
+          </div>
+          <div class="help-grid">
+            <div class="help-card">
+              <h4>1. Save Folder Locations</h4>
+              <ul>
+                <li><b>RPG Maker MZ</b> (<code>.rmmzsave</code>): <code>save/</code></li>
+                <li><b>RPG Maker MV</b> (<code>.rpgsave</code>): <code>www/save/</code></li>
+                <li><b>VX Ace / VX / XP / 2000–2003</b> (<code>.rvdata2</code>, <code>.rvdata</code>, <code>.rxdata</code>, <code>.lsd</code>): main game root folder</li>
+              </ul>
+            </div>
+            <div class="help-card">
+              <h4>2. Load Item &amp; Variable Names</h4>
+              <p>Drag <code>data/Items.json</code>, <code>Weapons.json</code>, <code>Armors.json</code>, <code>Skills.json</code>, or <code>System.json</code> (from <code>data/</code> or <code>www/data/</code>) into the <b>Data Files (.json)</b> tab to resolve raw IDs into game names.</p>
+            </div>
+            <div class="help-card">
+              <h4>3. Restore from .bak Backup</h4>
+              <p>To restore an original save, remove the <code>.bak</code> suffix at the end of the backup filename (e.g. <code>file1.rmmzsave.bak</code> &rarr; <code>file1.rmmzsave</code>) and overwrite the file in your game folder.</p>
+            </div>
+            <div class="help-card">
+              <h4>4. Keyboard Shortcuts</h4>
+              <ul>
+                <li><span class="kbd-tag">Ctrl+Shift+G</span> Max All Party &amp; Inventory</li>
+                <li><span class="kbd-tag">Ctrl+S</span> Download edited save / JSON</li>
+                <li><span class="kbd-tag">/</span> Focus active search box</li>
+                <li><span class="kbd-tag">Esc</span> Close modal, menu, or clear search</li>
+              </ul>
+            </div>
+          </div>
+          <div class="confirm-actions">
+            <button class="btn btn-primary btn-sm" id="btn-help-close" type="button">Got it</button>
+          </div>
+        </div>
+      </div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
     </div>
   </section>
 </main>
 
-<footer class="footer closing footer--dark" aria-labelledby="close-h">
-  <div class="wrap">
-    <div class="closing__cta">
-      <h2 id="close-h" class="t-h3">100% local RPG Maker save &amp; database editing</h2>
-      <p class="hero__lead closing__lead">Switch directly between the Save Editor and Database Modder inside this browser tab with zero remote uploads.</p>
-      <dl class="hero__facts closing__facts">
-        <div><dt>Save formats</dt><dd>MZ, MV, VX Ace, VX, XP, Naninovel</dd></div>
-        <div><dt>Database tables</dt><dd>7 RPG Maker JSON tables</dd></div>
-        <div><dt>Safety controls</dt><dd>Per-field revert and raw .bak</dd></div>
-        <div><dt>Execution</dt><dd>100% offline browser memory</dd></div>
-      </dl>
-    </div>
-    <div class="closing__links">
-      <div class="grid">
-        <div class="span-6 stack-5"><a class="footer__mark" href="#top"><span class="mark mark--initial" aria-hidden="true">U</span>Universal RPG Maker Save Editor</a></div>
-        <div class="span-6 footer__col"><h3>Workspace</h3><ul><li><a href="#studio" data-open-mode="save">Save Editor</a></li><li><a href="#studio" data-open-mode="db">Database Modder</a></li><li><a href="https://github.com/poppy2546/SaveEditOffline" target="_blank" rel="noopener noreferrer">GitHub &amp; Offline Zip</a></li></ul></div>
-      </div>
-      <div class="footer__legal"><span>Universal RPG Maker Save Editor · Local workbench</span><span><a href="privacy.html">Privacy</a> &nbsp; <a href="terms.html">Terms</a> &nbsp; <a href="https://github.com/poppy2546/SaveEditOffline" target="_blank" rel="noopener noreferrer">GitHub</a></span></div>
-    </div>
+<footer class="footer footer--dark" style="padding:14px 0; border-top:1px solid var(--border-subtle); flex-shrink:0;">
+  <div class="wrap" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; font-size:0.8125rem; color:var(--text-muted);">
+    <span>Universal RPG Maker Save Editor · Local workbench</span>
+    <span style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/poppy2546/SaveEditOffline" target="_blank" rel="noopener noreferrer">GitHub</a><button type="button" id="btn-install-pwa" class="pwa-install-btn">Install Offline App</button></span>
   </div>
 </footer>
 
@@ -1875,29 +2039,72 @@ let htmlContent = `<!DOCTYPE html>
 <script>${pakoCode}</script>
 <script>${lzCode}</script>
 <script>${rubyMarshalCode}</script>
+<script>${saveFormatsCode}</script>
 
 <!-- Application Engine -->
 <script>
 (function() {
-  if (typeof document !== 'undefined' && document.documentElement && document.documentElement.classList) {
-    document.documentElement.classList.add('m-enter');
-    setTimeout(function() { document.documentElement.classList.add('m-enter-done'); }, 700);
-  }
-  function syncTopNavActive(mode) {
-    if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return;
-    const targetAttr = mode === 'database' ? 'db' : 'save';
-    Array.prototype.forEach.call(document.querySelectorAll('.nav__links .nav__link'), function(a) {
-      if (a.getAttribute('data-open-mode') === targetAttr) a.setAttribute('aria-current', 'page');
-      else a.removeAttribute('aria-current');
-    });
-  }
   // App Mode State: 'save' or 'database'
   let currentAppMode = 'save';
 
   // Active Save State
   let currentFile = {
-    name: '', size: 0, rawBytes: null, format: '', formatLabel: '', parsedRoot: null, engine: ''
+    name: '', size: 0, rawBytes: null, format: '', formatLabel: '', parsedRoot: null, originalRoot: null, engine: '', meta: {}
   };
+
+  function getSaveLibs() {
+    return {
+      pako: typeof pako !== 'undefined' ? pako : null,
+      LZString: typeof LZString !== 'undefined' ? LZString : null,
+      RubyMarshal: typeof RubyMarshal !== 'undefined' ? RubyMarshal : null
+    };
+  }
+
+  function showWithTransition(el, displayVal = 'flex') {
+    if (!el) return;
+    el.style.display = displayVal;
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => el.classList.add('is-open'));
+    } else {
+      el.classList.add('is-open');
+    }
+  }
+
+  function closeWithTransition(el, ms = 125) {
+    if (!el) return;
+    el.classList.remove('is-open');
+    const canAnimate =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+      typeof requestAnimationFrame === 'function';
+    if (canAnimate) {
+      setTimeout(() => {
+        if (!el.classList.contains('is-open')) {
+          el.style.display = 'none';
+        }
+      }, ms);
+    } else {
+      el.style.display = 'none';
+    }
+  }
+
+  function showSaveErrorBanner(msg) {
+    const banner = document.getElementById('save-error-banner');
+    const msgEl = document.getElementById('save-error-banner-msg');
+    if (msgEl) msgEl.textContent = String(msg || 'Failed to process save file.');
+    showWithTransition(banner, 'flex');
+  }
+
+  function clearSaveErrorBanner() {
+    const banner = document.getElementById('save-error-banner');
+    const msgEl = document.getElementById('save-error-banner-msg');
+    if (msgEl) msgEl.textContent = '';
+    closeWithTransition(banner, 125);
+  }
+
+  const btnDismissSaveError = document.getElementById('btn-dismiss-save-error');
+  if (btnDismissSaveError) btnDismissSaveError.onclick = clearSaveErrorBanner;
 
   // Multi-file Database Store (keeps Weapons, Armors, Items, Skills, Enemies, Classes, Actors in memory simultaneously)
   const dbStore = {
@@ -1948,10 +2155,38 @@ let htmlContent = `<!DOCTYPE html>
   const labelChanges = document.getElementById('label-changes');
 
   let toastTimer = null;
-  function showToast(msg, type = 'info', undoFn = null) {
-    const t = document.getElementById('toast');
+  let toastRemainingMs = 0;
+  let toastStartedAt = 0;
+  const toastRootEl = document.getElementById('toast');
+  function scheduleToastHide(ms) {
+    const t = toastRootEl || document.getElementById('toast');
     if (!t) return;
     if (toastTimer) clearTimeout(toastTimer);
+    toastRemainingMs = ms;
+    toastStartedAt = Date.now();
+    toastTimer = setTimeout(() => {
+      t.className = 'toast';
+      toastTimer = null;
+      toastRemainingMs = 0;
+    }, ms);
+  }
+  if (toastRootEl) {
+    toastRootEl.onmouseenter = () => {
+      if (!toastTimer) return;
+      clearTimeout(toastTimer);
+      toastTimer = null;
+      toastRemainingMs = Math.max(800, toastRemainingMs - (Date.now() - toastStartedAt));
+    };
+    toastRootEl.onmouseleave = () => {
+      if (!toastTimer && toastRootEl.classList.contains('show') && toastRemainingMs > 0) {
+        scheduleToastHide(toastRemainingMs);
+      }
+    };
+  }
+  function showToast(msg, type = 'info', undoFn = null) {
+    const t = toastRootEl || document.getElementById('toast');
+    if (!t) return;
+    if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
     if (typeof undoFn === 'function' && typeof document.createElement === 'function') {
       t.textContent = '';
       const span = document.createElement('span');
@@ -1962,6 +2197,7 @@ let htmlContent = `<!DOCTYPE html>
       btn.textContent = 'Undo';
       btn.onclick = () => {
         if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+        toastRemainingMs = 0;
         t.className = 'toast';
         undoFn();
       };
@@ -1972,7 +2208,89 @@ let htmlContent = `<!DOCTYPE html>
     }
     t.className = 'toast show ' + type;
     const duration = undoFn ? 6000 : ((type === 'danger' || type === 'error') ? 4500 : (type === 'warn' ? 3500 : 2600));
-    toastTimer = setTimeout(() => { t.className = 'toast'; toastTimer = null; }, duration);
+    scheduleToastHide(duration);
+  }
+
+  const activeModalStack = [];
+  function openModalOverlay(modal, opts = {}) {
+    if (!modal) return () => {};
+    if (typeof modal._closeActiveModal === 'function') {
+      modal._closeActiveModal(false, true);
+    }
+    const prevFocus = document.activeElement;
+    const triggerEl = opts.triggerEl || null;
+    if (triggerEl && typeof triggerEl.setAttribute === 'function') {
+      triggerEl.setAttribute('aria-expanded', 'true');
+    }
+    activeModalStack.push(modal);
+    showWithTransition(modal, 'flex');
+
+    const close = (result = false, silent = false) => {
+      const idx = activeModalStack.lastIndexOf(modal);
+      if (idx !== -1) activeModalStack.splice(idx, 1);
+      modal._closeActiveModal = null;
+      if (typeof document.removeEventListener === 'function') {
+        document.removeEventListener('keydown', onKey);
+      }
+      modal.onclick = null;
+      if (triggerEl && typeof triggerEl.setAttribute === 'function') {
+        triggerEl.setAttribute('aria-expanded', 'false');
+      }
+      closeWithTransition(modal, 125);
+      if (!silent && prevFocus && typeof prevFocus.focus === 'function') {
+        prevFocus.focus();
+      }
+      if (!silent && typeof opts.onClose === 'function') {
+        opts.onClose(result);
+      }
+    };
+
+    const onKey = (e) => {
+      if (activeModalStack[activeModalStack.length - 1] !== modal) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        if (typeof e.stopPropagation === 'function') e.stopPropagation();
+        close(false);
+        return;
+      }
+      if (e.key === 'Tab') {
+        const focusables = modal.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])');
+        if (!focusables || focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        const active = document.activeElement;
+        if (e.shiftKey) {
+          if (active === first || (typeof modal.contains === 'function' && !modal.contains(active))) {
+            e.preventDefault();
+            last.focus();
+          }
+        } else {
+          if (active === last || (typeof modal.contains === 'function' && !modal.contains(active))) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      }
+    };
+
+    modal._closeActiveModal = close;
+    if (typeof document.addEventListener === 'function') {
+      document.addEventListener('keydown', onKey);
+    }
+    modal.onclick = (e) => { if (e && e.target === modal) close(false); };
+    if (opts.focusEl && typeof opts.focusEl.focus === 'function') {
+      opts.focusEl.focus();
+    }
+    return close;
+  }
+
+  function closeModalOverlay(modal, result = false) {
+    if (!modal) return;
+    if (typeof modal._closeActiveModal === 'function') {
+      modal._closeActiveModal(result);
+    } else {
+      closeWithTransition(modal, 125);
+    }
   }
 
   function openConfirmDialog({ title, message, confirmLabel = 'Confirm', danger = true, onConfirm }) {
@@ -1984,7 +2302,6 @@ let htmlContent = `<!DOCTYPE html>
     const msgEl = document.getElementById('confirm-modal-msg');
     const btnOk = document.getElementById('btn-confirm-ok');
     const btnCancel = document.getElementById('btn-confirm-cancel');
-    const prevFocus = document.activeElement;
 
     if (titleEl) titleEl.textContent = title || 'Confirm Action';
     if (msgEl) msgEl.textContent = message || '';
@@ -1993,47 +2310,35 @@ let htmlContent = `<!DOCTYPE html>
       btnOk.className = 'btn btn-sm ' + (danger ? 'btn-danger' : 'btn-warn');
     }
 
-    modal.style.display = 'flex';
-    const close = (confirmed) => {
-      modal.style.display = 'none';
-      document.removeEventListener('keydown', onKey);
-      if (btnCancel) btnCancel.onclick = null;
-      if (btnOk) btnOk.onclick = null;
-      modal.onclick = null;
-      if (prevFocus && typeof prevFocus.focus === 'function') prevFocus.focus();
-      if (confirmed && typeof onConfirm === 'function') onConfirm();
-    };
-    const onKey = (e) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        close(false);
-        return;
+    const close = openModalOverlay(modal, {
+      focusEl: btnCancel,
+      onClose: (confirmed) => {
+        if (btnCancel) btnCancel.onclick = null;
+        if (btnOk) btnOk.onclick = null;
+        if (confirmed && typeof onConfirm === 'function') onConfirm();
       }
-      if (e.key === 'Tab') {
-        const focusables = modal.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])');
-        if (!focusables || focusables.length === 0) return;
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        const active = document.activeElement;
-        if (e.shiftKey) {
-          if (active === first || !modal.contains(active)) {
-            e.preventDefault();
-            last.focus();
-          }
-        } else {
-          if (active === last || !modal.contains(active)) {
-            e.preventDefault();
-            first.focus();
-          }
-        }
-      }
-    };
-    document.addEventListener('keydown', onKey);
+    });
     if (btnCancel) btnCancel.onclick = () => close(false);
     if (btnOk) btnOk.onclick = () => close(true);
-    modal.onclick = (e) => { if (e.target === modal) close(false); };
-    if (btnCancel && typeof btnCancel.focus === 'function') btnCancel.focus();
   }
+
+  const btnOpenHelp = document.getElementById('btn-open-help');
+  const helpModalEl = document.getElementById('help-modal');
+  const btnHelpClose = document.getElementById('btn-help-close');
+  const btnHelpCloseTop = document.getElementById('btn-help-close-top');
+  function closeHelpModal() {
+    closeModalOverlay(helpModalEl, false);
+  }
+  function openHelpModal() {
+    if (!helpModalEl) return;
+    openModalOverlay(helpModalEl, {
+      triggerEl: btnOpenHelp,
+      focusEl: btnHelpClose || btnHelpCloseTop
+    });
+  }
+  if (btnOpenHelp) btnOpenHelp.onclick = openHelpModal;
+  if (btnHelpClose) btnHelpClose.onclick = closeHelpModal;
+  if (btnHelpCloseTop) btnHelpCloseTop.onclick = closeHelpModal;
 
   function formatBytes(b) {
     if (!b) return '0 B';
@@ -2114,6 +2419,16 @@ let htmlContent = `<!DOCTYPE html>
     return [];
   }
 
+  function getPartyBag(partyObj, baseName) {
+    if (!partyObj || typeof partyObj !== 'object') return {};
+    const rubyKey = '@' + baseName;
+    const mzKey = '_' + baseName;
+    if (partyObj[rubyKey] && typeof partyObj[rubyKey] === 'object') return partyObj[rubyKey];
+    if (partyObj[mzKey] && typeof partyObj[mzKey] === 'object') return partyObj[mzKey];
+    if (partyObj[baseName] && typeof partyObj[baseName] === 'object') return partyObj[baseName];
+    return {};
+  }
+
   function ensurePartyBag(partyObj, baseName) {
     if (!partyObj || typeof partyObj !== 'object') return {};
     const rubyKey = '@' + baseName;
@@ -2127,30 +2442,13 @@ let htmlContent = `<!DOCTYPE html>
     return partyObj[targetKey];
   }
 
-  function updateNavPrimaryCta() {
-    const navCta = document.getElementById('nav-primary-cta');
-    if (!navCta) return;
-    if (currentAppMode === 'database') {
-      const hasCurrentDb = Boolean(currentDb && currentDb.items && currentDb.items.length > 0);
-      navCta.textContent = hasCurrentDb ? 'Download .json' : 'Open database JSON';
-      navCta.setAttribute('data-action', hasCurrentDb ? 'download-db' : 'open-db');
-      navCta.setAttribute('data-open-mode', 'db');
-      return;
-    }
-    const hasSave = Boolean(currentFile && currentFile.parsedRoot);
-    navCta.textContent = hasSave ? 'Download save' : 'Open save file';
-    navCta.setAttribute('data-action', hasSave ? 'download' : 'open');
-    navCta.setAttribute('data-open-mode', 'save');
-  }
-
   function updateSaveHeaderButtons() {
     const hasSave = Boolean(currentFile && currentFile.parsedRoot);
-    const ids = ['btn-clear-save', 'btn-revert-save', 'btn-review-download'];
+    const ids = ['btn-clear-save', 'btn-revert-save', 'btn-review-download', 'btn-open-diff'];
     ids.forEach(id => {
       const el = document.getElementById(id);
       if (el) el.style.display = hasSave ? '' : 'none';
     });
-    updateNavPrimaryCta();
   }
 
   function updateDbHeaderButtons() {
@@ -2162,13 +2460,11 @@ let htmlContent = `<!DOCTYPE html>
     });
     const dlBtn = document.getElementById('btn-db-download');
     if (dlBtn) dlBtn.style.display = hasCurrentDb ? '' : 'none';
-    updateNavPrimaryCta();
   }
 
   // Switch App Modes
   function switchAppMode(mode) {
     currentAppMode = mode;
-    syncTopNavActive(mode);
     if (mode === 'save') {
       btnModeSave.className = 'mode-btn active';
       btnModeDb.className = 'mode-btn';
@@ -2205,30 +2501,9 @@ let htmlContent = `<!DOCTYPE html>
   }
   updateSaveHeaderButtons();
   updateDbHeaderButtons();
-  syncTopNavActive('save');
 
   btnModeSave.onclick = () => switchAppMode('save');
   btnModeDb.onclick = () => switchAppMode('database');
-  if (typeof document.querySelectorAll === 'function') {
-    Array.prototype.forEach.call(document.querySelectorAll('[data-open-mode]'), function(link) {
-      link.onclick = function(e) {
-        if (link.id === 'nav-primary-cta') {
-          if (currentAppMode === 'save' && currentFile && currentFile.parsedRoot) {
-            if (e && typeof e.preventDefault === 'function') e.preventDefault();
-            downloadEditedSave();
-            return;
-          }
-          if (currentAppMode === 'database' && currentDb && currentDb.items && currentDb.items.length > 0) {
-            if (e && typeof e.preventDefault === 'function') e.preventDefault();
-            downloadDatabaseFile();
-            return;
-          }
-        }
-        var targetMode = link.getAttribute('data-open-mode');
-        switchAppMode(targetMode === 'db' ? 'database' : 'save');
-      };
-    });
-  }
   const btnMoreActions = document.getElementById('btn-more-actions');
   const moreActionsMenu = document.getElementById('more-actions-menu');
   function closeMoreActionsMenu() {
@@ -2277,12 +2552,12 @@ let htmlContent = `<!DOCTYPE html>
   const dbMultiFileInput = document.getElementById('db-multi-file-input');
 
   dropzone.onclick = (e) => { if (e.target.tagName !== 'BUTTON') fileInput.click(); };
-  dropzone.ondragover = (e) => { e.preventDefault(); dropzone.style.borderColor = 'var(--accent-sand)'; };
-  dropzone.ondragleave = () => { dropzone.style.borderColor = 'var(--text-secondary)'; };
+  dropzone.ondragover = (e) => { e.preventDefault(); dropzone.classList.add('drag-over'); };
+  dropzone.ondragleave = () => { dropzone.classList.remove('drag-over'); };
   dropzone.ondrop = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    dropzone.style.borderColor = 'var(--text-secondary)';
+    dropzone.classList.remove('drag-over');
     if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
       handleIncomingFiles(e.dataTransfer.files);
     }
@@ -2317,15 +2592,21 @@ let htmlContent = `<!DOCTYPE html>
   window.addEventListener('dragover', (e) => {
     e.preventDefault();
     if (dbDropBanner) dbDropBanner.classList.add('drag-over');
+    const dbDetailDrop = document.getElementById('db-detail-empty-dropzone');
+    if (dbDetailDrop) dbDetailDrop.classList.add('drag-over');
   });
   window.addEventListener('dragleave', (e) => {
-    if (dbDropBanner && (!e.relatedTarget || e.relatedTarget.nodeName === 'HTML')) {
-      dbDropBanner.classList.remove('drag-over');
+    if (!e.relatedTarget || e.relatedTarget.nodeName === 'HTML') {
+      if (dbDropBanner) dbDropBanner.classList.remove('drag-over');
+      const dbDetailDrop = document.getElementById('db-detail-empty-dropzone');
+      if (dbDetailDrop) dbDetailDrop.classList.remove('drag-over');
     }
   });
   window.addEventListener('drop', (e) => {
     e.preventDefault();
     if (dbDropBanner) dbDropBanner.classList.remove('drag-over');
+    const dbDetailDrop = document.getElementById('db-detail-empty-dropzone');
+    if (dbDetailDrop) dbDetailDrop.classList.remove('drag-over');
     if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
       handleIncomingFiles(e.dataTransfer.files);
     }
@@ -2431,7 +2712,7 @@ let htmlContent = `<!DOCTYPE html>
         showToast(\`Loaded Variable/Switch names from \${fileName}\`, 'success');
         return true;
       }
-      showToast(\`Skipped \${fileName}: Only Weapons, Armors, Items, Skills, Enemies, Classes, Actors, or System.json are supported.\`, 'warn');
+      showToast(\`Skipped \${fileName}: unsupported JSON table.\`, 'warn');
       return false;
     }
 
@@ -2698,7 +2979,7 @@ let htmlContent = `<!DOCTYPE html>
       \`;
     }
     buttonsHtml += \`
-      <button class="btn btn-secret btn-sm" id="btn-secret-db-god" type="button" title="Apply max parameters and zero cost across this entire table">Max Table Preset</button>
+      <button class="btn btn-secret btn-sm" id="btn-secret-db-god" type="button" title="Max stats &amp; 0 cost for all rows">Max Table Preset</button>
       <button class="btn btn-secondary btn-sm" id="btn-bulk-revert-all" type="button" title="Restore all entries in this file to original values">Revert File</button>
       <button class="btn btn-secondary btn-sm" id="btn-bulk-clear-file" type="button" title="Clear this database file">Clear File</button>
     \`;
@@ -2896,7 +3177,7 @@ let htmlContent = `<!DOCTYPE html>
             updateDbSlotBadges();
             renderDbBulkActions();
             renderDbMasterList();
-            showToast('Reverted all entries in file to original state.', 'info');
+            showToast('File reset to original.', 'info');
           }
         });
       };
@@ -2967,29 +3248,52 @@ let htmlContent = `<!DOCTYPE html>
     if (validItems.length === 0) {
       if (showingLabel) showingLabel.textContent = 'Not loaded';
       const safeDbFileName = escapeHtml(currentDb.fileName);
+      const openDbPicker = () => (dbMultiFileInput ? dbMultiFileInput.click() : fileInput.click());
       container.innerHTML = \`
-        <div style="padding:36px 20px; text-align:center; color:var(--text-secondary);">
+        <div id="db-list-empty-dropzone" style="padding:36px 20px; text-align:center; color:var(--text-secondary); cursor:pointer; flex:1 1 auto; display:flex; flex-direction:column; align-items:center; justify-content:center;">
           <div style="font-weight:600; color:var(--text-primary); margin-bottom:6px; font-size:0.88rem;">\${safeDbFileName} is not loaded</div>
-          <div style="font-size:0.78rem; margin-bottom:14px; line-height:1.5;">Drop <b>\${safeDbFileName}</b> from your game's <code>data/</code> folder or select it below.</div>
+          <div style="font-size:0.78rem; margin-bottom:14px; line-height:1.5;">Drop <b>\${safeDbFileName}</b> from your game's <code>data/</code> folder or click to select.</div>
           <button class="btn btn-secondary btn-sm" id="btn-empty-load-cat" type="button">Select \${safeDbFileName}</button>
         </div>
       \`;
+      const dbListDrop = document.getElementById('db-list-empty-dropzone');
+      if (dbListDrop) {
+        dbListDrop.onclick = (e) => {
+          if (!e || !e.target || e.target.tagName !== 'BUTTON') openDbPicker();
+        };
+      }
       if (detailContainer) {
         detailContainer.innerHTML = \`
-          <div style="text-align:center; padding:64px 24px; color:var(--text-secondary); border:1px dashed var(--border-color); border-radius:var(--radius-md); margin:auto 0;">
+          <div class="studio-dropzone" id="db-detail-empty-dropzone">
             <div style="font-size:1.05rem; font-weight:600; color:var(--text-primary);">No \${safeDbFileName} File Loaded</div>
-            <div style="font-size:0.84rem; margin-top:6px; color:var(--text-secondary); line-height:1.6;">
+            <div style="font-size:0.84rem; margin-top:2px; color:var(--text-secondary); line-height:1.6;">
               Drop <code>Weapons.json</code>, <code>Armors.json</code>, <code>Items.json</code>, and <code>Skills.json</code><br>
-              from your game's <code>data/</code> folder all at once.
+              from your game's <code>data/</code> folder all at once, or click anywhere here.
             </div>
-            <button class="btn btn-primary" style="margin-top:16px;" id="btn-detail-empty-browse" type="button">Browse JSON File(s)</button>
+            <button class="btn btn-primary" style="margin-top:8px;" id="btn-detail-empty-browse" type="button">Browse JSON File(s)</button>
           </div>
         \`;
+        const dbDetailDrop = document.getElementById('db-detail-empty-dropzone');
+        if (dbDetailDrop) {
+          dbDetailDrop.onclick = (e) => {
+            if (!e || !e.target || e.target.tagName !== 'BUTTON') openDbPicker();
+          };
+          dbDetailDrop.ondragover = (e) => { e.preventDefault(); dbDetailDrop.classList.add('drag-over'); };
+          dbDetailDrop.ondragleave = () => { dbDetailDrop.classList.remove('drag-over'); };
+          dbDetailDrop.ondrop = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            dbDetailDrop.classList.remove('drag-over');
+            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+              handleIncomingFiles(e.dataTransfer.files);
+            }
+          };
+        }
         const b2 = document.getElementById('btn-detail-empty-browse');
-        if (b2) b2.onclick = () => dbMultiFileInput ? dbMultiFileInput.click() : fileInput.click();
+        if (b2) b2.onclick = openDbPicker;
       }
       const b1 = document.getElementById('btn-empty-load-cat');
-      if (b1) b1.onclick = () => dbMultiFileInput ? dbMultiFileInput.click() : fileInput.click();
+      if (b1) b1.onclick = openDbPicker;
       return;
     }
 
@@ -3799,30 +4103,38 @@ let htmlContent = `<!DOCTYPE html>
   // SAVE EDITOR LOGIC
   // -------------------------------------------------------------
   async function loadSaveFile(file) {
-    if (file && file.size > 50 * 1024 * 1024) {
-      showToast('File exceeds the 50MB safety limit.', 'danger');
+    const maxBytes = (typeof SaveFormats !== 'undefined' && SaveFormats.MAX_FILE_BYTES) ? SaveFormats.MAX_FILE_BYTES : (50 * 1024 * 1024);
+    if (file && file.size > maxBytes) {
+      const errMsg = 'File exceeds the 50MB safety limit.';
+      showSaveErrorBanner(errMsg);
+      showToast(errMsg, 'danger');
       return;
     }
     const reader = new FileReader();
     reader.onload = async () => {
       const rawBytes = new Uint8Array(reader.result);
       try {
-        const parsed = await parseSaveData(rawBytes, file.name);
+        const libs = getSaveLibs();
+        const parsed = SaveFormats.parseSaveData(rawBytes, file.name, libs);
         if (parsed.format === 'json' && parsed.root) {
           const r = parsed.root;
           const isRubyJson = Array.isArray(r) && r.some(x => x && (x.__ruby_class__ || x['@gold'] !== undefined || x['@data'] !== undefined));
           const isDbArray = Array.isArray(r) && !isRubyJson && r.some(x => x && typeof x === 'object' && typeof x.id === 'number');
           const isSystemJson = !Array.isArray(r) && typeof r === 'object' && (Array.isArray(r.variables) || Array.isArray(r.switches)) && !r.party && !r.actors;
           if (isDbArray || isSystemJson) {
+            clearSaveErrorBanner();
             applyDatabaseJson(file.name, r, null, true);
             return;
           }
         }
+        const origParsed = SaveFormats.parseSaveData(rawBytes, file.name, libs);
         currentFile = {
           name: file.name, size: rawBytes.byteLength, rawBytes: rawBytes,
           format: parsed.format, formatLabel: parsed.formatLabel,
-          parsedRoot: parsed.root, engine: parsed.engine
+          parsedRoot: parsed.root, originalRoot: origParsed.root,
+          engine: parsed.engine, meta: parsed.meta || {}
         };
+        clearSaveErrorBanner();
 
         compareBaseline = null;
         varsRenderLimit = 250;
@@ -3852,78 +4164,30 @@ let htmlContent = `<!DOCTYPE html>
         }
         showToast(\`Loaded \${file.name}\`, 'success');
       } catch(err) {
-        showToast(\`Failed to parse \${file.name}: \${err.message}\`, 'danger');
+        const errMsg = \`Failed to parse \${file.name}: \${err.message}\`;
+        showSaveErrorBanner(errMsg);
+        showToast(errMsg, 'danger');
       }
     };
     reader.readAsArrayBuffer(file);
   }
 
   async function parseSaveData(rawBytes, fileName) {
-    const textDecoder = new TextDecoder('utf-8', { fatal: false });
-    const rawText = textDecoder.decode(rawBytes);
-    const text = rawText.trim();
-
-    if (rawBytes.length >= 2 && rawBytes[0] === 0x04 && rawBytes[1] === 0x08) {
-      try {
-        const decoded = RubyMarshal.decode(rawBytes);
-        let lbl = 'Ruby Marshal 4.8';
-        if (fileName.endsWith('.rvdata2')) lbl = 'RPG Maker VX Ace (.rvdata2)';
-        else if (fileName.endsWith('.rvdata')) lbl = 'RPG Maker VX (.rvdata)';
-        else if (fileName.endsWith('.rxdata')) lbl = 'RPG Maker XP (.rxdata)';
-        return { format: 'ruby_marshal', formatLabel: lbl, root: decoded, engine: 'ruby' };
-      } catch(e) {}
-    }
-
-    const MAX_DECOMPRESSED_LEN = 100 * 1024 * 1024;
-    if (typeof pako !== 'undefined') {
-      for (const candidate of [rawText, text]) {
-        try {
-          const unzipped = pako.inflate(candidate, { to: 'string' });
-          if (unzipped && unzipped.length <= MAX_DECOMPRESSED_LEN && (unzipped.startsWith('{') || unzipped.startsWith('['))) {
-            return { format: 'rmmzsave', formatLabel: 'RPG Maker MZ (.rmmzsave)', root: JSON.parse(unzipped), engine: 'mz' };
-          }
-        } catch (e) {}
-      }
-      try {
-        const unzipped = pako.inflate(rawBytes, { to: 'string' });
-        if (unzipped && unzipped.length <= MAX_DECOMPRESSED_LEN && (unzipped.startsWith('{') || unzipped.startsWith('['))) {
-          return { format: 'rmmzsave_bin', formatLabel: 'RPG Maker MZ / Zlib', root: JSON.parse(unzipped), engine: 'mz' };
-        }
-      } catch (e) {}
-    }
-
-    if (fileName.endsWith('.rpgsave') || /^[A-Za-z0-9+/=]+$/.test(text)) {
-      try {
-        const decompressed = LZString.decompressFromBase64(text);
-        if (decompressed && decompressed.length <= MAX_DECOMPRESSED_LEN && (decompressed.startsWith('{') || decompressed.startsWith('['))) {
-          return { format: 'rpgmaker_lz', formatLabel: 'RPG Maker MV (.rpgsave)', root: JSON.parse(decompressed), engine: 'mv' };
-        }
-      } catch (e) {}
-    }
-
-    if ((text.startsWith('{') && text.endsWith('}')) || (text.startsWith('[') && text.endsWith(']'))) {
-      return { format: 'json', formatLabel: 'JSON File', root: JSON.parse(text), engine: 'generic' };
-    }
-
-    if (fileName.toLowerCase().endsWith('.sav') || fileName.toLowerCase().includes('savedata') || fileName.toLowerCase() === 'system.sav') {
-      return {
-        format: 'wolf_rpg',
-        formatLabel: 'WOLF RPG Editor (.sav)',
-        root: {
-          __wolf_rpg__: true,
-          fileName: fileName,
-          fileSizeBytes: rawBytes.byteLength,
-          engine: 'WOLF RPG Editor Pro (Woditor)'
-        },
-        engine: 'wolf'
-      };
-    }
-
-    throw new Error('Unrecognized save file format. Supported: RPG Maker (MZ, MV, VX Ace, VX, XP), WOLF RPG (.sav), JSON.');
+    return SaveFormats.parseSaveData(rawBytes, fileName, getSaveLibs());
   }
 
   function getGameAdapters(root, engine) {
     let partyObj = null, actorsObj = null, varsObj = null, swObj = null, sysObj = null, playerObj = null;
+    if (engine === 'lsd' && root && typeof root === 'object') {
+      return {
+        party: root.party || {},
+        actors: root.actors || {},
+        variables: root.variables || {},
+        switches: root.switches || {},
+        system: null,
+        player: null
+      };
+    }
     if (Array.isArray(root)) {
       for (const item of root) {
         if (!item || typeof item !== 'object') continue;
@@ -3971,11 +4235,11 @@ let htmlContent = `<!DOCTYPE html>
     const drawer = document.getElementById('save-changes-drawer');
     if (!drawer) return;
     if (!saveChangesDrawerOpen || saveChanges.size === 0) {
-      drawer.style.display = 'none';
+      closeWithTransition(drawer, 125);
       if (saveChanges.size === 0) saveChangesDrawerOpen = false;
       return;
     }
-    drawer.style.display = 'flex';
+    showWithTransition(drawer, 'flex');
     const items = Array.from(saveChanges).map(c => \`<span class="meta-pill" style="color:var(--accent-sage-bright); border-color:var(--accent-sage);">\${escapeHtml(c)}</span>\`).join('');
     drawer.innerHTML = \`<span style="font-size:0.78rem; font-weight:600; color:var(--text-secondary); text-transform:uppercase; margin-right:4px;">Modified:</span>\${items}<button type="button" class="btn btn-warn btn-sm" id="btn-drawer-revert-all" style="margin-left:auto;">Revert All</button>\`;
     const drawerRevBtn = document.getElementById('btn-drawer-revert-all');
@@ -4196,7 +4460,7 @@ let htmlContent = `<!DOCTYPE html>
 
       setupVisualEditor();
       markSaveModified('MAX ALL');
-      showToast('Applied Max Party & Inventory preset (9.9M Gold, 9999 Stats, 99x Items).', 'success');
+      showToast('Maxed party & items (9.9M G, 9999 stats, 99x).', 'success');
     }
 
     const btnSecretGod = document.getElementById('btn-secret-godmode');
@@ -4756,14 +5020,13 @@ let htmlContent = `<!DOCTYPE html>
     if (!panel || !actor) return;
     const rawSkills = actor['@skills'] !== undefined ? actor['@skills'] : actor._skills;
     let skillsArr = [];
+    let skillsAttached = false;
     if (Array.isArray(rawSkills)) {
       skillsArr = rawSkills;
+      skillsAttached = true;
     } else if (rawSkills && Array.isArray(rawSkills['@a'])) {
       skillsArr = rawSkills['@a'];
-    } else {
-      if (actor['@skills'] !== undefined) actor['@skills'] = [];
-      else actor._skills = [];
-      skillsArr = actor['@skills'] || actor._skills;
+      skillsAttached = true;
     }
 
     const badgesHtml = skillsArr.map((sid, idx) => {
@@ -4797,6 +5060,12 @@ let htmlContent = `<!DOCTYPE html>
           return;
         }
         if (!skillsArr.includes(sid)) {
+          if (!skillsAttached) {
+            const isRubyActor = currentFile.engine === 'ruby' || actor.__ruby_class__ || actor['@name'] !== undefined;
+            if (isRubyActor) actor['@skills'] = skillsArr;
+            else actor._skills = skillsArr;
+            skillsAttached = true;
+          }
           skillsArr.push(sid);
           if (skillPicker) skillPicker.value = '';
           inpAddSkill.value = '';
@@ -5340,7 +5609,7 @@ let htmlContent = `<!DOCTYPE html>
     };
 
     refreshDecodedViews();
-    showToast(\`Decoded \${candidates.size} Japanese text entries (Offline Glossary & Effect Decoder · 0 Tokens).\`, 'success');
+    showToast(\`Decoded \${candidates.size} Japanese entries (offline glossary).\`, 'success');
 
     if (typeof window !== 'undefined' && window.Translator && typeof window.Translator.availability === 'function' && candidates.size > 0) {
       try {
@@ -5432,7 +5701,7 @@ let htmlContent = `<!DOCTYPE html>
       document.getElementById(cfg.badgeId).textContent = '0';
       return;
     }
-    const bagObj = ensurePartyBag(partyObj, cfg.bagKey);
+    const bagObj = getPartyBag(partyObj, cfg.bagKey);
     const ids = Object.keys(bagObj).filter(k => !k.startsWith('@'));
     document.getElementById(cfg.badgeId).textContent = ids.length;
 
@@ -5444,13 +5713,14 @@ let htmlContent = `<!DOCTYPE html>
     const btnSet99 = document.getElementById(cfg.btnSet99Id);
     if (btnSet99) {
       btnSet99.onclick = () => {
+        const targetBag = ids.length > 0 ? ensurePartyBag(partyObj, cfg.bagKey) : bagObj;
         let count = 0;
         ids.forEach(id => {
           const meta = metaMap ? metaMap[id] : null;
           if (cfg.isItem && gameData.itemTypes && gameData.itemTypes[id] === 2) return;
           if (cfg.isItem && meta && meta.isDummy) return;
-          if (bagObj[id] > 0) {
-            bagObj[id] = (meta && meta.maxItem) ? meta.maxItem : 99;
+          if (targetBag[id] > 0) {
+            targetBag[id] = (meta && meta.maxItem) ? meta.maxItem : 99;
             count++;
           }
         });
@@ -5468,6 +5738,7 @@ let htmlContent = `<!DOCTYPE html>
           showToast('Drop ' + cfg.fileLabel + ' first to unlock all database ' + cfg.labelLower + '.', 'warn');
           return;
         }
+        const targetBag = ensurePartyBag(partyObj, cfg.bagKey);
         let added = 0;
         let skippedKey = 0;
         let skippedDummy = 0;
@@ -5481,7 +5752,7 @@ let htmlContent = `<!DOCTYPE html>
             skippedKey++;
             return;
           }
-          bagObj[id] = (meta && meta.maxItem) ? meta.maxItem : 99;
+          targetBag[id] = (meta && meta.maxItem) ? meta.maxItem : 99;
           added++;
         });
         renderBagTab(partyObj, cfg);
@@ -5503,8 +5774,9 @@ let htmlContent = `<!DOCTYPE html>
         showToast('Select an entry or enter a valid ID first.', 'warn');
         return;
       }
-      const val = qtyInput ? Math.max(1, parseInt(qtyInput.value, 10) || 99) : ((bagObj[id] || 0) + 1);
-      bagObj[id] = val;
+      const targetBag = ensurePartyBag(partyObj, cfg.bagKey);
+      const val = qtyInput ? Math.max(1, parseInt(qtyInput.value, 10) || 99) : ((targetBag[id] || 0) + 1);
+      targetBag[id] = val;
       if (picker) picker.value = '';
       if (idInput) idInput.value = '';
       renderBagTab(partyObj, cfg);
@@ -5900,10 +6172,12 @@ let htmlContent = `<!DOCTYPE html>
   }
   if (dataDropzone && dataFileInput) {
     dataDropzone.onclick = () => dataFileInput.click();
-    dataDropzone.ondragover = (e) => e.preventDefault();
+    dataDropzone.ondragover = (e) => { e.preventDefault(); dataDropzone.classList.add('drag-over'); };
+    dataDropzone.ondragleave = () => { dataDropzone.classList.remove('drag-over'); };
     dataDropzone.ondrop = (e) => {
       e.preventDefault();
       e.stopPropagation();
+      dataDropzone.classList.remove('drag-over');
       if (e.dataTransfer && e.dataTransfer.files) handleDataFiles(e.dataTransfer.files);
     };
     dataFileInput.onchange = (e) => {
@@ -5914,34 +6188,207 @@ let htmlContent = `<!DOCTYPE html>
     };
   }
 
-  // Save Export
+  // Save Export & Diff Review Modal
+  const chkAutoBackupEl = document.getElementById('chk-auto-backup');
+  if (chkAutoBackupEl) chkAutoBackupEl.checked = true;
+
+  function formatDiffVal(v) {
+    if (v === undefined) return '(none)';
+    if (v === null) return 'null';
+    if (v instanceof Uint8Array) return \`Uint8Array(\${v.length})\`;
+    if (typeof v === 'object') {
+      try {
+        const s = JSON.stringify(v);
+        return s.length > 60 ? s.slice(0, 57) + '...' : s;
+      } catch (_) {
+        return '[Object]';
+      }
+    }
+    const s = String(v);
+    return s.length > 60 ? s.slice(0, 57) + '...' : s;
+  }
+
+  function cloneDiffValue(v) {
+    if (v === null || v === undefined || typeof v !== 'object') return v;
+    if (v instanceof Uint8Array) return new Uint8Array(v);
+    try { return JSON.parse(JSON.stringify(v)); } catch (_) { return v; }
+  }
+
+  function revertSingleDiffPath(pathTokens, beforeVal, diffType) {
+    if (!currentFile || !currentFile.parsedRoot || !Array.isArray(pathTokens) || pathTokens.length === 0) return;
+    let target = currentFile.parsedRoot;
+    for (let i = 0; i < pathTokens.length - 1; i++) {
+      if (target === null || typeof target !== 'object') return;
+      target = target[pathTokens[i]];
+    }
+    if (target === null || typeof target !== 'object') return;
+    const lastKey = pathTokens[pathTokens.length - 1];
+    if (diffType === 'added') {
+      if (Array.isArray(target) && typeof lastKey === 'number') {
+        target.splice(lastKey, 1);
+      } else {
+        delete target[lastKey];
+      }
+    } else {
+      target[lastKey] = cloneDiffValue(beforeVal);
+    }
+    flatEntries = flattenObject(currentFile.parsedRoot).map((item, idx) => ({ ...item, id: idx }));
+    setupVisualEditor();
+    renderRawTable();
+    renderDiffModal();
+    showToast('Reverted ' + pathTokens.join('.'), 'info');
+  }
+
+  function closeDiffModal() {
+    const modal = document.getElementById('diff-modal');
+    if (modal) {
+      closeModalOverlay(modal, false);
+    }
+  }
+
+  function renderDiffModal() {
+    if (!currentFile || !currentFile.parsedRoot) return;
+    const summaryEl = document.getElementById('diff-modal-summary');
+    const valEl = document.getElementById('diff-modal-validation');
+    const tbody = document.getElementById('diff-modal-tbody');
+    const dlBtn = document.getElementById('btn-modal-download');
+
+    const diffs = currentFile.originalRoot
+      ? SaveFormats.computeSaveDiff(currentFile.originalRoot, currentFile.parsedRoot, 500)
+      : [];
+    const validation = SaveFormats.validateSaveData(currentFile.parsedRoot, currentFile.format, currentFile.engine);
+
+    if (summaryEl) {
+      const parts = [\`\${diffs.length} change\${diffs.length === 1 ? '' : 's'}\`];
+      if (validation.errors.length > 0) parts.push(\`\${validation.errors.length} error\${validation.errors.length === 1 ? '' : 's'}\`);
+      if (validation.warnings.length > 0) parts.push(\`\${validation.warnings.length} warning\${validation.warnings.length === 1 ? '' : 's'}\`);
+      summaryEl.textContent = parts.join(' · ');
+    }
+
+    if (valEl) {
+      if (validation.errors.length === 0 && validation.warnings.length === 0) {
+        valEl.style.display = 'none';
+        valEl.innerHTML = '';
+      } else {
+        valEl.style.display = 'flex';
+        let html = '';
+        if (validation.errors.length > 0) {
+          html += '<div class="diff-validation-box diff-validation-errors"><strong>Validation Errors (export blocked):</strong>' +
+            validation.errors.map(e => \`<div>• \${escapeHtml(e)}</div>\`).join('') + '</div>';
+        }
+        if (validation.warnings.length > 0) {
+          html += '<div class="diff-validation-box diff-validation-warnings"><strong>Warnings:</strong>' +
+            validation.warnings.map(w => \`<div>• \${escapeHtml(w)}</div>\`).join('') + '</div>';
+        }
+        valEl.innerHTML = html;
+      }
+    }
+
+    if (dlBtn) {
+      dlBtn.disabled = validation.errors.length > 0;
+    }
+
+    if (tbody) {
+      tbody.innerHTML = '';
+      if (diffs.length === 0) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = '<td colspan="5" style="text-align:center; color:var(--text-secondary); padding:18px;">No changes from original save file.</td>';
+        tbody.appendChild(tr);
+      } else {
+        diffs.forEach((d) => {
+          const tr = document.createElement('tr');
+          const badgeCls = d.type === 'added' ? 'diff-badge-added' : (d.type === 'removed' ? 'diff-badge-removed' : 'diff-badge-changed');
+          tr.innerHTML = \`<td class="diff-path">\${escapeHtml(d.path)}</td>\` +
+            \`<td><span class="diff-badge \${badgeCls}">\${escapeHtml(d.type)}</span></td>\` +
+            \`<td class="diff-val diff-val-before" title="\${escapeHtml(formatDiffVal(d.before))}">\${escapeHtml(formatDiffVal(d.before))}</td>\` +
+            \`<td class="diff-val diff-val-after" title="\${escapeHtml(formatDiffVal(d.after))}">\${escapeHtml(formatDiffVal(d.after))}</td>\`;
+          const tdAction = document.createElement('td');
+          const revBtn = document.createElement('button');
+          revBtn.type = 'button';
+          revBtn.className = 'btn btn-secondary btn-sm';
+          revBtn.textContent = 'Revert';
+          revBtn.onclick = () => revertSingleDiffPath(d.pathTokens, d.before, d.type);
+          tdAction.appendChild(revBtn);
+          tr.appendChild(tdAction);
+          tbody.appendChild(tr);
+        });
+      }
+    }
+  }
+
+  function openDiffModal() {
+    if (!currentFile || !currentFile.parsedRoot) {
+      showToast('No save file loaded.', 'warn');
+      return;
+    }
+    renderDiffModal();
+    const modal = document.getElementById('diff-modal');
+    const dlBtn = document.getElementById('btn-modal-download');
+    const cancelBtn = document.getElementById('btn-modal-cancel');
+    if (modal) {
+      openModalOverlay(modal, {
+        triggerEl: document.getElementById('btn-open-diff'),
+        focusEl: (dlBtn && !dlBtn.disabled) ? dlBtn : cancelBtn
+      });
+    }
+  }
+
   async function downloadEditedSave() {
     if (!currentFile || !currentFile.parsedRoot) {
       showToast('No save file loaded.', 'warn');
       return;
     }
-    if (currentFile.engine === 'wolf') {
+    if (currentFile.engine === 'wolf' || currentFile.format === 'wolf_rpg') {
       showToast('WOLF RPG Pro uses proprietary encryption — please use Cheat Engine as described.', 'warn');
       return;
     }
-    let blob;
-    if (currentFile.format === 'ruby_marshal') {
-      const bytes = RubyMarshal.encode(currentFile.parsedRoot);
-      blob = new Blob([bytes], { type: 'application/octet-stream' });
-    } else if (currentFile.format === 'rmmzsave') {
-      const zipped = pako.deflate(JSON.stringify(currentFile.parsedRoot), { to: 'string', level: 1 });
-      blob = new Blob([zipped], { type: 'text/plain;charset=utf-8' });
-    } else if (currentFile.format === 'rmmzsave_bin') {
-      const zipped = pako.deflate(JSON.stringify(currentFile.parsedRoot), { level: 1 });
-      blob = new Blob([zipped], { type: 'application/octet-stream' });
-    } else if (currentFile.format === 'rpgmaker_lz') {
-      const comp = LZString.compressToBase64(JSON.stringify(currentFile.parsedRoot));
-      blob = new Blob([comp], { type: 'text/plain;charset=utf-8' });
-    } else {
-      blob = new Blob([JSON.stringify(currentFile.parsedRoot, null, 2)], { type: 'application/json' });
+
+    const libs = getSaveLibs();
+    const validation = SaveFormats.validateSaveData(currentFile.parsedRoot, currentFile.format, currentFile.engine);
+    if (validation.errors.length > 0) {
+      const msg = 'Save validation failed: ' + validation.errors[0];
+      showSaveErrorBanner(msg);
+      showToast(msg, 'danger');
+      return;
     }
 
+    const rtCheck = SaveFormats.verifyRoundTripBeforeExport({
+      root: currentFile.parsedRoot,
+      format: currentFile.format,
+      meta: currentFile.meta || {},
+      name: currentFile.name || ''
+    }, libs);
+    if (!rtCheck.ok) {
+      const msg = 'Export aborted (round-trip check failed): ' + (rtCheck.error || 'Unknown error');
+      showSaveErrorBanner(msg);
+      showToast(msg, 'danger');
+      return;
+    }
+
+    let serialized;
+    try {
+      serialized = SaveFormats.serializeSaveData(currentFile.parsedRoot, currentFile.format, currentFile.meta || {}, libs);
+    } catch (err) {
+      const msg = 'Failed to serialize save: ' + (err && err.message ? err.message : String(err));
+      showSaveErrorBanner(msg);
+      showToast(msg, 'danger');
+      return;
+    }
+
+    clearSaveErrorBanner();
+
+    const chkAutoBackup = document.getElementById('chk-auto-backup');
+    if (chkAutoBackup && chkAutoBackup.checked && currentFile.rawBytes) {
+      const bakBlob = new Blob([currentFile.rawBytes], { type: 'application/octet-stream' });
+      triggerBlobDownload(bakBlob, (currentFile.name || 'save') + '.bak', 'save.bak');
+    }
+
+    const isMzText = currentFile.format === 'rmmzsave' && (!currentFile.meta || currentFile.meta.variant === 'mz_text');
+    const blobPayload = isMzText ? new TextDecoder('utf-8').decode(serialized.bytes) : serialized.bytes;
+    const blob = new Blob([blobPayload], { type: serialized.mimeType });
+
     triggerBlobDownload(blob, currentFile.name, 'savegame.rpgsave');
+    closeDiffModal();
     showToast('Download started.', 'success');
   }
 
@@ -5957,8 +6404,12 @@ let htmlContent = `<!DOCTYPE html>
 
   async function performRevertAllSaveChanges() {
     try {
-      const parsed = await parseSaveData(currentFile.rawBytes, currentFile.name);
+      const libs = getSaveLibs();
+      const parsed = SaveFormats.parseSaveData(currentFile.rawBytes, currentFile.name, libs);
+      const origParsed = SaveFormats.parseSaveData(currentFile.rawBytes, currentFile.name, libs);
       currentFile.parsedRoot = parsed.root;
+      currentFile.originalRoot = origParsed.root;
+      currentFile.meta = parsed.meta || {};
       flatEntries = flattenObject(currentFile.parsedRoot).map((item, idx) => ({ ...item, id: idx }));
       resetSaveModified();
       setupVisualEditor();
@@ -5989,6 +6440,14 @@ let htmlContent = `<!DOCTYPE html>
 
   const btnRevDl = document.getElementById('btn-review-download');
   if (btnRevDl) btnRevDl.onclick = downloadEditedSave;
+  const btnOpenDiff = document.getElementById('btn-open-diff');
+  if (btnOpenDiff) btnOpenDiff.onclick = openDiffModal;
+  const btnModalCancel = document.getElementById('btn-modal-cancel');
+  if (btnModalCancel) btnModalCancel.onclick = closeDiffModal;
+  const btnModalBak = document.getElementById('btn-modal-bak');
+  if (btnModalBak) btnModalBak.onclick = downloadBackupRaw;
+  const btnModalDownload = document.getElementById('btn-modal-download');
+  if (btnModalDownload) btnModalDownload.onclick = downloadEditedSave;
   const btnRevSave = document.getElementById('btn-revert-save');
   if (btnRevSave) btnRevSave.onclick = revertAllSaveChanges;
   const btnBakRaw = document.getElementById('btn-backup-raw');
@@ -6017,8 +6476,10 @@ let htmlContent = `<!DOCTYPE html>
     currentFile = {
       name: null, size: 0, rawBytes: null,
       format: null, formatLabel: null,
-      parsedRoot: null, engine: null
+      parsedRoot: null, originalRoot: null, engine: null, meta: {}
     };
+    clearSaveErrorBanner();
+    closeDiffModal();
     flatEntries = [];
     compareBaseline = null;
     currentGodModeHandler = null;
@@ -6193,9 +6654,6 @@ let htmlContent = `<!DOCTYPE html>
 
 })();
 </script>
-<script type="module" src="assets/system.js"></script>
-<script type="module" src="assets/motion/motion.js"></script>
-<script type="module" src="assets/layout/layout.js"></script>
 
 </body>
 </html>
