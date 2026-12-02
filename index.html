@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="page-type" content="software">
 <meta name="site-kind" content="software">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Nf/ToRlTE5WHAcUup/HoO1NKmlo9aYGuTrhXerS4M3Y=' 'sha256-lfTRy/CZ9XFhtmS8BIQm7D35JjeAGkx5EW6DMVqnh+c=' 'sha256-xQZAj9rVbrV+EE+JMPh07uSg8FVGGAYIKzb0h2NmJ94=' 'sha256-X8EEp8QlWhY5P70Go4EZuJAu5nf75iHLcvRo2X4WWrc=' 'sha256-2QtSoOQS8Mk6mKq5NvCDY7hwEoYoNspPhictl9APd/o=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; form-action 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Nf/ToRlTE5WHAcUup/HoO1NKmlo9aYGuTrhXerS4M3Y=' 'sha256-lfTRy/CZ9XFhtmS8BIQm7D35JjeAGkx5EW6DMVqnh+c=' 'sha256-xQZAj9rVbrV+EE+JMPh07uSg8FVGGAYIKzb0h2NmJ94=' 'sha256-X8EEp8QlWhY5P70Go4EZuJAu5nf75iHLcvRo2X4WWrc=' 'sha256-r3UqNKT1NQtfBjz/4uIBB/9ewAXA3k0t7r5SuSjMtjI=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; form-action 'none';">
 <title>Universal RPG Maker Save Editor</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Cdefs%3E%3ClinearGradient%20id='bg'%20x1='0%25'%20y1='0%25'%20x2='100%25'%20y2='100%25'%3E%3Cstop%20offset='0%25'%20stop-color='%23181512'/%3E%3Cstop%20offset='100%25'%20stop-color='%230c0a08'/%3E%3C/linearGradient%3E%3ClinearGradient%20id='gold'%20x1='0%25'%20y1='0%25'%20x2='100%25'%20y2='100%25'%3E%3Cstop%20offset='0%25'%20stop-color='%23f2dfb6'/%3E%3Cstop%20offset='100%25'%20stop-color='%23c9a45a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20x='2'%20y='2'%20width='60'%20height='60'%20rx='8'%20fill='url(%23bg)'%20stroke='url(%23gold)'%20stroke-width='2.5'/%3E%3Cpath%20d='M18%2015h22l8%208v26a2%202%200%200%201-2%202H20a2%202%200%200%201-2-2V15z'%20fill='%2312100e'%20stroke='%238a7240'%20stroke-width='1.8'/%3E%3Crect%20x='24'%20y='15'%20width='14'%20height='10'%20rx='1'%20fill='url(%23gold)'/%3E%3Crect%20x='23'%20y='33'%20width='18'%20height='11'%20rx='1.5'%20fill='%23c9a45a'%20opacity='0.24'%20stroke='%23c9a45a'%20stroke-width='1.5'/%3E%3C/svg%3E">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -1110,6 +1110,30 @@
     font-size: 0.78rem;
     color: var(--text-secondary);
   }
+  .db-ref-status-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+  }
+  .db-ref-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 4px 10px;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--text-secondary);
+  }
+  .db-ref-pill.loaded {
+    border-color: var(--accent-sage);
+    color: var(--accent-sage-bright);
+  }
 
   .meta-pill {
     background: var(--bg-input);
@@ -1801,7 +1825,7 @@
         <div>
           <div style="font-weight:600; font-size:0.92rem; color:var(--text-primary);">Drop Database JSON files here or click to browse (Multi-file supported)</div>
           <div style="font-size:0.78rem; color:var(--text-secondary);">
-            Locate files in your game's <code>data/</code> or <code>www/data/</code> folder (<code>Weapons.json</code>, <code>Armors.json</code>, <code>Items.json</code>, <code>Skills.json</code>, <code>Enemies.json</code>, <code>Classes.json</code>, <code>Actors.json</code>, <code>System.json</code>) and drop them together.
+            Locate files in your game's <code>data/</code> or <code>www/data/</code> folder (<code>Weapons.json</code>, <code>Armors.json</code>, <code>Items.json</code>, <code>Skills.json</code>, <code>Enemies.json</code>, <code>Classes.json</code>, <code>Actors.json</code>, <code>States.json</code>, <code>System.json</code>) and drop them together.
           </div>
         </div>
       </div>
@@ -1886,6 +1910,12 @@
           <span id="db-slot-mod-actors" style="color:var(--accent-sage-bright); font-weight:600; font-family:var(--font-mono);"></span>
         </div>
       </button>
+    </div>
+
+    <div class="db-ref-status-bar" id="db-ref-status-bar" aria-live="polite">
+      <span style="font-size:0.74rem; font-weight:600; text-transform:uppercase; letter-spacing:0.04em;">Reference Data:</span>
+      <span class="db-ref-pill" id="db-ref-states-pill">States.json: Not loaded</span>
+      <span class="db-ref-pill" id="db-ref-system-pill">System.json: Not loaded</span>
     </div>
 
     <!-- Active Category Toolbar & Bulk Actions -->
@@ -4512,9 +4542,12 @@ if (typeof module !== 'undefined') {
   };
 
   const gameData = {
-    items: {}, itemTypes: {}, weapons: {}, armors: {}, skills: {}, variables: {}, switches: {},
-    meta: { items: {}, weapons: {}, armors: {}, skills: {} },
-    rawArrays: { items: null, weapons: null, armors: null, skills: null },
+    items: {}, itemTypes: {}, weapons: {}, armors: {}, skills: {}, states: {},
+    elements: {}, equipTypes: {}, skillTypes: {}, weaponTypes: {}, armorTypes: {},
+    variables: {}, switches: {},
+    meta: { items: {}, weapons: {}, armors: {}, skills: {}, states: {} },
+    rawArrays: { items: null, weapons: null, armors: null, skills: null, states: null },
+    noteTagSchemas: { weapons: [], armors: [] },
     aiTrans: {}
   };
   let compareBaseline = null;
@@ -4847,6 +4880,7 @@ if (typeof module !== 'undefined') {
 
   // Switch App Modes
   function switchAppMode(mode) {
+    const wasNotSave = currentAppMode !== 'save';
     currentAppMode = mode;
     if (mode === 'save') {
       btnModeSave.className = 'mode-btn active';
@@ -4858,6 +4892,7 @@ if (typeof module !== 'undefined') {
       if (headerDbActions) headerDbActions.style.display = 'none';
       updateSaveHeaderButtons();
       if (currentFile.parsedRoot) {
+        if (wasNotSave) setupVisualEditor();
         uploadSection.style.display = 'none';
         saveEditorScreen.style.display = 'flex';
         dbModderScreen.style.display = 'none';
@@ -5056,6 +5091,13 @@ if (typeof module !== 'undefined') {
     return keys.length > 0 && keys.every(k => typeof k === 'string' && typeof obj[k] === 'string');
   }
 
+  function refreshLoadedGameDataMeta() {
+    ['items', 'weapons', 'armors', 'skills'].forEach(cat => {
+      const src = gameData.rawArrays ? gameData.rawArrays[cat] : null;
+      if (Array.isArray(src)) syncGameDataFromArray(cat, src);
+    });
+  }
+
   function applyTranslationMapJson(fileName, obj) {
     let added = 0;
     Object.keys(obj).forEach(k => {
@@ -5065,10 +5107,7 @@ if (typeof module !== 'undefined') {
       gameData.aiTrans[k] = val;
       added++;
     });
-    ['items', 'weapons', 'armors', 'skills'].forEach(cat => {
-      const src = (dbStore[cat] && Array.isArray(dbStore[cat].items)) ? dbStore[cat].items : (gameData.rawArrays && gameData.rawArrays[cat]);
-      if (src) syncGameDataFromArray(cat, src);
-    });
+    refreshLoadedGameDataMeta();
     if (currentFile && currentFile.parsedRoot) setupVisualEditor();
     if (currentAppMode === 'database') renderDbMasterList();
     renderDataFilesStatus();
@@ -5076,23 +5115,73 @@ if (typeof module !== 'undefined') {
     return true;
   }
 
+  function isStatesJson(fileName, jsonArr) {
+    if (!Array.isArray(jsonArr)) return false;
+    const sample = jsonArr.find(x => x && typeof x === 'object' && x.id);
+    if (sample) return ('restriction' in sample || 'autoRemovalTiming' in sample) && 'traits' in sample;
+    return /^states(\.json)?$/i.test(String(fileName || '').trim());
+  }
+
+  function applySystemJsonData(json) {
+    if (!json || typeof json !== 'object' || Array.isArray(json)) return false;
+    const mapArray = (arr, target) => {
+      if (!Array.isArray(arr)) return false;
+      Object.keys(target).forEach(k => delete target[k]);
+      arr.forEach((n, i) => { if (i > 0 && n) target[i] = n; });
+      return true;
+    };
+    let touched = false;
+    if (Array.isArray(json.variables)) {
+      gameData.variables = {};
+      json.variables.forEach((n, i) => { if (n) gameData.variables[i] = n; });
+      touched = true;
+    }
+    if (Array.isArray(json.switches)) {
+      gameData.switches = {};
+      json.switches.forEach((n, i) => { if (n) gameData.switches[i] = n; });
+      touched = true;
+    }
+    if (mapArray(json.elements, gameData.elements)) touched = true;
+    if (mapArray(json.equipTypes, gameData.equipTypes)) touched = true;
+    if (mapArray(json.skillTypes, gameData.skillTypes)) touched = true;
+    if (mapArray(json.weaponTypes, gameData.weaponTypes)) touched = true;
+    if (mapArray(json.armorTypes, gameData.armorTypes)) touched = true;
+    return touched;
+  }
+
+  function getStateLabel(id) {
+    const nm = gameData.states && gameData.states[id];
+    return nm ? `${nm} (#${id})` : `State #${id}`;
+  }
+
+  function getElementLabel(id) {
+    const nm = gameData.elements && gameData.elements[id];
+    return nm ? `${nm} (#${id})` : `Element #${id}`;
+  }
+
+  function getEquipTypeLabel(id) {
+    const nm = gameData.equipTypes && gameData.equipTypes[id];
+    return nm ? `${nm} (#${id})` : `Slot #${id}`;
+  }
+
   function applyDatabaseJson(fileName, json, handle = null, autoSwitch = true) {
     if (!Array.isArray(json) && json && typeof json === 'object') {
       if (isTranslationMapObject(json)) {
         return applyTranslationMapJson(fileName, json);
       }
-      if (Array.isArray(json.variables) || Array.isArray(json.switches)) {
-        if (Array.isArray(json.variables)) {
-          gameData.variables = {};
-          json.variables.forEach((n, i) => { if (n) gameData.variables[i] = n; });
-        }
-        if (Array.isArray(json.switches)) {
-          gameData.switches = {};
-          json.switches.forEach((n, i) => { if (n) gameData.switches[i] = n; });
-        }
+      if (applySystemJsonData(json)) {
+        refreshLoadedGameDataMeta();
         if (currentFile.parsedRoot) setupVisualEditor();
         renderDataFilesStatus();
-        showToast(`Loaded Variable/Switch names from ${fileName}`, 'success');
+        updateDbRefStatus();
+        if (!(currentFile && currentFile.parsedRoot) && autoSwitch) {
+          switchAppMode('database');
+        } else if (currentAppMode === 'database' && currentDb.items.length > 0) {
+          renderDbMasterList(true);
+          const sel = currentDb.items.find(x => x && x.id === currentDb.selectedId);
+          if (sel) renderDbDetail(sel);
+        }
+        showToast(`Loaded System data (Variables/Switches/Elements) from ${fileName}`, 'success');
         return true;
       }
       showToast(`Skipped ${fileName}: unsupported JSON table.`, 'warn');
@@ -5100,6 +5189,24 @@ if (typeof module !== 'undefined') {
     }
 
     if (!Array.isArray(json)) throw new Error('Database file (.json) must be a valid RPG Maker JSON array.');
+
+    if (isStatesJson(fileName, json)) {
+      syncGameDataFromArray('states', json);
+      refreshLoadedGameDataMeta();
+      const count = Object.keys(gameData.states).length;
+      if (currentFile.parsedRoot) setupVisualEditor();
+      renderDataFilesStatus();
+      updateDbRefStatus();
+      if (!(currentFile && currentFile.parsedRoot) && autoSwitch) {
+        switchAppMode('database');
+      } else if (currentAppMode === 'database' && currentDb.items.length > 0) {
+        renderDbMasterList(true);
+        const sel = currentDb.items.find(x => x && x.id === currentDb.selectedId);
+        if (sel) renderDbDetail(sel);
+      }
+      showToast(`Loaded ${count} states from ${fileName}`, 'success');
+      return true;
+    }
 
     const cat = detectDbCategory(fileName, json);
     if (!cat) {
@@ -5111,6 +5218,10 @@ if (typeof module !== 'undefined') {
 
     if (gameData[cat]) {
       syncGameDataFromArray(cat, json);
+      if (cat === 'skills') refreshLoadedGameDataMeta();
+    }
+    if (cat === 'weapons' || cat === 'armors') {
+      scanNoteTagSchemas(cat, json);
     }
     if (currentFile.parsedRoot) setupVisualEditor();
     renderDataFilesStatus();
@@ -5197,12 +5308,19 @@ if (typeof module !== 'undefined') {
     if (gameData && gameData[cat]) {
       gameData[cat] = {};
       if (gameData.meta && gameData.meta[cat]) gameData.meta[cat] = {};
+      if (gameData.rawArrays && cat in gameData.rawArrays) gameData.rawArrays[cat] = null;
     }
+    if (gameData.noteTagSchemas && (cat === 'weapons' || cat === 'armors')) {
+      gameData.noteTagSchemas[cat] = [];
+    }
+    if (cat === 'skills') refreshLoadedGameDataMeta();
     syncCurrentDbFromStore(cat);
     updateDbCategoryButtons(cat);
     updateDbSlotBadges();
     renderDbBulkActions();
     renderDbMasterList();
+    renderDataFilesStatus();
+    if (currentFile && currentFile.parsedRoot) setupVisualEditor();
     if (dbMultiFileInput) dbMultiFileInput.value = '';
     showToast(`Cleared ${cat.charAt(0).toUpperCase() + cat.slice(1)} database file.`, 'info');
   }
@@ -5222,6 +5340,10 @@ if (typeof module !== 'undefined') {
       if (gameData && gameData[c]) {
         gameData[c] = {};
         if (gameData.meta && gameData.meta[c]) gameData.meta[c] = {};
+        if (gameData.rawArrays && c in gameData.rawArrays) gameData.rawArrays[c] = null;
+      }
+      if (gameData.noteTagSchemas && (c === 'weapons' || c === 'armors')) {
+        gameData.noteTagSchemas[c] = [];
       }
     });
     syncCurrentDbFromStore(currentDb.category);
@@ -5229,6 +5351,8 @@ if (typeof module !== 'undefined') {
     updateDbSlotBadges();
     renderDbBulkActions();
     renderDbMasterList();
+    renderDataFilesStatus();
+    if (currentFile && currentFile.parsedRoot) setupVisualEditor();
     if (dbMultiFileInput) dbMultiFileInput.value = '';
     showToast('All database files cleared.', 'info');
   }
@@ -5250,6 +5374,34 @@ if (typeof module !== 'undefined') {
       danger: modCount > 0,
       onConfirm: performClearAllDatabaseFiles
     });
+  }
+
+  function updateDbRefStatus() {
+    const statesPill = document.getElementById('db-ref-states-pill');
+    const systemPill = document.getElementById('db-ref-system-pill');
+    if (statesPill) {
+      const stCount = Object.keys(gameData.states || {}).length;
+      statesPill.classList.toggle('loaded', stCount > 0);
+      statesPill.textContent = stCount > 0 ? `States.json: ${stCount} states` : 'States.json: Not loaded';
+    }
+    if (systemPill) {
+      const elemCount = Object.keys(gameData.elements || {}).length;
+      const equipCount = Object.keys(gameData.equipTypes || {}).length;
+      const varCount = Object.keys(gameData.variables || {}).length;
+      const swCount = Object.keys(gameData.switches || {}).length;
+      const hasSys = elemCount > 0 || equipCount > 0 || varCount > 0 || swCount > 0;
+      systemPill.classList.toggle('loaded', hasSys);
+      if (hasSys) {
+        const parts = [];
+        if (elemCount > 0) parts.push(`${elemCount} elem`);
+        if (equipCount > 0) parts.push(`${equipCount} slots`);
+        if (varCount > 0) parts.push(`${varCount} vars`);
+        if (swCount > 0) parts.push(`${swCount} sw`);
+        systemPill.textContent = `System.json: ${parts.join(' · ')}`;
+      } else {
+        systemPill.textContent = 'System.json: Not loaded';
+      }
+    }
   }
 
   function updateDbSlotBadges() {
@@ -5287,6 +5439,7 @@ if (typeof module !== 'undefined') {
       modBadge.style.display = modCount > 0 ? 'inline-block' : 'none';
       modBadge.textContent = `${modCount} MODIFIED`;
     }
+    updateDbRefStatus();
     updateDbHeaderButtons();
   }
 
@@ -5555,8 +5708,10 @@ if (typeof module !== 'undefined') {
             }
             if (gameData[cat]) {
               syncGameDataFromArray(cat, currentDb.items);
+              if (cat === 'skills') refreshLoadedGameDataMeta();
               renderDataFilesStatus();
             }
+            if (currentFile && currentFile.parsedRoot) setupVisualEditor();
             updateDbSlotBadges();
             renderDbBulkActions();
             renderDbMasterList();
@@ -5610,6 +5765,11 @@ if (typeof module !== 'undefined') {
   }
 
   function finishBulkAction(msg) {
+    if (['items', 'weapons', 'armors', 'skills'].includes(currentDb.category)) {
+      syncGameDataFromArray(currentDb.category, currentDb.items);
+      if (currentDb.category === 'skills') refreshLoadedGameDataMeta();
+    }
+    if (currentFile && currentFile.parsedRoot) setupVisualEditor();
     updateDbSlotBadges();
     renderDbMasterList();
     const cur = currentDb.items.find(x => x && x.id === currentDb.selectedId);
@@ -5786,6 +5946,380 @@ if (typeof module !== 'undefined') {
     }
   }
 
+  function getTraitValue(item, code, dataId, defaultVal = 0) {
+    if (!item || !Array.isArray(item.traits)) return defaultVal;
+    const t = item.traits.find(x => x && x.code === code && x.dataId === dataId);
+    return t ? Number(t.value) : defaultVal;
+  }
+
+  function setTraitValue(item, code, dataId, value, removeIfDefault = true, defaultVal = 0) {
+    if (!item) return;
+    if (!Array.isArray(item.traits)) item.traits = [];
+    const numVal = Number(value);
+    const idx = item.traits.findIndex(x => x && x.code === code && x.dataId === dataId);
+    if (removeIfDefault && (!Number.isFinite(numVal) || Math.abs(numVal - defaultVal) < 1e-6)) {
+      if (idx >= 0) item.traits.splice(idx, 1);
+      return;
+    }
+    if (idx >= 0) {
+      item.traits[idx].value = numVal;
+    } else {
+      item.traits.push({ code, dataId, value: numVal });
+    }
+  }
+
+  function scanNoteTagSchemas(cat, jsonArr) {
+    if (!gameData.noteTagSchemas || (cat !== 'weapons' && cat !== 'armors') || !Array.isArray(jsonArr)) return;
+    const tagMap = new Map();
+    const tagRe = /<([A-Za-z0-9][A-Za-z0-9 _-]{1,40}):\s*([+-]?\d+(?:\.\d+)?)\s*(%)?>/g;
+    const priorityRe = /crit|dmg|damage|heal|regen|life\s*steal|drain|absorb|passive|state|weight|eva|hit|counter|reflect|tp|mp|hp|atk|def|mat|mdf|agi|luk|rate|mult|boost|power/i;
+
+    jsonArr.forEach(entry => {
+      if (!entry || typeof entry.note !== 'string' || !entry.note) return;
+      let m;
+      tagRe.lastIndex = 0;
+      while ((m = tagRe.exec(entry.note)) !== null) {
+        const rawTag = m[1].trim();
+        const key = rawTag.toLowerCase();
+        const numStr = m[2];
+        const hasPct = Boolean(m[3]);
+        const hasPlus = numStr.startsWith('+');
+        const cur = tagMap.get(key) || {
+          key,
+          tagName: rawTag,
+          count: 0,
+          hasPct: false,
+          hasPlus: false,
+          priority: priorityRe.test(rawTag)
+        };
+        cur.count += 1;
+        if (hasPct) cur.hasPct = true;
+        if (hasPlus) cur.hasPlus = true;
+        tagMap.set(key, cur);
+      }
+    });
+
+    const schemas = Array.from(tagMap.values())
+      .filter(s => s.priority || s.count >= 2)
+      .sort((a, b) => (Number(b.priority) - Number(a.priority)) || (b.count - a.count))
+      .slice(0, 16);
+
+    gameData.noteTagSchemas[cat] = schemas;
+  }
+
+  function getNoteTagNumber(note, schema) {
+    if (typeof note !== 'string' || !note || !schema) return '';
+    const esc = schema.tagName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(`<${esc}:\\s*([+-]?\\d+(?:\\.\\d+)?)\\s*%?>`, 'i');
+    const m = note.match(re);
+    return m ? m[1].replace(/^\+/, '') : '';
+  }
+
+  function setNoteTagNumber(note, schema, rawVal) {
+    const text = typeof note === 'string' ? note : '';
+    const esc = schema.tagName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(`<${esc}:\\s*[+-]?\\d+(?:\\.\\d+)?\\s*%?>`, 'ig');
+    const trimmed = String(rawVal == null ? '' : rawVal).trim();
+    if (trimmed === '') {
+      return text.replace(re, '').replace(/\n{3,}/g, '\n\n').trim();
+    }
+    const num = Number(trimmed);
+    if (!Number.isFinite(num)) return text;
+    const sign = (schema.hasPlus && num > 0) ? '+' : '';
+    const pct = schema.hasPct ? '%' : '';
+    const formatted = `<${schema.tagName}: ${sign}${num}${pct}>`;
+    if (re.test(text)) {
+      return text.replace(re, formatted);
+    }
+    return text ? `${text.trimEnd()}\n${formatted}` : formatted;
+  }
+
+  function refreshDbDecodedHint(item) {
+    const hint = document.getElementById('db-decoded-hint');
+    if (!hint || !item) return;
+    const summary = decodeEntitySummary(item, currentDb.category);
+    hint.textContent = summary.badgeText ? `Decoded: ${summary.badgeText}` : '';
+    hint.style.display = summary.badgeText ? '' : 'none';
+  }
+
+  function buildEquipTraitsMeta(t) {
+    const pNames = ['MHP', 'MMP', 'ATK', 'DEF', 'MAT', 'MDF', 'AGI', 'LUK'];
+    const spNames = { 0: 'Aggro Rate', 1: 'Guard Effect', 2: 'Recovery Rate', 3: 'Pharmacology', 4: 'MP Cost Rate', 5: 'TP Charge Rate', 6: 'Physical DMG Rate', 7: 'Magical DMG Rate', 8: 'Floor DMG Rate', 9: 'EXP Rate' };
+    const exNames = ['Hit Rate', 'Evasion', 'Crit Rate', 'Crit Evasion', 'Magic Evasion', 'Magic Reflect', 'Counter Attack', 'HP Regen', 'MP Regen', 'TP Regen'];
+    const partyNames = ['Half Encounter', 'No Encounter', 'No Surprise', 'Preemptive Up', 'Gold x2', 'Drop x2'];
+    if (!t || typeof t !== 'object') return { label: 'Unknown Trait', unit: '', isPct: false, editable: false };
+    switch (t.code) {
+      case 11: return { label: `Element Rate: ${getElementLabel(t.dataId)}`, unit: '%', isPct: true, editable: true };
+      case 13: return { label: `State Resist: ${getStateLabel(t.dataId)}`, unit: '%', isPct: true, editable: true };
+      case 14: return { label: `State Immunity: ${getStateLabel(t.dataId)}`, unit: '', isPct: false, editable: false };
+      case 21: return { label: `Param Rate: ${pNames[t.dataId] || '#' + t.dataId}`, unit: '%', isPct: true, editable: true };
+      case 22: return { label: `${exNames[t.dataId] || 'Ex-Param #' + t.dataId}`, unit: '%', isPct: true, editable: true };
+      case 23: return { label: `${spNames[t.dataId] || 'Sp-Param #' + t.dataId}`, unit: '%', isPct: true, editable: true };
+      case 31: return { label: `Attack Element: ${getElementLabel(t.dataId)}`, unit: '', isPct: false, editable: false };
+      case 32: return { label: `Attack State: ${getStateLabel(t.dataId)}`, unit: '%', isPct: true, editable: true };
+      case 34: return { label: 'Attack Times+', unit: 'hits', isPct: false, editable: true };
+      case 43: {
+        const sk = (gameData.skills && gameData.skills[t.dataId]) ? `${gameData.skills[t.dataId]} (#${t.dataId})` : `Skill #${t.dataId}`;
+        return { label: `Add Skill: ${sk}`, unit: '', isPct: false, editable: false };
+      }
+      case 53: return { label: `Lock Equip: ${getEquipTypeLabel(t.dataId)}`, unit: '', isPct: false, editable: false };
+      case 54: return { label: `Seal Equip: ${getEquipTypeLabel(t.dataId)}`, unit: '', isPct: false, editable: false };
+      case 55: return { label: t.dataId === 1 ? 'Slot Type: Dual Wield' : `Slot Type #${t.dataId}`, unit: '', isPct: false, editable: false };
+      case 61: return { label: 'Action Times+', unit: '%', isPct: true, editable: true };
+      case 62: {
+        const flags = ['Auto Battle', 'Guard', 'Substitute', 'Preserve TP'];
+        return { label: `Special Flag: ${flags[t.dataId] || '#' + t.dataId}`, unit: '', isPct: false, editable: false };
+      }
+      case 64: return { label: `Party Ability: ${partyNames[t.dataId] || '#' + t.dataId}`, unit: '', isPct: false, editable: false };
+      default: return { label: `Trait Code ${t.code} (ID #${t.dataId})`, unit: '', isPct: false, editable: true };
+    }
+  }
+
+  function renderEquipTraitsHtml(item, cat) {
+    const critPct = Math.round(getTraitValue(item, 22, 2, 0) * 100);
+    const hitPct = Math.round(getTraitValue(item, 22, 0, 0) * 100);
+    const evaPct = Math.round(getTraitValue(item, 22, 1, 0) * 100);
+    const hrgPct = Math.round(getTraitValue(item, 22, 7, 0) * 100);
+    const mrgPct = Math.round(getTraitValue(item, 22, 8, 0) * 100);
+    const recPct = Math.round(getTraitValue(item, 23, 2, 1) * 100);
+
+    const quickKeys = new Set(['22:2', '22:0', '22:1', '22:7', '22:8', '23:2']);
+    const traits = Array.isArray(item.traits) ? item.traits : [];
+    const activeRows = traits.map((t, idx) => {
+      if (!t || quickKeys.has(`${t.code}:${t.dataId}`)) return '';
+      const meta = buildEquipTraitsMeta(t);
+      const dispVal = meta.isPct ? Math.round((Number(t.value) || 0) * 100) : (Number(t.value) || 0);
+      return `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; background:var(--bg-header); border:1px solid var(--border-color); border-radius:var(--radius-sm); padding:6px 10px;">
+          <span style="font-size:0.8rem; color:var(--text-primary); font-weight:500;">${escapeHtml(meta.label)}</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            ${meta.editable ? `
+              <input type="number" class="stat-input db-trait-row-input" data-trait-idx="${idx}" data-is-pct="${meta.isPct ? '1' : '0'}" value="${escapeHtml(dispVal)}" style="width:78px; padding:4px 6px; font-size:0.82rem;">
+              <span style="font-size:0.75rem; color:var(--text-secondary); min-width:22px;">${escapeHtml(meta.unit)}</span>
+            ` : ''}
+            <button type="button" class="btn btn-secondary btn-sm db-trait-remove" data-trait-idx="${idx}" style="padding:2px 8px; font-size:0.75rem;">×</button>
+          </div>
+        </div>
+      `;
+    }).filter(Boolean).join('');
+
+    const schemas = (gameData.noteTagSchemas && gameData.noteTagSchemas[cat]) || [];
+    const noteTagFields = schemas.map((s, idx) => {
+      const val = getNoteTagNumber(item.note || '', s);
+      const unitHint = s.hasPct ? ' (%)' : '';
+      return `
+        <div class="db-field-box">
+          <span class="db-field-label">${escapeHtml(s.tagName)}${unitHint}</span>
+          <input type="number" step="any" class="stat-input db-notetag-input" data-tag-idx="${idx}" value="${escapeHtml(val)}" placeholder="None">
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div style="font-size:0.78rem; font-weight:600; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.04em; margin-top:6px;">Combat &amp; Regen Traits</div>
+      <div class="db-field-grid">
+        <div class="db-field-box">
+          <span class="db-field-label">Crit Rate (%)</span>
+          <input type="number" class="stat-input db-quick-trait" data-code="22" data-dataid="2" data-default="0" value="${critPct}">
+        </div>
+        <div class="db-field-box">
+          <span class="db-field-label">Hit Rate (%)</span>
+          <input type="number" class="stat-input db-quick-trait" data-code="22" data-dataid="0" data-default="0" value="${hitPct}">
+        </div>
+        <div class="db-field-box">
+          <span class="db-field-label">Evasion (%)</span>
+          <input type="number" class="stat-input db-quick-trait" data-code="22" data-dataid="1" data-default="0" value="${evaPct}">
+        </div>
+        <div class="db-field-box">
+          <span class="db-field-label">HP Regen / Turn (%)</span>
+          <input type="number" class="stat-input db-quick-trait" data-code="22" data-dataid="7" data-default="0" value="${hrgPct}">
+        </div>
+        <div class="db-field-box">
+          <span class="db-field-label">MP Regen / Turn (%)</span>
+          <input type="number" class="stat-input db-quick-trait" data-code="22" data-dataid="8" data-default="0" value="${mrgPct}">
+        </div>
+        <div class="db-field-box">
+          <span class="db-field-label">Recovery Rate (%)</span>
+          <input type="number" class="stat-input db-quick-trait" data-code="23" data-dataid="2" data-default="1" value="${recPct}">
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:8px; flex-wrap:wrap;">
+        <span style="font-size:0.78rem; font-weight:600; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.04em;">Additional Traits (${activeRows ? 'Active' : 'None'})</span>
+      </div>
+      <div id="db-traits-list" style="display:flex; flex-direction:column; gap:6px;">
+        ${activeRows || '<div style="font-size:0.78rem; color:var(--text-secondary); padding:4px 0;">No extra traits on this item.</div>'}
+      </div>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; background:var(--bg-header); border:1px dashed var(--border-color); border-radius:var(--radius-sm); padding:8px 10px;">
+        <select id="db-add-trait-code" class="stat-input" style="font-size:0.8rem; padding:5px 8px; width:auto; min-width:160px;">
+          <option value="32">Attack State (%)</option>
+          <option value="13">State Resist (%)</option>
+          <option value="14">State Immunity</option>
+          <option value="11">Element Rate (%)</option>
+          <option value="31">Attack Element</option>
+          <option value="21">Param Rate (%)</option>
+          <option value="34">Attack Times (+Hits)</option>
+          <option value="61">Action Times+ (%)</option>
+          <option value="23">SP Param Rate (%)</option>
+          <option value="43">Add Skill</option>
+          <option value="55">Dual Wield</option>
+        </select>
+        <select id="db-add-trait-target" class="stat-input" style="font-size:0.8rem; padding:5px 8px; width:auto; min-width:150px;"></select>
+        <input type="number" id="db-add-trait-val" class="stat-input" value="100" style="width:82px; padding:5px 8px; font-size:0.8rem;">
+        <button type="button" id="btn-db-add-trait" class="btn btn-primary btn-sm">+ Add Trait</button>
+      </div>
+
+      ${schemas.length > 0 ? `
+        <div style="font-size:0.78rem; font-weight:600; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.04em; margin-top:8px;">Detected Plugin Note Tags</div>
+        <div class="db-field-grid">${noteTagFields}</div>
+      ` : ''}
+    `;
+  }
+
+  function bindEquipTraitsEvents(item) {
+    const cat = currentDb.category;
+    if (cat !== 'weapons' && cat !== 'armors') return;
+
+    document.querySelectorAll('.db-quick-trait').forEach(inp => {
+      inp.onchange = () => {
+        const code = parseInt(inp.getAttribute('data-code'));
+        const dataId = parseInt(inp.getAttribute('data-dataid'));
+        const defVal = parseFloat(inp.getAttribute('data-default')) || 0;
+        const pct = parseFloat(inp.value);
+        const val = Number.isFinite(pct) ? pct / 100 : defVal;
+        setTraitValue(item, code, dataId, val, true, defVal);
+        markModified(item);
+        refreshDbDecodedHint(item);
+        renderDbMasterList(true);
+      };
+    });
+
+    document.querySelectorAll('.db-trait-row-input').forEach(inp => {
+      inp.onchange = () => {
+        const idx = parseInt(inp.getAttribute('data-trait-idx'));
+        const isPct = inp.getAttribute('data-is-pct') === '1';
+        if (!Array.isArray(item.traits) || !item.traits[idx]) return;
+        const raw = parseFloat(inp.value) || 0;
+        item.traits[idx].value = isPct ? (raw / 100) : raw;
+        markModified(item);
+        refreshDbDecodedHint(item);
+        renderDbMasterList(true);
+      };
+    });
+
+    document.querySelectorAll('.db-trait-remove').forEach(btn => {
+      btn.onclick = () => {
+        const idx = parseInt(btn.getAttribute('data-trait-idx'));
+        if (!Array.isArray(item.traits) || idx < 0 || idx >= item.traits.length) return;
+        item.traits.splice(idx, 1);
+        markModified(item);
+        renderDbDetail(item);
+        renderDbMasterList(true);
+      };
+    });
+
+    const selCode = document.getElementById('db-add-trait-code');
+    const selTarget = document.getElementById('db-add-trait-target');
+    const inpVal = document.getElementById('db-add-trait-val');
+    const btnAdd = document.getElementById('btn-db-add-trait');
+
+    const populateAddTraitTarget = () => {
+      if (!selCode || !selTarget || !inpVal) return;
+      const code = parseInt(selCode.value);
+      const fillMap = (mapObj, fallbackPrefix, maxFallback = 20) => {
+        const keys = Object.keys(mapObj || {}).map(Number).filter(n => n > 0).sort((a, b) => a - b);
+        if (keys.length > 0) {
+          return keys.map(id => `<option value="${id}">#${id} ${escapeHtml(mapObj[id])}</option>`).join('');
+        }
+        let html = '';
+        for (let i = 1; i <= maxFallback; i++) html += `<option value="${i}">${fallbackPrefix} #${i}</option>`;
+        return html;
+      };
+
+      selTarget.style.display = '';
+      inpVal.style.display = '';
+
+      if (code === 32 || code === 13 || code === 14) {
+        selTarget.innerHTML = fillMap(gameData.states, 'State');
+        if (code === 14) { inpVal.style.display = 'none'; inpVal.value = '1'; }
+        else { inpVal.value = code === 13 ? '50' : '100'; }
+      } else if (code === 11 || code === 31) {
+        selTarget.innerHTML = fillMap(gameData.elements, 'Element', 10);
+        if (code === 31) { inpVal.style.display = 'none'; inpVal.value = '1'; }
+        else { inpVal.value = '50'; }
+      } else if (code === 21) {
+        const pNames = ['MHP', 'MMP', 'ATK', 'DEF', 'MAT', 'MDF', 'AGI', 'LUK'];
+        selTarget.innerHTML = pNames.map((n, i) => `<option value="${i}">${n}</option>`).join('');
+        inpVal.value = '120';
+      } else if (code === 23) {
+        const spOpts = [[4, 'MP Cost Rate'], [6, 'Physical DMG Rate'], [7, 'Magical DMG Rate'], [9, 'EXP Rate'], [0, 'Aggro Rate'], [1, 'Guard Effect'], [3, 'Pharmacology'], [5, 'TP Charge Rate']];
+        selTarget.innerHTML = spOpts.map(([id, nm]) => `<option value="${id}">${nm}</option>`).join('');
+        inpVal.value = '100';
+      } else if (code === 43) {
+        selTarget.innerHTML = fillMap(gameData.skills, 'Skill');
+        inpVal.style.display = 'none';
+        inpVal.value = '1';
+      } else if (code === 34) {
+        selTarget.style.display = 'none';
+        selTarget.innerHTML = '<option value="0">0</option>';
+        inpVal.value = '1';
+      } else if (code === 61) {
+        selTarget.style.display = 'none';
+        selTarget.innerHTML = '<option value="0">0</option>';
+        inpVal.value = '100';
+      } else if (code === 55) {
+        selTarget.style.display = 'none';
+        selTarget.innerHTML = '<option value="1">Dual Wield</option>';
+        inpVal.style.display = 'none';
+        inpVal.value = '1';
+      }
+    };
+
+    if (selCode) {
+      populateAddTraitTarget();
+      selCode.onchange = populateAddTraitTarget;
+    }
+
+    if (btnAdd && selCode && selTarget && inpVal) {
+      btnAdd.onclick = () => {
+        const code = parseInt(selCode.value);
+        const dataId = parseInt(selTarget.value) || 0;
+        const pctCodes = new Set([11, 13, 21, 22, 23, 32, 61]);
+        const rawNum = parseFloat(inpVal.value) || 0;
+        const value = pctCodes.has(code) ? (rawNum / 100) : rawNum;
+        if (!Array.isArray(item.traits)) item.traits = [];
+        if (code === 14 || code === 31 || code === 43 || code === 55) {
+          const exists = item.traits.some(t => t && t.code === code && t.dataId === dataId);
+          if (exists) {
+            showToast('Trait already exists on this item.', 'info');
+            return;
+          }
+          item.traits.push({ code, dataId, value: 1 });
+        } else {
+          item.traits.push({ code, dataId, value });
+        }
+        markModified(item);
+        renderDbDetail(item);
+        renderDbMasterList(true);
+      };
+    }
+
+    const schemas = (gameData.noteTagSchemas && gameData.noteTagSchemas[cat]) || [];
+    document.querySelectorAll('.db-notetag-input').forEach(inp => {
+      inp.onchange = () => {
+        const idx = parseInt(inp.getAttribute('data-tag-idx'));
+        const schema = schemas[idx];
+        if (!schema) return;
+        item.note = setNoteTagNumber(item.note || '', schema, inp.value);
+        const noteArea = document.getElementById('detail-note');
+        if (noteArea) noteArea.value = item.note;
+        markModified(item);
+        refreshDbDecodedHint(item);
+        renderDbMasterList(true);
+      };
+    });
+  }
+
   // Render Detail Editor (Right Pane)
   function renderDbDetail(item) {
     const container = document.getElementById('db-detail-container');
@@ -5821,6 +6355,7 @@ if (typeof module !== 'undefined') {
 
         <div style="font-size:0.78rem; font-weight:600; color:var(--text-secondary); text-transform:uppercase; letter-spacing:0.04em; margin-top:4px;">Equipment Parameters</div>
         <div class="db-field-grid">${paramInputs}</div>
+        ${renderEquipTraitsHtml(item, cat)}
       `;
     } else if (cat === 'items') {
       const dmg = item.damage || {};
@@ -6057,9 +6592,7 @@ if (typeof module !== 'undefined') {
         </div>
       </div>
 
-      ${summary.badgeText ? `
-        <div id="db-decoded-hint" style="background:var(--bg-header); border:1px solid ${summary.isDummy ? 'var(--accent-amber)' : 'var(--accent-sage)'}; border-radius:var(--radius-sm); padding:9px 12px; font-size:0.78rem; color:${summary.isDummy ? 'var(--accent-amber)' : 'var(--accent-sage-bright)'}; font-weight:600; font-family:var(--font-mono);">Decoded: ${escapeHtml(summary.badgeText)}</div>
-      ` : ''}
+      <div id="db-decoded-hint" style="background:var(--bg-header); border:1px solid ${summary.isDummy ? 'var(--accent-amber)' : 'var(--accent-sage)'}; border-radius:var(--radius-sm); padding:9px 12px; font-size:0.78rem; color:${summary.isDummy ? 'var(--accent-amber)' : 'var(--accent-sage-bright)'}; font-weight:600; font-family:var(--font-mono); ${summary.badgeText ? '' : 'display:none;'}">${summary.badgeText ? 'Decoded: ' + escapeHtml(summary.badgeText) : ''}</div>
 
       ${specificHtml}
 
@@ -6086,8 +6619,31 @@ if (typeof module !== 'undefined') {
     return 'DB';
   }
 
+  function syncDbEntryMeta(cat, entry) {
+    if (!cat || !entry || !entry.id || !isSafeKey(entry.id)) return;
+    if (gameData[cat]) {
+      if (entry.name) gameData[cat][entry.id] = entry.name;
+      else delete gameData[cat][entry.id];
+    }
+    if (cat === 'items' && gameData.itemTypes) {
+      if (entry.name) gameData.itemTypes[entry.id] = isKeyOrEventItem(entry) ? 2 : (entry.itypeId || 1);
+      else delete gameData.itemTypes[entry.id];
+    }
+    if (gameData.meta && gameData.meta[cat]) {
+      if (entry.name) gameData.meta[cat][entry.id] = decodeEntitySummary(entry, cat);
+      else delete gameData.meta[cat][entry.id];
+    }
+    if (cat === 'skills') {
+      ['items', 'weapons', 'armors'].forEach(c => {
+        if (gameData.rawArrays && Array.isArray(gameData.rawArrays[c])) syncGameDataFromArray(c, gameData.rawArrays[c]);
+      });
+    }
+  }
+
   function markModified(item) {
     currentDb.modifiedIds.add(item.id);
+    syncDbEntryMeta(currentDb.category, item);
+    if (currentFile && currentFile.parsedRoot) setupVisualEditor();
     document.querySelectorAll('.db-list-row').forEach(row => {
       if (row.querySelector('.db-row-id') && row.querySelector('.db-row-id').textContent === `#${item.id}`) {
         row.classList.add('is-modified');
@@ -6100,16 +6656,25 @@ if (typeof module !== 'undefined') {
     const nameEl = document.getElementById('detail-name');
     if (nameEl) nameEl.onchange = () => {
       item.name = nameEl.value;
-      if (gameData[currentDb.category] && isSafeKey(item.id)) {
-        gameData[currentDb.category][item.id] = item.name;
-      }
+      syncDbEntryMeta(currentDb.category, item);
       markModified(item);
       renderDbMasterList(true);
     };
     const descEl = document.getElementById('detail-desc');
     if (descEl) descEl.onchange = () => { item.description = descEl.value; markModified(item); };
     const noteEl = document.getElementById('detail-note');
-    if (noteEl) noteEl.onchange = () => { item.note = noteEl.value; markModified(item); };
+    if (noteEl) noteEl.onchange = () => {
+      item.note = noteEl.value;
+      const schemas = (gameData.noteTagSchemas && gameData.noteTagSchemas[currentDb.category]) || [];
+      document.querySelectorAll('.db-notetag-input').forEach(inp => {
+        const idx = parseInt(inp.getAttribute('data-tag-idx'), 10);
+        const schema = schemas[idx];
+        if (schema) inp.value = getNoteTagNumber(item.note, schema);
+      });
+      markModified(item);
+      refreshDbDecodedHint(item);
+      renderDbMasterList(true);
+    };
     const priceEl = document.getElementById('detail-price');
     if (priceEl) priceEl.onchange = () => { item.price = parseInt(priceEl.value) || 0; markModified(item); renderDbMasterList(true); };
 
@@ -6119,9 +6684,12 @@ if (typeof module !== 'undefined') {
         if (!item.params) item.params = [0,0,0,0,0,0,0,0];
         item.params[idx] = parseInt(inp.value) || 0;
         markModified(item);
+        refreshDbDecodedHint(item);
         renderDbMasterList(true);
       };
     });
+
+    bindEquipTraitsEvents(item);
 
     const btnGod = document.getElementById('btn-db-god-weapon');
     if (btnGod) {
@@ -6301,11 +6869,11 @@ if (typeof module !== 'undefined') {
         const origItem = origArr.find(x => x && x.id === item.id);
         const idx = currentDb.items.findIndex(x => x && x.id === item.id);
         if (origItem && idx !== -1) {
-          currentDb.items[idx] = JSON.parse(JSON.stringify(origItem));
-          if (gameData[currentDb.category] && isSafeKey(item.id)) {
-            gameData[currentDb.category][item.id] = origItem.name || '';
-          }
+          const reverted = JSON.parse(JSON.stringify(origItem));
+          currentDb.items[idx] = reverted;
+          syncDbEntryMeta(currentDb.category, reverted);
           currentDb.modifiedIds.delete(item.id);
+          if (currentFile && currentFile.parsedRoot) setupVisualEditor();
           updateDbSlotBadges();
           renderDbMasterList();
           showToast(`Reverted entry #${item.id} to original values.`, 'info');
@@ -6681,6 +7249,8 @@ if (typeof module !== 'undefined') {
       { key: 'weapons', label: 'Weapons.json' },
       { key: 'armors', label: 'Armors.json' },
       { key: 'skills', label: 'Skills.json' },
+      { key: 'states', label: 'States.json' },
+      { key: 'elements', label: 'Elements (System.json)' },
       { key: 'variables', label: 'Variables (System.json)' },
       { key: 'switches', label: 'Switches (System.json)' },
       { key: 'aiTrans', label: 'Translation Map (MTool .json)' }
@@ -6709,15 +7279,19 @@ if (typeof module !== 'undefined') {
         if (!key || !gameData[key]) return;
         gameData[key] = {};
         if (key === 'items') gameData.itemTypes = {};
+        if (key === 'elements') {
+          gameData.equipTypes = {};
+          gameData.skillTypes = {};
+          gameData.weaponTypes = {};
+          gameData.armorTypes = {};
+        }
         if (gameData.meta && gameData.meta[key]) gameData.meta[key] = {};
         if (gameData.rawArrays && key in gameData.rawArrays) gameData.rawArrays[key] = null;
-        if (key === 'aiTrans') {
-          ['items', 'weapons', 'armors', 'skills'].forEach(c => {
-            const src = (dbStore[c] && Array.isArray(dbStore[c].items)) ? dbStore[c].items : (gameData.rawArrays && gameData.rawArrays[c]);
-            if (src) syncGameDataFromArray(c, src);
-          });
+        if (key === 'aiTrans' || key === 'states' || key === 'elements' || key === 'skills') {
+          refreshLoadedGameDataMeta();
         }
         renderDataFilesStatus();
+        updateDbRefStatus();
         if (currentFile && currentFile.parsedRoot) setupVisualEditor();
         showToast(`Cleared ${key} reference names.`, 'info');
       };
@@ -6748,12 +7322,19 @@ if (typeof module !== 'undefined') {
       }
     }
     let goldVal = (goldParty && goldKey) ? goldParty[goldKey] : 0;
-    originalGold = goldVal;
+    let origGoldVal = goldVal;
+    if (currentFile.originalRoot) {
+      const origAdapt = getGameAdapters(currentFile.originalRoot, currentFile.engine);
+      if (origAdapt && origAdapt.party && goldKey && origAdapt.party[goldKey] !== undefined) {
+        origGoldVal = origAdapt.party[goldKey];
+      }
+    }
+    originalGold = origGoldVal;
 
     const goldInput = document.getElementById('quick-gold-input');
     goldInput.value = goldVal;
     const revBtn = document.getElementById('gold-revert-btn');
-    if (revBtn) revBtn.classList.remove('show');
+    if (revBtn) revBtn.classList.toggle('show', goldVal !== originalGold);
 
     function applyGold(newVal, syncInput = true) {
       const cleaned = String(newVal).replace(/[^0-9-]/g, '');
@@ -6831,14 +7412,20 @@ if (typeof module !== 'undefined') {
         const items = ensurePartyBag(adapt.party, 'items');
         const weapons = ensurePartyBag(adapt.party, 'weapons');
         const armors = ensurePartyBag(adapt.party, 'armors');
-        Object.keys(items).forEach(k => {
-          const meta = gameData.meta && gameData.meta.items ? gameData.meta.items[k] : null;
-          if (gameData.itemTypes && gameData.itemTypes[k] === 2) return;
-          if (meta && meta.isDummy) return;
-          if (items[k] > 0) items[k] = (meta && meta.maxItem) ? meta.maxItem : 99;
-        });
-        Object.keys(weapons).forEach(k => { if (weapons[k] > 0) weapons[k] = 99; });
-        Object.keys(armors).forEach(k => { if (armors[k] > 0) armors[k] = 99; });
+        if (!Array.isArray(items)) {
+          Object.keys(items).forEach(k => {
+            const meta = gameData.meta && gameData.meta.items ? gameData.meta.items[k] : null;
+            if (gameData.itemTypes && gameData.itemTypes[k] === 2) return;
+            if (meta && meta.isDummy) return;
+            if (typeof items[k] === 'number' && items[k] > 0) items[k] = (meta && meta.maxItem) ? meta.maxItem : 99;
+          });
+        }
+        if (!Array.isArray(weapons)) {
+          Object.keys(weapons).forEach(k => { if (typeof weapons[k] === 'number' && weapons[k] > 0) weapons[k] = 99; });
+        }
+        if (!Array.isArray(armors)) {
+          Object.keys(armors).forEach(k => { if (typeof armors[k] === 'number' && armors[k] > 0) armors[k] = 99; });
+        }
       }
 
       setupVisualEditor();
@@ -7852,23 +8439,32 @@ if (typeof module !== 'undefined') {
     if (Array.isArray(entry.traits)) {
       const pNames = ['MHP', 'MMP', 'ATK', 'DEF', 'MAT', 'MDF', 'AGI', 'LUK'];
       const exNames = ['HIT', 'EVA', 'CRIT', 'CRIT-EVA', 'M-EVA', 'M-REFL', 'CNT', 'HP-REGEN', 'MP-REGEN', 'TP-REGEN'];
-      const spNames = { 4: 'MP Cost ', 6: 'Phys DMG ', 7: 'Mag DMG ', 9: 'EXP x' };
+      const spNames = { 0: 'Aggro ', 1: 'Guard ', 2: 'Recovery ', 3: 'Pharmacology ', 4: 'MP Cost ', 5: 'TP Charge ', 6: 'Phys DMG ', 7: 'Mag DMG ', 8: 'Floor DMG ', 9: 'EXP x' };
       const partyNames = ['Half Encounter', 'No Encounter', 'No Surprise', 'Preemptive Up', 'Gold x2', 'Drop x2'];
+      const specialFlags = ['Auto Battle', 'Guard', 'Substitute', 'Preserve TP'];
       entry.traits.forEach(t => {
         if (!t || typeof t !== 'object') return;
-        if (t.code === 13 && t.value < 1 && t.dataId) badgeParts.push('Resist State #' + t.dataId);
-        else if (t.code === 14 && t.dataId) badgeParts.push('Immune State #' + t.dataId);
+        if (t.code === 11 && t.value !== 1 && t.dataId) badgeParts.push(getElementLabel(t.dataId) + ' x' + Math.round(t.value * 100) + '%');
+        else if (t.code === 13 && t.value !== 1 && t.dataId) badgeParts.push('Resist ' + getStateLabel(t.dataId) + ' ' + Math.round(t.value * 100) + '%');
+        else if (t.code === 14 && t.dataId) badgeParts.push('Immune ' + getStateLabel(t.dataId));
         else if (t.code === 21 && t.value !== 1 && pNames[t.dataId]) badgeParts.push(pNames[t.dataId] + ' x' + Math.round(t.value * 100) + '%');
         else if (t.code === 22 && t.value !== 0 && exNames[t.dataId]) {
           const pct = Math.round(t.value * 100);
           badgeParts.push(exNames[t.dataId] + ' ' + (pct > 0 ? '+' + pct : pct) + '%');
         } else if (t.code === 23 && t.value !== 1 && spNames[t.dataId]) {
           badgeParts.push(spNames[t.dataId] + Math.round(t.value * 100) + '%');
-        } else if (t.code === 32 && t.dataId) badgeParts.push('Atk State #' + t.dataId);
+        } else if (t.code === 31 && t.dataId) badgeParts.push('Atk Elem: ' + getElementLabel(t.dataId));
+        else if (t.code === 32 && t.dataId) badgeParts.push('Atk ' + getStateLabel(t.dataId) + (t.value ? ' ' + Math.round(t.value * 100) + '%' : ''));
         else if (t.code === 34 && t.value > 0) badgeParts.push('Hits +' + t.value);
-        else if (t.code === 43 && t.dataId) badgeParts.push('Grant Skill #' + t.dataId);
+        else if (t.code === 43 && t.dataId) {
+          const skName = (gameData.skills && gameData.skills[t.dataId]) ? `${gameData.skills[t.dataId]} (#${t.dataId})` : `Skill #${t.dataId}`;
+          badgeParts.push('Grant ' + skName);
+        }
+        else if (t.code === 53 && t.dataId !== undefined && t.dataId !== null) badgeParts.push('Lock ' + getEquipTypeLabel(t.dataId));
+        else if (t.code === 54 && t.dataId !== undefined && t.dataId !== null) badgeParts.push('Seal ' + getEquipTypeLabel(t.dataId));
         else if (t.code === 55 && t.dataId === 1) badgeParts.push('Dual Wield');
         else if (t.code === 61 && t.value > 0) badgeParts.push('Extra Turn +' + Math.round(t.value * 100) + '%');
+        else if (t.code === 62 && specialFlags[t.dataId]) badgeParts.push(specialFlags[t.dataId]);
         else if (t.code === 64 && partyNames[t.dataId]) badgeParts.push(partyNames[t.dataId]);
       });
     }
@@ -7887,9 +8483,9 @@ if (typeof module !== 'undefined') {
         } else if (e.code === 13 && e.value1) {
           badgeParts.push('TP +' + e.value1);
         } else if (e.code === 21 && e.dataId) {
-          badgeParts.push('Add State #' + e.dataId);
+          badgeParts.push('Add ' + getStateLabel(e.dataId));
         } else if (e.code === 22 && e.dataId) {
-          badgeParts.push('Cure State #' + e.dataId);
+          badgeParts.push('Cure ' + getStateLabel(e.dataId));
         } else if (e.code === 42 && e.value1) {
           const pNames = ['MHP', 'MMP', 'ATK', 'DEF', 'MAT', 'MDF', 'AGI', 'LUK'];
           badgeParts.push('Grow ' + (pNames[e.dataId] || 'Stat') + ' +' + e.value1);
@@ -7983,10 +8579,7 @@ if (typeof module !== 'undefined') {
     });
 
     const refreshDecodedViews = () => {
-      ['items', 'weapons', 'armors', 'skills'].forEach(cat => {
-        const src = (dbStore[cat] && Array.isArray(dbStore[cat].items)) ? dbStore[cat].items : (gameData.rawArrays && gameData.rawArrays[cat]);
-        if (Array.isArray(src)) syncGameDataFromArray(cat, src);
-      });
+      refreshLoadedGameDataMeta();
       if (currentFile && currentFile.parsedRoot) setupVisualEditor();
       if (currentAppMode === 'database') renderDbMasterList();
     };
@@ -8046,8 +8639,31 @@ if (typeof module !== 'undefined') {
     }).join('');
   }
 
+  function appendBagStringCard(container, bagObj, id, rawText, modLabelPrefix) {
+    const label = String(rawText || '').trim() || `Entry #${id}`;
+    const card = document.createElement('div');
+    card.className = 'item-card';
+    card.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <span style="font-weight:600; font-size:0.86rem; color:var(--text-primary);" title="${escapeHtml(label)}">${escapeHtml(label)}</span>
+        <span style="font-size:0.78rem; color:var(--text-secondary); font-family:var(--font-mono);">#${escapeHtml(id)}</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:4px;">
+        <input type="text" class="stat-input" value="${escapeHtml(rawText)}" aria-label="${escapeHtml(label)}" style="padding:4px 8px;">
+      </div>
+    `;
+    const input = card.querySelector('input');
+    input.onchange = () => {
+      bagObj[id] = input.value;
+      markSaveModified(modLabelPrefix + id);
+    };
+    container.appendChild(card);
+  }
+
   function appendBagEntityCard(container, bagObj, id, count, name, meta, modLabelPrefix) {
     const maxCap = (meta && meta.maxItem) ? meta.maxItem : 99;
+    const numCount = Number(count);
+    const safeCount = Number.isFinite(numCount) ? numCount : 0;
     const card = document.createElement('div');
     card.className = 'item-card';
     card.innerHTML = `
@@ -8058,7 +8674,7 @@ if (typeof module !== 'undefined') {
       ${renderBagCardMetaHtml(meta)}
       <div style="display:flex; align-items:center; gap:4px;">
         <button class="btn btn-secondary btn-sm btn-sub" type="button">-</button>
-        <input type="number" class="stat-input" value="${escapeHtml(count)}" style="text-align:center; padding:4px;">
+        <input type="number" class="stat-input" value="${escapeHtml(safeCount)}" style="text-align:center; padding:4px;">
         <button class="btn btn-secondary btn-sm btn-add" type="button">+</button>
         <button class="btn btn-secondary btn-sm btn-99" type="button">${maxCap}</button>
       </div>
@@ -8093,16 +8709,20 @@ if (typeof module !== 'undefined') {
     const picker = document.getElementById(cfg.pickerId);
     populateEntityPicker(picker, dict, cfg.isItem ? gameData.itemTypes : null, metaMap);
 
+    const isNumericBagVal = (v) => typeof v === 'number' || (typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v)));
+
     const btnSet99 = document.getElementById(cfg.btnSet99Id);
     if (btnSet99) {
       btnSet99.onclick = () => {
         const targetBag = ids.length > 0 ? ensurePartyBag(partyObj, cfg.bagKey) : bagObj;
         let count = 0;
         ids.forEach(id => {
+          const curVal = targetBag[id];
+          if (!isNumericBagVal(curVal)) return;
           const meta = metaMap ? metaMap[id] : null;
           if (cfg.isItem && gameData.itemTypes && gameData.itemTypes[id] === 2) return;
           if (cfg.isItem && meta && meta.isDummy) return;
-          if (targetBag[id] > 0) {
+          if (Number(curVal) > 0) {
             targetBag[id] = (meta && meta.maxItem) ? meta.maxItem : 99;
             count++;
           }
@@ -8116,12 +8736,16 @@ if (typeof module !== 'undefined') {
     const btnUnlock = document.getElementById(cfg.btnUnlockId);
     if (btnUnlock) {
       btnUnlock.onclick = () => {
+        const targetBag = ensurePartyBag(partyObj, cfg.bagKey);
+        if (Array.isArray(targetBag)) {
+          showToast('Cannot unlock numeric IDs on an array-based ' + cfg.labelLower + ' list.', 'warn');
+          return;
+        }
         const dbIds = Object.keys(dict);
         if (dbIds.length === 0) {
           showToast('Drop ' + cfg.fileLabel + ' first to unlock all database ' + cfg.labelLower + '.', 'warn');
           return;
         }
-        const targetBag = ensurePartyBag(partyObj, cfg.bagKey);
         let added = 0;
         let skippedKey = 0;
         let skippedDummy = 0;
@@ -8148,6 +8772,11 @@ if (typeof module !== 'undefined') {
     }
 
     document.getElementById(cfg.btnAddId).onclick = () => {
+      const targetBag = ensurePartyBag(partyObj, cfg.bagKey);
+      if (Array.isArray(targetBag)) {
+        showToast('Numeric ID add is not supported on array-based ' + cfg.labelLower + ' lists (edit entries directly below).', 'warn');
+        return;
+      }
       const idInput = document.getElementById(cfg.addInputId);
       const qtyInput = cfg.addQtyId ? document.getElementById(cfg.addQtyId) : null;
       const picked = picker && picker.value ? picker.value : null;
@@ -8157,7 +8786,6 @@ if (typeof module !== 'undefined') {
         showToast('Select an entry or enter a valid ID first.', 'warn');
         return;
       }
-      const targetBag = ensurePartyBag(partyObj, cfg.bagKey);
       const val = qtyInput ? Math.max(1, parseInt(qtyInput.value, 10) || 99) : ((targetBag[id] || 0) + 1);
       targetBag[id] = val;
       if (picker) picker.value = '';
@@ -8174,12 +8802,22 @@ if (typeof module !== 'undefined') {
     let renderedBagCount = 0;
     ids.forEach(id => {
       const count = bagObj[id];
-      if (ownedOnly && count <= 0) return;
+      if (!isNumericBagVal(count)) {
+        if (typeof count === 'string') {
+          const displayName = count.trim() || `${cfg.labelSingular} #${id}`;
+          if (q && !id.includes(q) && !displayName.toLowerCase().includes(q)) return;
+          renderedBagCount++;
+          appendBagStringCard(container, bagObj, id, count, cfg.labelSingular + ' #');
+        }
+        return;
+      }
+      const numCount = Number(count);
+      if (ownedOnly && numCount <= 0) return;
       const name = dict[id] || `${cfg.labelSingular} #${id}`;
       const meta = metaMap ? metaMap[id] : null;
       if (q && !id.includes(q) && !name.toLowerCase().includes(q) && !(meta && meta.searchBlob.includes(q))) return;
       renderedBagCount++;
-      appendBagEntityCard(container, bagObj, id, count, name, meta, cfg.labelSingular + ' #');
+      appendBagEntityCard(container, bagObj, id, numCount, name, meta, cfg.labelSingular + ' #');
     });
     if (renderedBagCount === 0) {
       const emptyEl = document.createElement('div');
@@ -8510,21 +9148,21 @@ if (typeof module !== 'undefined') {
         try {
           const json = JSON.parse(reader.result);
           if (Array.isArray(json)) {
-            const cat = detectDbCategory(file.name, json);
-            if (!cat || !gameData[cat]) {
-              showToast(`Skipped ${file.name}: Unsupported reference data file.`, 'warn');
-              return;
+            if (isStatesJson(file.name, json)) {
+              syncGameDataFromArray('states', json);
+              refreshLoadedGameDataMeta();
+            } else {
+              const cat = detectDbCategory(file.name, json);
+              if (!cat || !gameData[cat]) {
+                showToast(`Skipped ${file.name}: Unsupported reference data file.`, 'warn');
+                return;
+              }
+              syncGameDataFromArray(cat, json);
+              if (cat === 'weapons' || cat === 'armors') scanNoteTagSchemas(cat, json);
+              if (cat === 'skills') refreshLoadedGameDataMeta();
             }
-            syncGameDataFromArray(cat, json);
-          } else if (json && typeof json === 'object' && (Array.isArray(json.variables) || Array.isArray(json.switches))) {
-            if (Array.isArray(json.variables)) {
-              gameData.variables = {};
-              json.variables.forEach((n, i) => { if (n) gameData.variables[i] = n; });
-            }
-            if (Array.isArray(json.switches)) {
-              gameData.switches = {};
-              json.switches.forEach((n, i) => { if (n) gameData.switches[i] = n; });
-            }
+          } else if (applySystemJsonData(json)) {
+            refreshLoadedGameDataMeta();
           } else if (isTranslationMapObject(json)) {
             applyTranslationMapJson(file.name, json);
             return;
@@ -8534,6 +9172,7 @@ if (typeof module !== 'undefined') {
           }
           setupVisualEditor();
           renderDataFilesStatus();
+          updateDbRefStatus();
           showToast(`Loaded names from ${file.name}`, 'success');
         } catch(e) {
           showToast(`Invalid JSON in ${file.name}`, 'danger');
