@@ -15,4 +15,5 @@ temp/
 *.lnk
 .taste-skill/
 shots/
+dist/
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'saveedit-offline-v3';
+const CACHE_NAME = 'saveedit-offline-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -6,8 +6,6 @@ const CORE_ASSETS = [
   './terms.html',
   './manifest.webmanifest',
   './favicon.svg',
-  './pako.min.js',
-  './ruby_marshal.js',
   './assets/system.css',
   './assets/layout/layout.css',
   './assets/system.js'

@@ -1,0 +1,36 @@
+# Exclude all non-runtime files from GitHub ZIP downloads / `git archive`
+# Only the 11 local runtime files remain in source archives:
+# server.js, run-server.bat, index.html, favicon.svg, manifest.webmanifest,
+# sw.js, privacy.html, terms.html, assets/system.css, assets/layout/layout.css, assets/system.js
+
+/.gitattributes export-ignore
+/.gitignore export-ignore
+/.github export-ignore
+/.github/** export-ignore
+/builder_promax.js export-ignore
+/pako.min.js export-ignore
+/ruby_marshal.js export-ignore
+/src export-ignore
+/src/** export-ignore
+/tests export-ignore
+/tests/** export-ignore
+/docs export-ignore
+/docs/** export-ignore
+/sample export-ignore
+/sample/** export-ignore
+/functions export-ignore
+/functions/** export-ignore
+/scripts export-ignore
+/scripts/** export-ignore
+/dist export-ignore
+/dist/** export-ignore
+/package.json export-ignore
+/package-lock.json export-ignore
+/robots.txt export-ignore
+/sitemap.xml export-ignore
+/share.jpg export-ignore
+/googleb849330cd4b9cc23.html export-ignore
+/README.md export-ignore
+/LICENSE export-ignore
+/open.exe export-ignore
+/app.ico export-ignore

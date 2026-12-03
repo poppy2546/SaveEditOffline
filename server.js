@@ -28,7 +28,6 @@ const BLOCKED_FILES = new Set([
   '/builder_promax.js',
   '/package.json',
   '/package-lock.json',
-  '/open.exe',
   '/run-server.bat',
   '/functions/_middleware.js'
 ]);
@@ -37,30 +36,19 @@ const ALLOWED_PUBLIC_FILES = new Set([
   '/index.html',
   '/privacy.html',
   '/terms.html',
-  '/share.jpg',
-  '/pako.min.js',
-  '/ruby_marshal.js',
   '/favicon.svg',
   '/manifest.webmanifest',
-  '/sw.js',
-  '/app.ico',
-  '/robots.txt',
-  '/sitemap.xml',
-  '/googleb849330cd4b9cc23.html',
-  '/license',
-  '/readme.md',
-  '/sample/test_save.rpgsave',
-  '/sample/readme.md'
+  '/sw.js'
 ]);
 
-const ALLOWED_ASSET_EXTS = new Set(['.js', '.mjs', '.css', '.svg', '.json', '.png', '.jpg', '.webp', '.woff2']);
+const ALLOWED_ASSET_FILES = new Set([
+  '/assets/system.css',
+  '/assets/layout/layout.css',
+  '/assets/system.js'
+]);
+
 function isAllowedPublicPath(lowerPath) {
-  if (ALLOWED_PUBLIC_FILES.has(lowerPath)) return true;
-  if (lowerPath.startsWith('/assets/')) {
-    const ext = path.posix.extname(lowerPath);
-    return ALLOWED_ASSET_EXTS.has(ext);
-  }
-  return false;
+  return ALLOWED_PUBLIC_FILES.has(lowerPath) || ALLOWED_ASSET_FILES.has(lowerPath);
 }
 
 const WIN_RESERVED_DEVICE_RE = /(^|\/)(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i;

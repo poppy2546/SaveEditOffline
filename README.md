@@ -21,22 +21,37 @@ A **100% client-side, offline-capable** web workbench for inspecting and editing
 2. Click **`Install Offline App`** below the dropzone (or use your browser's **Install App** icon in the address bar).
 3. Once installed, the Service Worker (`sw.js`) caches the editor locally so it works **100% offline** with no internet connection.
 
-### Option 2: Download & Run Locally on Windows
-1. Click to download directly: **[Download SaveEditOffline-main.zip](https://github.com/poppy2546/SaveEditOffline/archive/refs/heads/main.zip)** and extract the folder.
+### Option 2: Download & Run Locally (Runtime-Only, No `npm install`)
+1. Click to download directly: **[Download SaveEditOffline-main.zip](https://github.com/poppy2546/SaveEditOffline/archive/refs/heads/main.zip)** and extract the folder (`.gitattributes` `export-ignore` ensures the ZIP contains **only** the 11 runtime files).
 2. Make sure [Node.js](https://nodejs.org/) is installed.
-3. Double-click **`run-server.bat`** — it starts the local HTTP server and opens the editor in your browser automatically.
+3. Double-click **`run-server.bat`** (or run `node server.js` in the extracted folder) — it starts the local HTTP server with zero external dependencies and opens the editor in your browser automatically.
 
 > **Note:** Because the app uses native ES modules (`<script type="module">`), opening `index.html` directly via `file://` is blocked by browser CORS rules. Always use **Option 1 (PWA)** or **Option 2/3 (local HTTP server)**.
 
-### Option 3: Developer CLI
-```bash
-git clone https://github.com/poppy2546/SaveEditOffline.git
-cd SaveEditOffline
-npm install
-npm start
-```
+### Option 3: Runtime-Only Git Clone vs. Developer CLI
+- **Runtime-only clone (no `npm install` required):**
+  ```bash
+  git clone --branch runtime --single-branch --depth 1 https://github.com/poppy2546/SaveEditOffline.git
+  cd SaveEditOffline
+  node server.js
+  ```
+  *(Alternative using sparse-checkout from `main`:)*
+  ```bash
+  git clone --filter=blob:none --no-checkout https://github.com/poppy2546/SaveEditOffline.git
+  cd SaveEditOffline
+  git sparse-checkout set --no-cone /server.js /run-server.bat /index.html /favicon.svg /manifest.webmanifest /sw.js /privacy.html /terms.html /assets/system.css /assets/layout/layout.css /assets/system.js
+  git checkout main
+  node server.js
+  ```
+- **Developer CLI (only needed for building `index.html` or running tests):**
+  ```bash
+  git clone https://github.com/poppy2546/SaveEditOffline.git
+  cd SaveEditOffline
+  npm install
+  npm start
+  ```
 - Default URL: `http://localhost:3000/`
-- Custom port: `PORT=3001 npm start` (PowerShell: `$env:PORT=3001; npm start`)
+- Custom port: `PORT=3001 node server.js` (or `PORT=3001 npm start`; PowerShell: `$env:PORT=3001; node server.js`)
 
 ---
 
@@ -99,20 +114,29 @@ npm start
 
 ## Project Structure & Development
 
-- `builder_promax.js` — True source generator that builds `index.html` and syncs SHA-256 CSP hashes into `server.js` and `functions/_middleware.js`
-- `src/save_formats.js` — Unified save parser/serializer, diff, and validator for all supported formats
-- `ruby_marshal.js`, `pako.min.js` — Client-side Ruby Marshal 4.8 and zlib/deflate codecs
-- `docs/motion-audit-report.html` — Self-contained motion audit report (open directly in a browser)
-- `manifest.webmanifest`, `sw.js` — Offline PWA manifest and Service Worker cache
-- `server.js`, `run-server.bat` — Hardened local static HTTP server (`127.0.0.1`)
+### Local Runtime Files (11 files — zero npm dependencies)
+- `server.js`, `run-server.bat` — Hardened local static HTTP server (`127.0.0.1`) and Windows launcher
+- `index.html` — Built self-contained SPA (inlines CSS, Pako, LZString, RubyMarshal, and SaveFormats)
 - `privacy.html`, `terms.html` — Local privacy & backup documentation pages
+- `favicon.svg`, `manifest.webmanifest`, `sw.js` — Offline PWA icon, manifest, and Service Worker cache
+- `assets/system.css`, `assets/layout/layout.css`, `assets/system.js` — Subpage stylesheet and module assets
+
+### Development, Build, Testing & Cloudflare Pages Files (`main` branch only)
+- `builder_promax.js` — True source generator that builds `index.html` and syncs SHA-256 CSP hashes into `server.js` and `functions/_middleware.js`
+- `src/save_formats.js`, `ruby_marshal.js`, `pako.min.js` — Source codecs inlined into `index.html` at build time and tested in `tests/`
+- `scripts/package-runtime.js` — Stages strictly the 11 runtime files into `dist/runtime/` (used locally and by CI `publish-runtime`)
+- `functions/_middleware.js`, `.github/workflows/deploy.yml`, `share.jpg`, `robots.txt`, `sitemap.xml`, `googleb849330cd4b9cc23.html` — Cloudflare Pages WAF/deployment and SEO assets
+- `docs/motion-audit-report.html` — Self-contained motion audit report (open directly in a browser)
 - `tests/` — Unit, integration, and E2E HTTP test pyramid
 
 ```bash
 # Build index.html and sync CSP hashes
 npm run build
 
-# Build and run all 27 tests (unit + integration + E2E)
+# Stage strictly the 11 runtime-only files into dist/runtime/
+npm run package:runtime
+
+# Build and run all tests (unit + integration + E2E)
 npm run verify
 
 # Run test levels individually
