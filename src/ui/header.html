@@ -1,0 +1,67 @@
+</head>
+<body>
+<a class="skip-link" href="#studio">Skip to workbench</a>
+
+<main id="top">
+  <section class="section ground-surface studio-section" id="studio" aria-label="Universal RPG Maker Save Editor">
+    <div class="wrap">
+      <div class="studio-shell ui ui-studio" data-visual>
+        <div class="studio-header">
+          <div class="logo-wrap">
+            <div class="logo-icon" aria-hidden="true" style="padding:2px; background:transparent; border:none;">
+              <svg viewBox="0 0 64 64" style="width:100%; height:100%; display:block;">
+                <rect x="2" y="2" width="60" height="60" rx="8" fill="#0c0a08" stroke="#c9a45a" stroke-width="2.5"/>
+                <path d="M18 15h22l8 8v26a2 2 0 0 1-2 2H20a2 2 0 0 1-2-2V15z" fill="#181512" stroke="#8a7240" stroke-width="1.8" stroke-linejoin="round"/>
+                <rect x="24" y="15" width="14" height="10" rx="1" fill="#c9a45a"/>
+                <rect x="23" y="33" width="18" height="11" rx="1.5" fill="#c9a45a" opacity="0.28" stroke="#c9a45a" stroke-width="1.5"/>
+              </svg>
+            </div>
+            <div>
+              <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
+                <span class="brand-title">Universal RPG Maker Save Editor</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Primary Mode Switcher & Help Trigger -->
+          <div class="header-controls">
+            <div class="mode-switch-bar" role="group" aria-label="Workspace Mode">
+              <button class="mode-btn active" id="btn-mode-save" type="button">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                Save Editor
+              </button>
+              <button class="mode-btn" id="btn-mode-db" type="button">
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+                Database Modder
+              </button>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="btn-open-help" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="help-modal" title="Quick guide: save folders, reference JSON, .bak recovery &amp; shortcuts">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.7 2.7 0 0 1 5.2 0.9c0 1.8-2.5 2.2-2.5 3.6"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor"/></svg>
+              Help (?)
+            </button>
+          </div>
+
+          <!-- Database Modder Header Actions -->
+          <div style="display:none; align-items:center; gap:8px;" id="header-db-actions">
+            <button class="btn btn-secondary btn-sm" id="btn-open-db-file" type="button">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              Open JSON File(s)
+            </button>
+            <button class="btn btn-secondary btn-sm" id="btn-clear-db-header" type="button" title="Clear all loaded database files">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+              Clear Files
+            </button>
+            <button class="btn btn-primary btn-sm" id="btn-db-download" type="button">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Download .json
+            </button>
+            <button class="btn btn-secondary btn-sm" id="btn-db-download-all" type="button" title="Download all modified database JSON files at once">Download All Modified</button>
+          </div>
+        </div>
+
+        <div class="container studio-container">
+
+  <div id="save-error-banner" role="alert" style="display:none; align-items:center; justify-content:space-between; gap:12px; background:var(--accent-terra-bg); border:1px solid var(--accent-terra); color:#f4aca0; border-radius:var(--radius-md); padding:10px 14px; margin-bottom:12px; font-size:0.875rem;">
+    <span id="save-error-banner-msg"></span>
+    <button type="button" class="btn btn-secondary btn-sm" id="btn-dismiss-save-error" aria-label="Dismiss error">Dismiss</button>
+  </div>

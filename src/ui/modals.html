@@ -1,0 +1,91 @@
+      <div id="studio-confirm-modal" class="confirm-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title" aria-describedby="confirm-modal-msg" style="display:none;">
+        <div class="confirm-dialog">
+          <h3 id="confirm-modal-title">Confirm Action</h3>
+          <p id="confirm-modal-msg"></p>
+          <div class="confirm-actions">
+            <button class="btn btn-secondary btn-sm" id="btn-confirm-cancel" type="button">Cancel</button>
+            <button class="btn btn-danger btn-sm" id="btn-confirm-ok" type="button">Confirm</button>
+          </div>
+        </div>
+      </div>
+      <div id="diff-modal" class="confirm-backdrop" role="dialog" aria-modal="true" aria-labelledby="diff-modal-title" style="display:none;">
+        <div class="confirm-dialog diff-dialog">
+          <div class="diff-modal-header">
+            <h3 id="diff-modal-title">Review Save Changes</h3>
+            <span class="meta-pill" id="diff-modal-summary">0 changes</span>
+          </div>
+          <div id="diff-modal-validation" style="display:none; flex-direction:column; gap:8px;"></div>
+          <div class="diff-table-wrap" id="diff-modal-table-wrap">
+            <table class="diff-table">
+              <thead>
+                <tr>
+                  <th>Path</th>
+                  <th>Type</th>
+                  <th>Before</th>
+                  <th>After</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="diff-modal-tbody"></tbody>
+            </table>
+          </div>
+          <label class="diff-backup-opt">
+            <input type="checkbox" id="chk-auto-backup" checked>
+            <span>Auto-download original .bak backup before saving</span>
+          </label>
+          <div class="confirm-actions">
+            <button class="btn btn-secondary btn-sm" id="btn-modal-bak" type="button">Download .bak Only</button>
+            <button class="btn btn-secondary btn-sm" id="btn-modal-cancel" type="button">Cancel</button>
+            <button class="btn btn-primary btn-sm" id="btn-modal-download" type="button">Confirm &amp; Download</button>
+          </div>
+        </div>
+      </div>
+      <div id="help-modal" class="confirm-backdrop" role="dialog" aria-modal="true" aria-labelledby="help-modal-title" style="display:none;">
+        <div class="confirm-dialog help-dialog">
+          <div class="diff-modal-header">
+            <h3 id="help-modal-title">Quick Guide &amp; Shortcuts</h3>
+            <button class="btn btn-secondary btn-sm" id="btn-help-close-top" type="button" aria-label="Close help dialog">Close</button>
+          </div>
+          <div class="help-grid">
+            <div class="help-card">
+              <h4>1. Save Folder Locations</h4>
+              <ul>
+                <li><b>RPG Maker MZ</b> (<code>.rmmzsave</code>): <code>save/</code></li>
+                <li><b>RPG Maker MV</b> (<code>.rpgsave</code>): <code>www/save/</code></li>
+                <li><b>VX Ace / VX / XP / 2000–2003</b> (<code>.rvdata2</code>, <code>.rvdata</code>, <code>.rxdata</code>, <code>.lsd</code>): main game root folder</li>
+              </ul>
+            </div>
+            <div class="help-card">
+              <h4>2. Load Item &amp; Variable Names</h4>
+              <p>Drag <code>data/Items.json</code>, <code>Weapons.json</code>, <code>Armors.json</code>, <code>Skills.json</code>, or <code>System.json</code> (from <code>data/</code> or <code>www/data/</code>) into the <b>Data Files (.json)</b> tab to resolve raw IDs into game names.</p>
+            </div>
+            <div class="help-card">
+              <h4>3. Restore from .bak Backup</h4>
+              <p>To restore an original save, remove the <code>.bak</code> suffix at the end of the backup filename (e.g. <code>file1.rmmzsave.bak</code> &rarr; <code>file1.rmmzsave</code>) and overwrite the file in your game folder.</p>
+            </div>
+            <div class="help-card">
+              <h4>4. Keyboard Shortcuts</h4>
+              <ul>
+                <li><span class="kbd-tag">Ctrl+Shift+G</span> Max All Party &amp; Inventory</li>
+                <li><span class="kbd-tag">Ctrl+S</span> Download edited save / JSON</li>
+                <li><span class="kbd-tag">/</span> Focus active search box</li>
+                <li><span class="kbd-tag">Esc</span> Close modal, menu, or clear search</li>
+              </ul>
+            </div>
+          </div>
+          <div class="confirm-actions">
+            <button class="btn btn-primary btn-sm" id="btn-help-close" type="button">Got it</button>
+          </div>
+        </div>
+      </div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer footer--dark" style="padding:14px 0; border-top:1px solid var(--border-subtle); flex-shrink:0;">
+  <div class="wrap" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; font-size:0.8125rem; color:var(--text-muted);">
+    <span>Universal RPG Maker Save Editor · Local workbench</span>
+    <span style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;"><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/poppy2546/SaveEditOffline" target="_blank" rel="noopener noreferrer">GitHub</a><button type="button" id="btn-install-pwa" class="pwa-install-btn">Install Offline App</button></span>
+  </div>
+</footer>

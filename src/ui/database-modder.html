@@ -1,0 +1,152 @@
+  <!-- ========================================================= -->
+  <!-- 3. GAME DATABASE MODDER STUDIO                            -->
+  <!-- ========================================================= -->
+  <div id="db-modder-screen">
+    <!-- Top Multi-File Drop Guide -->
+    <div class="db-drop-banner" id="db-drop-banner">
+      <div style="display:flex; align-items:center; gap:14px;">
+        <div style="color:var(--accent-sand); display:flex; align-items:center;" aria-hidden="true">
+          <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <div>
+          <div style="font-weight:600; font-size:0.92rem; color:var(--text-primary);">Drop Database JSON files here or click to browse (Multi-file supported)</div>
+          <div style="font-size:0.78rem; color:var(--text-secondary);">
+            Locate files in your game's <code>data/</code> or <code>www/data/</code> folder (<code>Weapons.json</code>, <code>Armors.json</code>, <code>Items.json</code>, <code>Skills.json</code>, <code>Enemies.json</code>, <code>Classes.json</code>, <code>Actors.json</code>, <code>States.json</code>, <code>System.json</code>) and drop them together.
+          </div>
+        </div>
+      </div>
+      <input type="file" id="db-multi-file-input" multiple accept=".json" style="display:none;">
+    </div>
+
+    <!-- Category Status Cards -->
+    <div class="db-slot-grid">
+      <button class="db-cat-btn active" data-cat="weapons" id="slot-btn-weapons" type="button">
+        <div class="db-slot-top">
+          <span>Weapons</span>
+          <span id="db-slot-file-weapons" style="font-size:0.78rem; font-family:var(--font-mono); color:var(--text-secondary);">Weapons.json</span>
+        </div>
+        <div class="db-slot-sub">
+          <span id="db-slot-status-weapons">Not loaded</span>
+          <span id="db-slot-mod-weapons" style="color:var(--accent-sage-bright); font-weight:600; font-family:var(--font-mono);"></span>
+        </div>
+      </button>
+
+      <button class="db-cat-btn" data-cat="armors" id="slot-btn-armors" type="button">
+        <div class="db-slot-top">
+          <span>Armors</span>
+          <span id="db-slot-file-armors" style="font-size:0.78rem; font-family:var(--font-mono); color:var(--text-secondary);">Armors.json</span>
+        </div>
+        <div class="db-slot-sub">
+          <span id="db-slot-status-armors">Not loaded</span>
+          <span id="db-slot-mod-armors" style="color:var(--accent-sage-bright); font-weight:600; font-family:var(--font-mono);"></span>
+        </div>
+      </button>
+
+      <button class="db-cat-btn" data-cat="items" id="slot-btn-items" type="button">
+        <div class="db-slot-top">
+          <span>Items</span>
+          <span id="db-slot-file-items" style="font-size:0.78rem; font-family:var(--font-mono); color:var(--text-secondary);">Items.json</span>
+        </div>
+        <div class="db-slot-sub">
+          <span id="db-slot-status-items">Not loaded</span>
+          <span id="db-slot-mod-items" style="color:var(--accent-sage-bright); font-weight:600; font-family:var(--font-mono);"></span>
+        </div>
+      </button>
+
+      <button class="db-cat-btn" data-cat="skills" id="slot-btn-skills" type="button">
+        <div class="db-slot-top">
+          <span>Skills</span>
+          <span id="db-slot-file-skills" style="font-size:0.78rem; font-family:var(--font-mono); color:var(--text-secondary);">Skills.json</span>
+        </div>
+        <div class="db-slot-sub">
+          <span id="db-slot-status-skills">Not loaded</span>
+          <span id="db-slot-mod-skills" style="color:var(--accent-sage-bright); font-weight:600; font-family:var(--font-mono);"></span>
+        </div>
+      </button>
+
+      <button class="db-cat-btn" data-cat="enemies" id="slot-btn-enemies" type="button">
+        <div class="db-slot-top">
+          <span>Enemies</span>
+          <span id="db-slot-file-enemies" style="font-size:0.78rem; font-family:var(--font-mono); color:var(--text-secondary);">Enemies.json</span>
+        </div>
+        <div class="db-slot-sub">
+          <span id="db-slot-status-enemies">Not loaded</span>
+          <span id="db-slot-mod-enemies" style="color:var(--accent-sage-bright); font-weight:600; font-family:var(--font-mono);"></span>
+        </div>
+      </button>
+
+      <button class="db-cat-btn" data-cat="classes" id="slot-btn-classes" type="button">
+        <div class="db-slot-top">
+          <span>Classes</span>
+          <span id="db-slot-file-classes" style="font-size:0.78rem; font-family:var(--font-mono); color:var(--text-secondary);">Classes.json</span>
+        </div>
+        <div class="db-slot-sub">
+          <span id="db-slot-status-classes">Not loaded</span>
+          <span id="db-slot-mod-classes" style="color:var(--accent-sage-bright); font-weight:600; font-family:var(--font-mono);"></span>
+        </div>
+      </button>
+
+      <button class="db-cat-btn" data-cat="actors" id="slot-btn-actors" type="button">
+        <div class="db-slot-top">
+          <span>Actors</span>
+          <span id="db-slot-file-actors" style="font-size:0.78rem; font-family:var(--font-mono); color:var(--text-secondary);">Actors.json</span>
+        </div>
+        <div class="db-slot-sub">
+          <span id="db-slot-status-actors">Not loaded</span>
+          <span id="db-slot-mod-actors" style="color:var(--accent-sage-bright); font-weight:600; font-family:var(--font-mono);"></span>
+        </div>
+      </button>
+    </div>
+
+    <div class="db-ref-status-bar" id="db-ref-status-bar" aria-live="polite">
+      <span style="font-size:0.74rem; font-weight:600; text-transform:uppercase; letter-spacing:0.04em;">Reference Data:</span>
+      <span class="db-ref-pill" id="db-ref-states-pill">States.json: Not loaded</span>
+      <span class="db-ref-pill" id="db-ref-system-pill">System.json: Not loaded</span>
+    </div>
+
+    <!-- Active Category Toolbar & Bulk Actions -->
+    <div class="db-toolbar">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span style="font-size:0.92rem; font-weight:700; color:var(--accent-sand); letter-spacing:0.03em; text-transform:uppercase;" id="db-label-type">WEAPONS DATABASE</span>
+        <span class="meta-pill" style="color:var(--text-primary);" id="db-label-filename">Weapons.json</span>
+        <span class="meta-pill" id="db-label-count">0 ITEMS</span>
+        <span class="meta-pill" style="color:var(--accent-sage-bright); border-color:var(--accent-sage); display:none;" id="db-label-modified">0 MODIFIED</span>
+        <button class="btn btn-secondary btn-sm" id="btn-db-translate-jp" type="button" style="display:none;" title="Translate Japanese names (offline)">Translate JP</button>
+      </div>
+
+      <!-- Bulk Quick-Mod Actions for Current File -->
+      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;" id="db-bulk-actions">
+        <!-- Populated dynamically per category -->
+      </div>
+    </div>
+
+    <!-- Master - Detail Layout -->
+    <div class="db-layout">
+      <!-- Left List Panel -->
+      <div class="db-list-panel">
+        <div class="db-search-box" style="display:flex; flex-direction:column; gap:8px;">
+          <input type="text" class="db-search-input" id="db-search-input" placeholder="Search by ID, name, or description...">
+          <div style="display:flex; align-items:center; justify-content:space-between; font-size:0.75rem; color:var(--text-secondary);">
+            <label style="cursor:pointer; display:flex; align-items:center; gap:6px;">
+              <input type="checkbox" id="db-filter-modified"> Modified only
+            </label>
+            <span id="db-list-showing-label" style="font-family:var(--font-mono);">0 entries</span>
+          </div>
+        </div>
+        <div class="db-items-scroll" id="db-items-list-container">
+          <!-- Dynamically populated list rows -->
+        </div>
+      </div>
+
+      <!-- Right Detail Panel -->
+      <div class="db-detail-panel" id="db-detail-container">
+        <div style="text-align:center; padding:64px 20px; color:var(--text-secondary);">
+          <div style="font-size:1rem; font-weight:500; color:var(--text-primary);">No Database Loaded</div>
+          <div style="font-size:0.875rem; margin-top:6px;">Drop <code>Weapons.json</code>, <code>Armors.json</code>, <code>Items.json</code>, or <code>Skills.json</code> from your game's <code>data/</code> directory.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+        </div>
+      </div>
