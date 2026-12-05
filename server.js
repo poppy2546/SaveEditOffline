@@ -1,6 +1,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const zlib = require('zlib');
 const { spawn } = require('child_process');
 
 const parsedPort = Number(process.env.PORT);
@@ -50,6 +51,8 @@ const ALLOWED_ASSET_FILES = new Set([
 function isAllowedPublicPath(lowerPath) {
   return ALLOWED_PUBLIC_FILES.has(lowerPath) || ALLOWED_ASSET_FILES.has(lowerPath);
 }
+
+const COMPRESSIBLE_EXTS = new Set(['.html', '.js', '.mjs', '.css', '.json', '.svg', '.webmanifest', '.xml', '.txt']);
 
 const WIN_RESERVED_DEVICE_RE = /(^|\/)(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i;
 
@@ -124,7 +127,7 @@ const server = http.createServer((req, res) => {
   const secHeaders = (lowerPath === '/index.html' || lowerPath === '/privacy.html' || lowerPath === '/terms.html')
     ? {
         ...baseSecHeaders,
-        'Content-Security-Policy': "default-src 'self'; script-src 'self' 'sha256-Nf/ToRlTE5WHAcUup/HoO1NKmlo9aYGuTrhXerS4M3Y=' 'sha256-lfTRy/CZ9XFhtmS8BIQm7D35JjeAGkx5EW6DMVqnh+c=' 'sha256-xQZAj9rVbrV+EE+JMPh07uSg8FVGGAYIKzb0h2NmJ94=' 'sha256-orISKlMLtOqEzBdadibyt9AH8etQS0vbug8y0xzCpWg=' 'sha256-gAc2EP8UESMn6qx4Mh7DCqshArIxYYQGG98Ytwe9KE8=' 'sha256-A9rbMDaIrB7yGBZGreMcU0ynm5LUIyg784nbSy5sbRk=' 'sha256-lCqT0JcFlTyPmotR8JuyX9Z80nBpO3PKxzbZdMwZPKo=' 'sha256-eE7IP6lZYeTsFLA3AOU03gIRlJQvXDpa7He0hgK8KLI=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none';"
+        'Content-Security-Policy': "default-src 'self'; script-src 'self' 'sha256-Nf/ToRlTE5WHAcUup/HoO1NKmlo9aYGuTrhXerS4M3Y=' 'sha256-lfTRy/CZ9XFhtmS8BIQm7D35JjeAGkx5EW6DMVqnh+c=' 'sha256-8cNVQShsyRXz2w0W4op4kITfHmElCuBHkIaR/iR9y3c=' 'sha256-Naa6gW1Th8tqyPQty1q3dLXP6qcpTLkUzxKUHgz05GM=' 'sha256-Ryk+fOD7AfQBRfUDGTaO1LsF6wKHKLaacUTux0e2OXc=' 'sha256-LK8HW0EPIsf5O9rE9P7d8+LLsTLG2gS0de3cpe8lEQY=' 'sha256-nIkw1eQciPC3SJh02yXY3LX7eI0ftKwA1m1f9RLh1Zk=' 'sha256-O/yCzpLGbh7o5PaN/KqMikXuMLd+E9AYxJbG5pyitkw=' https://static.cloudflareinsights.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none';"
       }
     : (lowerPath === '/sw.js'
         ? {
@@ -157,8 +160,21 @@ const server = http.createServer((req, res) => {
         res.end('500 Internal Server Error');
       }
     } else {
-      res.writeHead(200, { ...secHeaders, 'Content-Type': contentType });
-      res.end(req.method === 'HEAD' ? undefined : content);
+      const acceptEncoding = String(req.headers['accept-encoding'] || '');
+      const canGzip = req.method === 'GET' && content.length > 1024 && COMPRESSIBLE_EXTS.has(ext) && /\bgzip\b/i.test(acceptEncoding);
+      if (canGzip) {
+        const gzipped = zlib.gzipSync(content);
+        res.writeHead(200, {
+          ...secHeaders,
+          'Content-Type': contentType,
+          'Content-Encoding': 'gzip',
+          'Vary': 'Accept-Encoding'
+        });
+        res.end(gzipped);
+      } else {
+        res.writeHead(200, { ...secHeaders, 'Content-Type': contentType });
+        res.end(req.method === 'HEAD' ? undefined : content);
+      }
     }
   });
 });

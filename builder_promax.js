@@ -4,6 +4,122 @@ const crypto = require('crypto');
 
 const readSrc = (relPath) => fs.readFileSync(path.join(__dirname, relPath), 'utf8').replace(/\r\n/g, '\n');
 
+/** Strip comments and excess indentation from CSS while preserving @media spacing. */
+function minifyCss(css) {
+  return css
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .join('\n')
+    .replace(/\s*\{\s*/g, '{')
+    .replace(/\s*\}\s*/g, '}')
+    .replace(/;\s*/g, ';');
+}
+
+/** Strip HTML comments and excess line indentation. */
+function minifyHtml(html) {
+  return html
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .join('\n');
+}
+
+/**
+ * Strip JS comments and leading/trailing whitespace safely using a lexical scanner
+ * that preserves strings, template literals, and regex literals, keeping newlines for ASI safety.
+ */
+function minifyJs(code) {
+  let out = '';
+  let i = 0;
+  const n = code.length;
+  let lastNonWs = '';
+
+  const canPrecedeRegex = (ch) => !ch || '=(,[!&|?:;{}~+-*%^<>!'.includes(ch);
+
+  while (i < n) {
+    const ch = code[i];
+    const next = code[i + 1];
+
+    // Line comment
+    if (ch === '/' && next === '/') {
+      i += 2;
+      while (i < n && code[i] !== '\n') i++;
+      continue;
+    }
+
+    // Block comment
+    if (ch === '/' && next === '*') {
+      i += 2;
+      while (i < n && !(code[i] === '*' && code[i + 1] === '/')) i++;
+      i += 2;
+      continue;
+    }
+
+    // String or template literal
+    if (ch === "'" || ch === '"' || ch === '`') {
+      const quote = ch;
+      out += ch;
+      i++;
+      while (i < n) {
+        const c = code[i];
+        out += c;
+        if (c === '\\') {
+          if (i + 1 < n) out += code[++i];
+        } else if (c === quote) {
+          i++;
+          break;
+        }
+        i++;
+      }
+      lastNonWs = quote;
+      continue;
+    }
+
+    // Regex literal
+    if (ch === '/' && canPrecedeRegex(lastNonWs)) {
+      out += ch;
+      i++;
+      let inClass = false;
+      while (i < n) {
+        const c = code[i];
+        out += c;
+        if (c === '\\') {
+          if (i + 1 < n) out += code[++i];
+        } else if (c === '[') {
+          inClass = true;
+        } else if (c === ']' && inClass) {
+          inClass = false;
+        } else if (c === '/' && !inClass) {
+          i++;
+          break;
+        } else if (c === '\n') {
+          i++;
+          break;
+        }
+        i++;
+      }
+      while (i < n && /[a-z]/i.test(code[i])) out += code[i++];
+      lastNonWs = '/';
+      continue;
+    }
+
+    if (ch !== ' ' && ch !== '\t' && ch !== '\n' && ch !== '\r') {
+      lastNonWs = ch;
+    }
+    out += ch;
+    i++;
+  }
+
+  return out
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .join('\n');
+}
+
 const pakoCode = readSrc('pako.min.js');
 const lzCode = readSrc('node_modules/lz-string/libs/lz-string.min.js');
 const rubyMarshalCode = readSrc('ruby_marshal.js');
@@ -35,33 +151,43 @@ const uiFiles = [
 ];
 
 const appFiles = [
-  'src/app/state.js',
-  'src/app/ui_helpers.js',
-  'src/app/modal_manager.js',
-  'src/app/file_router.js',
-  'src/app/db_loader.js',
-  'src/app/db_bulk.js',
-  'src/app/db_traits_helpers.js',
-  'src/app/db_traits.js',
-  'src/app/db_detail.js',
-  'src/app/db_editor.js',
-  'src/app/save_adapters.js',
-  'src/app/save_loader.js',
-  'src/app/save_renpy_meta.js',
-  'src/app/save_renpy.js',
-  'src/app/save_characters.js',
-  'src/app/save_jp_decoder.js',
-  'src/app/save_tabs.js',
-  'src/app/save_raw_table.js',
-  'src/app/save_export_helpers.js',
-  'src/app/save_presets_export.js',
-  'src/app/bootstrap.js'
+  'src/app/core/state.js',
+  'src/app/core/ui_helpers.js',
+  'src/app/core/modal_manager.js',
+  'src/app/core/file_router.js',
+  'src/app/db/db_loader.js',
+  'src/app/db/db_bulk.js',
+  'src/app/db/db_traits_helpers.js',
+  'src/app/db/db_traits.js',
+  'src/app/db/db_detail.js',
+  'src/app/db/db_editor.js',
+  'src/app/save/save_adapters.js',
+  'src/app/save/save_worker.js',
+  'src/app/save/save_loader.js',
+  'src/app/save/save_renpy_meta.js',
+  'src/app/save/save_renpy.js',
+  'src/app/save/save_characters.js',
+  'src/app/save/save_jp_decoder.js',
+  'src/app/save/save_tabs.js',
+  'src/app/save/save_raw_table.js',
+  'src/app/save/save_export_helpers.js',
+  'src/app/save/save_presets_export.js',
+  'src/app/core/bootstrap.js'
 ];
 
 const headHtml = readSrc('src/ui/head.html');
-const stylesCss = styleFiles.map(readSrc).join('\n');
-const bodyUiHtml = uiFiles.map(readSrc).join('\n');
-const appJs = appFiles.map(readSrc).join('\n');
+const stylesCss = minifyCss(styleFiles.map(readSrc).join('\n'));
+const bodyUiHtml = minifyHtml(uiFiles.map(readSrc).join('\n'));
+const appJs = minifyJs(appFiles.map(readSrc).join('\n'));
+const minRubyMarshal = minifyJs(rubyMarshalCode);
+const minRenpyZip = minifyJs(renpyZipCode);
+const minRenpyPickleDecode = minifyJs(renpyPickleDecodeCode);
+const minRenpyPickleEncode = minifyJs(renpyPickleEncodeCode);
+const minSaveFormatBundle = minifyJs(saveFormatBundleCode);
+
+// Verify minified scripts parse cleanly before writing index.html
+new Function(appJs);
+new Function(minSaveFormatBundle);
 
 let htmlContent = `${headHtml}
 <style>
@@ -71,11 +197,11 @@ ${bodyUiHtml}
 <!-- Embedded Libraries -->
 <script>${pakoCode}</script>
 <script>${lzCode}</script>
-<script>${rubyMarshalCode}</script>
-<script>${renpyZipCode}</script>
-<script>${renpyPickleDecodeCode}</script>
-<script>${renpyPickleEncodeCode}</script>
-<script>${saveFormatBundleCode}</script>
+<script>${minRubyMarshal}</script>
+<script>${minRenpyZip}</script>
+<script>${minRenpyPickleDecode}</script>
+<script>${minRenpyPickleEncode}</script>
+<script>${minSaveFormatBundle}</script>
 
 <!-- Application Engine -->
 <script>

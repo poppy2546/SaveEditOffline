@@ -65,6 +65,7 @@
     const matched = matchedEntries.length;
     const visibleEntries = matchedEntries.slice(0, rawRenderLimit);
     const shown = visibleEntries.length;
+    const batch = createBatchContainer(tbody);
 
     visibleEntries.forEach(entry => {
       if (currentFile.parsedRoot) {
@@ -105,8 +106,9 @@
         updateSaveChangesBadge();
         setupVisualEditor();
       };
-      tbody.appendChild(tr);
+      batch.node.appendChild(tr);
     });
+    batch.flush();
 
     const showingLbl = document.getElementById('raw-showing-label');
     if (showingLbl) showingLbl.textContent = `${shown} / ${matched} entries`;

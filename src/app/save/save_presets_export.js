@@ -211,7 +211,11 @@
 
     let serialized;
     try {
-      serialized = SaveFormats.serializeSaveData(currentFile.parsedRoot, currentFile.format, currentFile.meta || {}, libs);
+      if (canOffloadToWorker('', currentFile.size, currentFile.format)) {
+        serialized = await serializeSaveDataAsync(currentFile.parsedRoot, currentFile.format, currentFile.meta || {});
+      } else {
+        serialized = SaveFormats.serializeSaveData(currentFile.parsedRoot, currentFile.format, currentFile.meta || {}, libs);
+      }
     } catch (err) {
       const msg = 'Failed to serialize save: ' + (err && err.message ? err.message : String(err));
       showSaveErrorBanner(msg);

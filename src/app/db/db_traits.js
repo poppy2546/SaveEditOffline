@@ -75,6 +75,7 @@
     let matchedCount = 0;
     let renderedCount = 0;
     const cleanQ = q.replace(/^#/, '');
+    const batch = createBatchContainer(container);
     validItems.forEach(item => {
       const name = item.name || '(Unnamed)';
       const idStr = String(item.id);
@@ -105,8 +106,9 @@
         renderDbDetail(item);
       };
 
-      container.appendChild(row);
+      batch.node.appendChild(row);
     });
+    batch.flush();
 
     if (matchedCount === 0) {
       appendEmptyState(

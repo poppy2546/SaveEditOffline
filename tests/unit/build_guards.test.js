@@ -792,4 +792,46 @@ module.exports = function runBuildGuardsUnitTests(it) {
       assert.ok(readSrcSet.has(renpyLib), `Missing Ren'Py lib readSrc in builder_promax.js: ${renpyLib}`);
     }
   });
+
+  it('Build Guard (Module Size Guard): each module in src/app/ stays <= 600 lines', () => {
+    const MAX_LINES = 600;
+    const diskAppFiles = listFilesRecursive('src/app');
+    const oversized = [];
+    for (const rel of diskAppFiles) {
+      const lines = fs.readFileSync(path.join(ROOT_DIR, rel), 'utf8').replace(/\r\n/g, '\n').split('\n').length;
+      if (lines > MAX_LINES) oversized.push(`${rel} (${lines} lines)`);
+    }
+    assert.strictEqual(oversized.length, 0, `Modules exceeding ${MAX_LINES} lines: ${oversized.join(', ')}`);
+  });
+
+  it('Build Guard (Root Whitelist Guard): no unexpected scratch files in repository root', () => {
+    const ALLOWED_ROOT_FILES = new Set([
+      '.gitattributes',
+      '.gitignore',
+      'AGENTS.md',
+      'LICENSE',
+      'README.md',
+      'builder_promax.js',
+      'favicon.svg',
+      'googleb849330cd4b9cc23.html',
+      'index.html',
+      'manifest.webmanifest',
+      'package-lock.json',
+      'package.json',
+      'pako.min.js',
+      'privacy.html',
+      'robots.txt',
+      'ruby_marshal.js',
+      'run-server.bat',
+      'server.js',
+      'share.jpg',
+      'sitemap.xml',
+      'sw.js',
+      'terms.html'
+    ]);
+    const unexpected = fs.readdirSync(ROOT_DIR, { withFileTypes: true })
+      .filter((ent) => ent.isFile() && !ALLOWED_ROOT_FILES.has(ent.name))
+      .map((ent) => ent.name);
+    assert.strictEqual(unexpected.length, 0, `Unexpected root file(s) (move to scripts/, docs/, or src/): ${unexpected.join(', ')}`);
+  });
 };

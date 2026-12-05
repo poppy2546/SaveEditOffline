@@ -196,6 +196,7 @@
 
     let matchedBagCount = 0;
     let renderedBagCount = 0;
+    const batch = createBatchContainer(container);
     ids.forEach(id => {
       const count = bagObj[id];
       if (!isNumericBagVal(count)) {
@@ -205,7 +206,7 @@
           matchedBagCount++;
           if (renderedBagCount < limit) {
             renderedBagCount++;
-            appendBagStringCard(container, bagObj, id, count, cfg.labelSingular + ' #');
+            appendBagStringCard(batch.node, bagObj, id, count, cfg.labelSingular + ' #');
           }
         }
         return;
@@ -218,9 +219,10 @@
       matchedBagCount++;
       if (renderedBagCount < limit) {
         renderedBagCount++;
-        appendBagEntityCard(container, bagObj, id, numCount, name, meta, cfg.labelSingular + ' #');
+        appendBagEntityCard(batch.node, bagObj, id, numCount, name, meta, cfg.labelSingular + ' #');
       }
     });
+    batch.flush();
     if (matchedBagCount > renderedBagCount) {
       const moreBtn = document.createElement('button');
       moreBtn.type = 'button';
@@ -294,6 +296,7 @@
 
     let count = 0;
     let rendered = 0;
+    const batch = createBatchContainer(container);
     const maxNamedVar = Object.keys(gameData.variables || {}).reduce((m, k) => Math.max(m, Number(k) || 0), 0);
     const maxLen = Math.max(varsArr.length, compareBaseline ? compareBaseline.vars.length : 0, maxNamedVar ? maxNamedVar + 1 : 0);
     for (let id = 1; id < maxLen; id++) {
@@ -329,8 +332,9 @@
         varsArr[id] = n;
         markSaveModified('Var #' + id);
       };
-      container.appendChild(card);
+      batch.node.appendChild(card);
     }
+    batch.flush();
     if (count > rendered) {
       const moreBtn = document.createElement('button');
       moreBtn.type = 'button';
@@ -384,6 +388,7 @@
     let trueCount = 0;
     let matchCount = 0;
     let rendered = 0;
+    const batch = createBatchContainer(container);
     const maxNamedSw = Object.keys(gameData.switches || {}).reduce((m, k) => Math.max(m, Number(k) || 0), 0);
     const maxLen = Math.max(swArr.length, compareBaseline ? compareBaseline.switches.length : 0, maxNamedSw ? maxNamedSw + 1 : 0);
     for (let id = 1; id < maxLen; id++) {
@@ -411,8 +416,9 @@
         swArr[id] = e.target.checked;
         markSaveModified('Switch #' + id);
       };
-      container.appendChild(card);
+      batch.node.appendChild(card);
     }
+    batch.flush();
     if (matchCount > rendered) {
       const moreBtn = document.createElement('button');
       moreBtn.type = 'button';

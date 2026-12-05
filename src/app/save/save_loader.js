@@ -43,7 +43,7 @@
         loadingShown = true;
         if (typeof requestAnimationFrame === 'function') await yieldNextFrame();
         const libs = getSaveLibs();
-        const parsed = SaveFormats.parseSaveData(rawBytes, file.name, libs);
+        const parsed = await parseSaveDataAsync(rawBytes, file.name);
         if (parsed.format === 'json' && parsed.root) {
           const r = parsed.root;
           const isRubyJson = Array.isArray(r) && r.some(x => x && (x.__ruby_class__ || x['@gold'] !== undefined || x['@data'] !== undefined));
@@ -55,7 +55,10 @@
             return;
           }
         }
-        const origParsed = SaveFormats.parseSaveData(rawBytes, file.name, libs);
+        const canClonePlainRoot = typeof structuredClone === 'function' && parsed.format !== 'ruby_marshal' && parsed.format !== 'renpy_save';
+        const origParsed = canClonePlainRoot
+          ? { root: structuredClone(parsed.root) }
+          : SaveFormats.parseSaveData(rawBytes, file.name, libs);
         currentFile = {
           name: file.name, size: rawBytes.byteLength, rawBytes: rawBytes,
           format: parsed.format, formatLabel: parsed.formatLabel,
@@ -105,7 +108,7 @@
   }
 
   async function parseSaveData(rawBytes, fileName) {
-    return SaveFormats.parseSaveData(rawBytes, fileName, getSaveLibs());
+    return parseSaveDataAsync(rawBytes, fileName);
   }
 
   let saveChanges = new Set();

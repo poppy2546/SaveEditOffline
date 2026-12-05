@@ -298,3 +298,12 @@
     container.appendChild(emptyEl);
     return emptyEl;
   }
+
+  /** Return a DocumentFragment batch target when supported, falling back to direct append. */
+  function createBatchContainer(target) {
+    const frag = typeof document.createDocumentFragment === 'function' ? document.createDocumentFragment() : null;
+    return {
+      node: frag || target,
+      flush() { if (frag) target.appendChild(frag); }
+    };
+  }

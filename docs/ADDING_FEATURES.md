@@ -6,12 +6,15 @@ All editor features live under `src/` and are compiled by `builder_promax.js` in
 
 ## 1. Adding a New Feature Module (`src/app/`)
 
-- **Create a new file:** `src/app/<feature>.js` (target **<= ~500 lines** per module).
+- **Create a new file** in the matching domain subfolder (target **<= 600 lines** per module):
+  - `src/app/core/<feature>.js` — shared state, UI helpers, modals, file routing, bootstrap
+  - `src/app/save/<feature>.js` — save loaders, worker, adapters, tab renderers, presets/export
+  - `src/app/db/<feature>.js` — database loader, bulk actions, traits, detail/editor
 - **Follow IIFE body conventions:** `builder_promax.js` concatenates every file in `appFiles` inside a single non-strict `(function() { ... })();` block:
   - Indent top-level module declarations by 2 spaces to match existing modules.
-  - Do **not** add `'use strict';`, ES `import`/`export` statements, or duplicate top-level `function`, `async function`, `const`, `let`, `var`, or `class` names across `src/app/*.js`.
-  - Reuse shared state from `src/app/state.js` (`gameData`, `dbStore`, `currentDb`, `currentFile`) and helpers from `src/app/ui_helpers.js` (`escapeHtml`, `showToast`, `openModalOverlay`, `isSafeKey`).
-- **Register in `builder_promax.js`:** Add 1 line (`'src/app/<feature>.js'`) to the `appFiles` array in dependency order (after any modules it calls, before `src/app/bootstrap.js`).
+  - Do **not** add `'use strict';`, ES `import`/`export` statements, or duplicate top-level `function`, `async function`, `const`, `let`, `var`, or `class` names across `src/app/**/*.js`.
+  - Reuse shared state from `src/app/core/state.js` (`gameData`, `dbStore`, `currentDb`, `currentFile`) and helpers from `src/app/core/ui_helpers.js` (`escapeHtml`, `showToast`, `openModalOverlay`, `isSafeKey`).
+- **Register in `builder_promax.js`:** Add 1 line (`'src/app/<domain>/<feature>.js'`) to the `appFiles` array in dependency order (after any modules it calls, before `src/app/core/bootstrap.js`).
 
 ---
 
