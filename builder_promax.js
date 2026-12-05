@@ -10,11 +10,15 @@ const rubyMarshalCode = readSrc('ruby_marshal.js');
 const renpyZipCode = readSrc('src/renpy_zip.js');
 const renpyPickleDecodeCode = readSrc('src/renpy_pickle_decode.js');
 const renpyPickleEncodeCode = readSrc('src/renpy_pickle_encode.js');
-const formatBinaryUtilsCode = readSrc('src/formats/binary_utils.js');
-const formatLsdCode = readSrc('src/formats/lsd_format.js');
-const formatWolfCode = readSrc('src/formats/wolf_format.js');
-const formatDiffCode = readSrc('src/formats/save_diff.js');
-const saveFormatsCode = readSrc('src/save_formats.js');
+const saveFormatBundleCode = [
+  'src/formats/binary_utils.js',
+  'src/formats/lsd_format.js',
+  'src/formats/wolf_format.js',
+  'src/formats/save_diff.js',
+  'src/formats/xml_format.js',
+  'src/formats/save_validator.js',
+  'src/save_formats.js'
+].map(readSrc).join('\n');
 
 const styleFiles = [
   'src/styles/tokens.css',
@@ -37,15 +41,18 @@ const appFiles = [
   'src/app/file_router.js',
   'src/app/db_loader.js',
   'src/app/db_bulk.js',
+  'src/app/db_traits_helpers.js',
   'src/app/db_traits.js',
   'src/app/db_detail.js',
   'src/app/db_editor.js',
+  'src/app/save_adapters.js',
   'src/app/save_loader.js',
   'src/app/save_renpy_meta.js',
   'src/app/save_renpy.js',
   'src/app/save_characters.js',
   'src/app/save_jp_decoder.js',
   'src/app/save_tabs.js',
+  'src/app/save_raw_table.js',
   'src/app/save_export_helpers.js',
   'src/app/save_presets_export.js',
   'src/app/bootstrap.js'
@@ -68,11 +75,7 @@ ${bodyUiHtml}
 <script>${renpyZipCode}</script>
 <script>${renpyPickleDecodeCode}</script>
 <script>${renpyPickleEncodeCode}</script>
-<script>${formatBinaryUtilsCode}</script>
-<script>${formatLsdCode}</script>
-<script>${formatWolfCode}</script>
-<script>${formatDiffCode}</script>
-<script>${saveFormatsCode}</script>
+<script>${saveFormatBundleCode}</script>
 
 <!-- Application Engine -->
 <script>

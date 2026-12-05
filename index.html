@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="page-type" content="software">
 <meta name="site-kind" content="software">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Nf/ToRlTE5WHAcUup/HoO1NKmlo9aYGuTrhXerS4M3Y=' 'sha256-lfTRy/CZ9XFhtmS8BIQm7D35JjeAGkx5EW6DMVqnh+c=' 'sha256-xQZAj9rVbrV+EE+JMPh07uSg8FVGGAYIKzb0h2NmJ94=' 'sha256-orISKlMLtOqEzBdadibyt9AH8etQS0vbug8y0xzCpWg=' 'sha256-gAc2EP8UESMn6qx4Mh7DCqshArIxYYQGG98Ytwe9KE8=' 'sha256-A9rbMDaIrB7yGBZGreMcU0ynm5LUIyg784nbSy5sbRk=' 'sha256-0LsHA6R2ZYOehvTq05byU1AEOy8SWFiiGvu0hE0hg5g=' 'sha256-ffphnYBX5mSJXVow1Yps5SDdv6g+VobW2rf6SiYSo6w=' 'sha256-vDYlr/PjAa+RKn3okVcf9OpvDlkZyq+Z0Yu+TmEtJ9s=' 'sha256-Q83CIrF50hOi5STkB6yFxe3aGrdABu0Ft6ysZkMpVks=' 'sha256-/VeFxIrRi8HAlJgdLwKuejnmuf2aAYsv0EQHYfh42qI=' 'sha256-7Cxq3GBwlZp1Ko52pNzHLDjVf4kuTX+YJhjYt196Dus=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; form-action 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Nf/ToRlTE5WHAcUup/HoO1NKmlo9aYGuTrhXerS4M3Y=' 'sha256-lfTRy/CZ9XFhtmS8BIQm7D35JjeAGkx5EW6DMVqnh+c=' 'sha256-xQZAj9rVbrV+EE+JMPh07uSg8FVGGAYIKzb0h2NmJ94=' 'sha256-orISKlMLtOqEzBdadibyt9AH8etQS0vbug8y0xzCpWg=' 'sha256-gAc2EP8UESMn6qx4Mh7DCqshArIxYYQGG98Ytwe9KE8=' 'sha256-A9rbMDaIrB7yGBZGreMcU0ynm5LUIyg784nbSy5sbRk=' 'sha256-lCqT0JcFlTyPmotR8JuyX9Z80nBpO3PKxzbZdMwZPKo=' 'sha256-eE7IP6lZYeTsFLA3AOU03gIRlJQvXDpa7He0hgK8KLI=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; form-action 'none';">
 <title>Universal RPG Maker Save Editor</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Cdefs%3E%3ClinearGradient%20id='bg'%20x1='0%25'%20y1='0%25'%20x2='100%25'%20y2='100%25'%3E%3Cstop%20offset='0%25'%20stop-color='%23181512'/%3E%3Cstop%20offset='100%25'%20stop-color='%230c0a08'/%3E%3C/linearGradient%3E%3ClinearGradient%20id='gold'%20x1='0%25'%20y1='0%25'%20x2='100%25'%20y2='100%25'%3E%3Cstop%20offset='0%25'%20stop-color='%23f2dfb6'/%3E%3Cstop%20offset='100%25'%20stop-color='%23c9a45a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20x='2'%20y='2'%20width='60'%20height='60'%20rx='8'%20fill='url(%23bg)'%20stroke='url(%23gold)'%20stroke-width='2.5'/%3E%3Cpath%20d='M18%2015h22l8%208v26a2%202%200%200%201-2%202H20a2%202%200%200%201-2-2V15z'%20fill='%2312100e'%20stroke='%238a7240'%20stroke-width='1.8'/%3E%3Crect%20x='24'%20y='15'%20width='14'%20height='10'%20rx='1'%20fill='url(%23gold)'/%3E%3Crect%20x='23'%20y='33'%20width='18'%20height='11'%20rx='1.5'%20fill='%23c9a45a'%20opacity='0.24'%20stroke='%23c9a45a'%20stroke-width='1.5'/%3E%3C/svg%3E">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -3999,8 +3999,8 @@ if (typeof module !== 'undefined') {
   }
   root.SaveFormatBinaryUtils = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-</script>
-<script>(function (root) {
+
+(function (root) {
   'use strict';
 
   const bin = root.SaveFormatBinaryUtils || (typeof require === 'function' ? require('./binary_utils.js') : null);
@@ -4443,8 +4443,8 @@ if (typeof module !== 'undefined') {
   }
   root.SaveFormatLsd = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-</script>
-<script>(function (root) {
+
+(function (root) {
   'use strict';
 
   const bin = root.SaveFormatBinaryUtils || (typeof require === 'function' ? require('./binary_utils.js') : null);
@@ -4489,8 +4489,8 @@ if (typeof module !== 'undefined') {
   }
   root.SaveFormatWolf = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-</script>
-<script>(function (root) {
+
+(function (root) {
   'use strict';
 
   const bin = root.SaveFormatBinaryUtils || (typeof require === 'function' ? require('./binary_utils.js') : null);
@@ -4632,40 +4632,9 @@ if (typeof module !== 'undefined') {
   }
   root.SaveFormatDiff = api;
 })(typeof window !== 'undefined' ? window : globalThis);
-</script>
-<script>(function (root) {
+
+(function (root) {
   'use strict';
-
-  const bin = root.SaveFormatBinaryUtils || (typeof require === 'function' ? require('./formats/binary_utils.js') : null);
-  const lsd = root.SaveFormatLsd || (typeof require === 'function' ? require('./formats/lsd_format.js') : null);
-  const wolf = root.SaveFormatWolf || (typeof require === 'function' ? require('./formats/wolf_format.js') : null);
-  const diffMod = root.SaveFormatDiff || (typeof require === 'function' ? require('./formats/save_diff.js') : null);
-
-  const {
-    MAX_FILE_BYTES,
-    LSD_HEADER,
-    toUint8Array,
-    utf8Encode,
-    utf8Decode,
-    stripBom,
-    bytesToBase64,
-    base64ToBytes,
-    resolveLibs,
-    getBaseName,
-    getExt,
-    startsWithBytes,
-    isZlibMagic,
-    isGzipMagic,
-    detectJsonMeta
-  } = bin;
-
-  const { parseLsd, serializeLsd } = lsd;
-  const { isWolfMagicBytes, isWolfDatFileName, isWolfDirectFileName, makeWolfResult } = wolf;
-  const { computeSaveDiff } = diffMod;
-
-  // ---------------------------------------------------------------------------
-  // Pure-JS Recursive-Descent XML Parser & Serializer (Node + Browser)
-  // ---------------------------------------------------------------------------
 
   function unescapeXml(str) {
     return str.replace(/&(#x[0-9a-fA-F]+|#[0-9]+|amp|lt|gt|quot|apos);/g, function (match, entity) {
@@ -4721,7 +4690,7 @@ if (typeof module !== 'undefined') {
     }
 
     function readComment() {
-      pos += 4; // '<!--'
+      pos += 4;
       const end = input.indexOf('-->', pos);
       if (end === -1) throw new Error('XML syntax error: unclosed comment.');
       const value = input.slice(pos, end);
@@ -4730,7 +4699,7 @@ if (typeof module !== 'undefined') {
     }
 
     function readCdata() {
-      pos += 9; // '<![CDATA['
+      pos += 9;
       const end = input.indexOf(']]>', pos);
       if (end === -1) throw new Error('XML syntax error: unclosed CDATA section.');
       const value = input.slice(pos, end);
@@ -4929,6 +4898,201 @@ if (typeof module !== 'undefined') {
     if (!trimmed) return false;
     return trimmed.startsWith('<?xml') || /^<[A-Za-z_][A-Za-z0-9_.:-]*[\s/>]/.test(trimmed);
   }
+
+  const api = {
+    unescapeXml,
+    escapeXmlText,
+    escapeXmlAttr,
+    parseXml,
+    serializeXmlNode,
+    serializeXml,
+    looksLikeXml
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+  root.SaveFormatXml = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+(function (root) {
+  'use strict';
+
+  const MAX_VALIDATE_DEPTH = 40;
+  const MAX_VALIDATE_ENTRIES = 50000;
+  const INT32_MIN = -2147483648;
+  const INT32_MAX = 2147483647;
+  const RUBY_FIXNUM_MIN = -1073741824;
+  const RUBY_FIXNUM_MAX = 1073741823;
+
+  const GOLD_KEYS = { _gold: true, '@gold': true, gold: true };
+  const LEVEL_KEYS = { _level: true, '@level': true };
+  const HP_MP_KEYS = { _hp: true, _mp: true, '@hp': true, '@mp': true, '@sp': true };
+  const INV_CONTAINER_KEYS = {
+    _items: true, '@items': true, items: true,
+    _weapons: true, '@weapons': true, weapons: true,
+    _armors: true, '@armors': true, armors: true
+  };
+
+  function validateSaveData(rootObj, format, engine) {
+    const errors = [];
+    const warnings = [];
+
+    if (rootObj === null || rootObj === undefined) {
+      errors.push('Save data root is null or undefined.');
+      return { valid: false, errors, warnings };
+    }
+
+    if (format === 'wolf_rpg' || engine === 'wolf' || rootObj.__wolf_rpg__) {
+      errors.push('WOLF RPG saves are encrypted/checksummed and read-only in this editor.');
+      return { valid: false, errors, warnings };
+    }
+
+    const visited = new Set();
+    let entries = 0;
+
+    function walk(val, path, keyName, parentKey, depth) {
+      if (entries >= MAX_VALIDATE_ENTRIES) return;
+      entries++;
+
+      if (typeof val === 'number') {
+        if (!Number.isFinite(val)) {
+          errors.push('Invalid non-finite number (' + String(val) + ') at ' + path + '.');
+          return;
+        }
+        if (keyName) {
+          if ((engine === 'lsd' || format === 'rpgmaker_lsd') && (GOLD_KEYS[keyName] || LEVEL_KEYS[keyName] || HP_MP_KEYS[keyName])) {
+            if (val < 0 || val > INT32_MAX) {
+              errors.push('LSD BER field ' + keyName + ' (' + val + ') must be within [0..' + INT32_MAX + '] at ' + path + '.');
+            }
+          }
+          if (GOLD_KEYS[keyName] && (val < 0 || val > 99999999)) {
+            warnings.push('Gold value (' + val + ') out of normal range [0..99999999] at ' + path + '.');
+          }
+          if (LEVEL_KEYS[keyName] && (val < 1 || val > 99)) {
+            warnings.push('Level value (' + val + ') out of normal range [1..99] at ' + path + '.');
+          }
+          if (HP_MP_KEYS[keyName] && (val < 0 || val > 999999)) {
+            warnings.push('HP/MP value (' + val + ') out of normal range [0..999999] at ' + path + '.');
+          }
+        }
+        if (parentKey && INV_CONTAINER_KEYS[parentKey]) {
+          if ((engine === 'lsd' || format === 'rpgmaker_lsd') && (val < 0 || val > 255)) {
+            errors.push('LSD item count (' + val + ') must be within uint8 range [0..255] at ' + path + '.');
+          } else if (val < 0 || val > 99) {
+            warnings.push('Inventory count (' + val + ') out of normal range [0..99] at ' + path + '.');
+          }
+        }
+        if (Number.isInteger(val)) {
+          if (val < INT32_MIN || val > INT32_MAX) {
+            warnings.push('Integer (' + val + ') exceeds 32-bit signed range at ' + path + '.');
+          } else if (engine === 'ruby' && (val < RUBY_FIXNUM_MIN || val > RUBY_FIXNUM_MAX)) {
+            warnings.push('Integer (' + val + ') exceeds Ruby Fixnum range at ' + path + '.');
+          }
+        }
+        return;
+      }
+
+      if (val === null || typeof val !== 'object') return;
+      if (val instanceof Uint8Array || ArrayBuffer.isView(val)) return;
+      if (depth >= MAX_VALIDATE_DEPTH) return;
+      if (visited.has(val)) return;
+      visited.add(val);
+
+      if (Array.isArray(val)) {
+        for (let i = 0; i < val.length; i++) {
+          if (entries >= MAX_VALIDATE_ENTRIES) break;
+          walk(val[i], path + '[' + i + ']', null, keyName, depth + 1);
+        }
+      } else {
+        const keys = Object.keys(val);
+        for (let i = 0; i < keys.length; i++) {
+          if (entries >= MAX_VALIDATE_ENTRIES) break;
+          const k = keys[i];
+          const childPath = path === '$' ? k : path + '.' + k;
+          walk(val[k], childPath, k, keyName, depth + 1);
+        }
+      }
+    }
+
+    walk(rootObj, '$', null, null, 0);
+
+    return {
+      valid: errors.length === 0,
+      errors,
+      warnings
+    };
+  }
+
+  function verifyRoundTripBeforeExport(fileState, libs, deps) {
+    try {
+      if (!fileState || typeof fileState !== 'object') {
+        return { ok: false, error: 'Invalid fileState passed to verifyRoundTripBeforeExport.' };
+      }
+      const d = deps || root.SaveFormats;
+      const res = d.serializeSaveData(fileState.root, fileState.format, fileState.meta || {}, libs);
+      const reparsed = d.parseSaveData(res.bytes, fileState.name || '', libs);
+      const diffs = d.computeSaveDiff(fileState.root, reparsed.root);
+      if (diffs.length === 0) {
+        return { ok: true };
+      }
+      return {
+        ok: false,
+        error: 'Round-trip verification failed: ' + diffs.length + ' difference(s) detected (first at ' + diffs[0].path + ').',
+        diffs
+      };
+    } catch (err) {
+      return {
+        ok: false,
+        error: err && err.message ? err.message : String(err)
+      };
+    }
+  }
+
+  const api = {
+    validateSaveData,
+    verifyRoundTripBeforeExport
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+  root.SaveFormatValidator = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+(function (root) {
+  'use strict';
+
+  const bin = root.SaveFormatBinaryUtils || (typeof require === 'function' ? require('./formats/binary_utils.js') : null);
+  const lsd = root.SaveFormatLsd || (typeof require === 'function' ? require('./formats/lsd_format.js') : null);
+  const wolf = root.SaveFormatWolf || (typeof require === 'function' ? require('./formats/wolf_format.js') : null);
+  const diffMod = root.SaveFormatDiff || (typeof require === 'function' ? require('./formats/save_diff.js') : null);
+  const xmlMod = root.SaveFormatXml || (typeof require === 'function' ? require('./formats/xml_format.js') : null);
+  const valMod = root.SaveFormatValidator || (typeof require === 'function' ? require('./formats/save_validator.js') : null);
+
+  const {
+    MAX_FILE_BYTES,
+    LSD_HEADER,
+    toUint8Array,
+    utf8Encode,
+    utf8Decode,
+    stripBom,
+    bytesToBase64,
+    base64ToBytes,
+    resolveLibs,
+    getBaseName,
+    getExt,
+    startsWithBytes,
+    isZlibMagic,
+    isGzipMagic,
+    detectJsonMeta
+  } = bin;
+
+  const { parseLsd, serializeLsd } = lsd;
+  const { isWolfMagicBytes, isWolfDatFileName, isWolfDirectFileName, makeWolfResult } = wolf;
+  const { computeSaveDiff } = diffMod;
+  const { parseXml, serializeXml, looksLikeXml } = xmlMod;
+  const { validateSaveData, verifyRoundTripBeforeExport: verifyRoundTripCore } = valMod;
 
   // ---------------------------------------------------------------------------
   // Format Parsing Helpers
@@ -5431,142 +5595,12 @@ if (typeof module !== 'undefined') {
     }
   }
 
-  // ---------------------------------------------------------------------------
-  // Main API: validateSaveData
-  // ---------------------------------------------------------------------------
-
-  const MAX_VALIDATE_DEPTH = 40;
-  const MAX_VALIDATE_ENTRIES = 50000;
-  const INT32_MIN = -2147483648;
-  const INT32_MAX = 2147483647;
-  const RUBY_FIXNUM_MIN = -1073741824;
-  const RUBY_FIXNUM_MAX = 1073741823;
-
-  const GOLD_KEYS = { _gold: true, '@gold': true, gold: true };
-  const LEVEL_KEYS = { _level: true, '@level': true };
-  const HP_MP_KEYS = { _hp: true, _mp: true, '@hp': true, '@mp': true, '@sp': true };
-  const INV_CONTAINER_KEYS = {
-    _items: true, '@items': true, items: true,
-    _weapons: true, '@weapons': true, weapons: true,
-    _armors: true, '@armors': true, armors: true
-  };
-
-  function validateSaveData(rootObj, format, engine) {
-    const errors = [];
-    const warnings = [];
-
-    if (rootObj === null || rootObj === undefined) {
-      errors.push('Save data root is null or undefined.');
-      return { valid: false, errors, warnings };
-    }
-
-    if (format === 'wolf_rpg' || engine === 'wolf' || rootObj.__wolf_rpg__) {
-      errors.push('WOLF RPG saves are encrypted/checksummed and read-only in this editor.');
-      return { valid: false, errors, warnings };
-    }
-
-    const visited = new Set();
-    let entries = 0;
-
-    function walk(val, path, keyName, parentKey, depth) {
-      if (entries >= MAX_VALIDATE_ENTRIES) return;
-      entries++;
-
-      if (typeof val === 'number') {
-        if (!Number.isFinite(val)) {
-          errors.push('Invalid non-finite number (' + String(val) + ') at ' + path + '.');
-          return;
-        }
-        if (keyName) {
-          if ((engine === 'lsd' || format === 'rpgmaker_lsd') && (GOLD_KEYS[keyName] || LEVEL_KEYS[keyName] || HP_MP_KEYS[keyName])) {
-            if (val < 0 || val > INT32_MAX) {
-              errors.push('LSD BER field ' + keyName + ' (' + val + ') must be within [0..' + INT32_MAX + '] at ' + path + '.');
-            }
-          }
-          if (GOLD_KEYS[keyName] && (val < 0 || val > 99999999)) {
-            warnings.push('Gold value (' + val + ') out of normal range [0..99999999] at ' + path + '.');
-          }
-          if (LEVEL_KEYS[keyName] && (val < 1 || val > 99)) {
-            warnings.push('Level value (' + val + ') out of normal range [1..99] at ' + path + '.');
-          }
-          if (HP_MP_KEYS[keyName] && (val < 0 || val > 999999)) {
-            warnings.push('HP/MP value (' + val + ') out of normal range [0..999999] at ' + path + '.');
-          }
-        }
-        if (parentKey && INV_CONTAINER_KEYS[parentKey]) {
-          if ((engine === 'lsd' || format === 'rpgmaker_lsd') && (val < 0 || val > 255)) {
-            errors.push('LSD item count (' + val + ') must be within uint8 range [0..255] at ' + path + '.');
-          } else if (val < 0 || val > 99) {
-            warnings.push('Inventory count (' + val + ') out of normal range [0..99] at ' + path + '.');
-          }
-        }
-        if (Number.isInteger(val)) {
-          if (val < INT32_MIN || val > INT32_MAX) {
-            warnings.push('Integer (' + val + ') exceeds 32-bit signed range at ' + path + '.');
-          } else if (engine === 'ruby' && (val < RUBY_FIXNUM_MIN || val > RUBY_FIXNUM_MAX)) {
-            warnings.push('Integer (' + val + ') exceeds Ruby Fixnum range at ' + path + '.');
-          }
-        }
-        return;
-      }
-
-      if (val === null || typeof val !== 'object') return;
-      if (val instanceof Uint8Array || ArrayBuffer.isView(val)) return;
-      if (depth >= MAX_VALIDATE_DEPTH) return;
-      if (visited.has(val)) return;
-      visited.add(val);
-
-      if (Array.isArray(val)) {
-        for (let i = 0; i < val.length; i++) {
-          if (entries >= MAX_VALIDATE_ENTRIES) break;
-          walk(val[i], path + '[' + i + ']', null, keyName, depth + 1);
-        }
-      } else {
-        const keys = Object.keys(val);
-        for (let i = 0; i < keys.length; i++) {
-          if (entries >= MAX_VALIDATE_ENTRIES) break;
-          const k = keys[i];
-          const childPath = path === '$' ? k : path + '.' + k;
-          walk(val[k], childPath, k, keyName, depth + 1);
-        }
-      }
-    }
-
-    walk(rootObj, '$', null, null, 0);
-
-    return {
-      valid: errors.length === 0,
-      errors,
-      warnings
-    };
-  }
-
-  // ---------------------------------------------------------------------------
-  // Main API: verifyRoundTripBeforeExport
-  // ---------------------------------------------------------------------------
-
   function verifyRoundTripBeforeExport(fileState, libs) {
-    try {
-      if (!fileState || typeof fileState !== 'object') {
-        return { ok: false, error: 'Invalid fileState passed to verifyRoundTripBeforeExport.' };
-      }
-      const res = serializeSaveData(fileState.root, fileState.format, fileState.meta || {}, libs);
-      const reparsed = parseSaveData(res.bytes, fileState.name || '', libs);
-      const diffs = computeSaveDiff(fileState.root, reparsed.root);
-      if (diffs.length === 0) {
-        return { ok: true };
-      }
-      return {
-        ok: false,
-        error: 'Round-trip verification failed: ' + diffs.length + ' difference(s) detected (first at ' + diffs[0].path + ').',
-        diffs
-      };
-    } catch (err) {
-      return {
-        ok: false,
-        error: err && err.message ? err.message : String(err)
-      };
-    }
+    return verifyRoundTripCore(fileState, libs, {
+      serializeSaveData,
+      parseSaveData,
+      computeSaveDiff
+    });
   }
 
   // ---------------------------------------------------------------------------
@@ -6955,6 +6989,152 @@ if (typeof module !== 'undefined') {
   }
 
   // Render Master List (Left Pane)
+  function getEffectValue(item, code, field) {
+    if (!Array.isArray(item.effects)) return 0;
+    const eff = item.effects.find(e => e && e.code === code && (!e.dataId || e.dataId === 0));
+    if (!eff) return 0;
+    if (field === 'pct') return Math.round((eff.value1 || 0) * 100);
+    if (code === 13) return eff.value1 ?? 0;
+    return eff.value2 ?? 0;
+  }
+
+  function setEffectValue(item, code, pctVal, flatVal) {
+    if (!Array.isArray(item.effects)) item.effects = [];
+    let eff = item.effects.find(e => e && e.code === code && (!e.dataId || e.dataId === 0));
+    if (!eff) {
+      eff = { code: code, dataId: 0, value1: 0, value2: 0 };
+      item.effects.push(eff);
+    }
+    if (code === 13) {
+      eff.value1 = Number(pctVal) || 0;
+      eff.value2 = 0;
+    } else {
+      eff.value1 = (Number(pctVal) || 0) / 100;
+      eff.value2 = Number(flatVal) || 0;
+    }
+  }
+
+  function getTraitValue(item, code, dataId, defaultVal = 0) {
+    if (!item || !Array.isArray(item.traits)) return defaultVal;
+    const t = item.traits.find(x => x && x.code === code && x.dataId === dataId);
+    return t ? Number(t.value) : defaultVal;
+  }
+
+  function setTraitValue(item, code, dataId, value, removeIfDefault = true, defaultVal = 0) {
+    if (!item) return;
+    if (!Array.isArray(item.traits)) item.traits = [];
+    const numVal = Number(value);
+    const idx = item.traits.findIndex(x => x && x.code === code && x.dataId === dataId);
+    if (removeIfDefault && (!Number.isFinite(numVal) || Math.abs(numVal - defaultVal) < 1e-6)) {
+      if (idx >= 0) item.traits.splice(idx, 1);
+      return;
+    }
+    if (idx >= 0) {
+      item.traits[idx].value = numVal;
+    } else {
+      item.traits.push({ code, dataId, value: numVal });
+    }
+  }
+
+  function scanNoteTagSchemas(cat, jsonArr) {
+    if (!gameData.noteTagSchemas || (cat !== 'weapons' && cat !== 'armors') || !Array.isArray(jsonArr)) return;
+    const tagMap = new Map();
+    const tagRe = /<([A-Za-z0-9][A-Za-z0-9 _-]{1,40}):\s*([+-]?\d+(?:\.\d+)?)\s*(%)?>/g;
+    const priorityRe = /crit|dmg|damage|heal|regen|life\s*steal|drain|absorb|passive|state|weight|eva|hit|counter|reflect|tp|mp|hp|atk|def|mat|mdf|agi|luk|rate|mult|boost|power/i;
+
+    jsonArr.forEach(entry => {
+      if (!entry || typeof entry.note !== 'string' || !entry.note) return;
+      let m;
+      tagRe.lastIndex = 0;
+      while ((m = tagRe.exec(entry.note)) !== null) {
+        const rawTag = m[1].trim();
+        const key = rawTag.toLowerCase();
+        const numStr = m[2];
+        const hasPct = Boolean(m[3]);
+        const hasPlus = numStr.startsWith('+');
+        const cur = tagMap.get(key) || {
+          key,
+          tagName: rawTag,
+          count: 0,
+          hasPct: false,
+          hasPlus: false,
+          priority: priorityRe.test(rawTag)
+        };
+        cur.count += 1;
+        if (hasPct) cur.hasPct = true;
+        if (hasPlus) cur.hasPlus = true;
+        tagMap.set(key, cur);
+      }
+    });
+
+    const schemas = Array.from(tagMap.values())
+      .filter(s => s.priority || s.count >= 2)
+      .sort((a, b) => (Number(b.priority) - Number(a.priority)) || (b.count - a.count))
+      .slice(0, 16);
+
+    gameData.noteTagSchemas[cat] = schemas;
+  }
+
+  function getNoteTagNumber(note, schema) {
+    if (typeof note !== 'string' || !note || !schema) return '';
+    const esc = schema.tagName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(`<${esc}:\\s*([+-]?\\d+(?:\\.\\d+)?)\\s*%?>`, 'i');
+    const m = note.match(re);
+    return m ? m[1].replace(/^\+/, '') : '';
+  }
+
+  function setNoteTagNumber(note, schema, rawVal) {
+    const text = typeof note === 'string' ? note : '';
+    const esc = schema.tagName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(`<${esc}:\\s*[+-]?\\d+(?:\\.\\d+)?\\s*%?>`, 'ig');
+    const trimmed = String(rawVal == null ? '' : rawVal).trim();
+    if (trimmed === '') {
+      return text.replace(re, '').replace(/\n{3,}/g, '\n\n').trim();
+    }
+    const num = Number(trimmed);
+    if (!Number.isFinite(num)) return text;
+    const sign = (schema.hasPlus && num > 0) ? '+' : '';
+    const pct = schema.hasPct ? '%' : '';
+    const formatted = `<${schema.tagName}: ${sign}${num}${pct}>`;
+    if (re.test(text)) {
+      return text.replace(re, formatted);
+    }
+    return text ? `${text.trimEnd()}\n${formatted}` : formatted;
+  }
+
+  function buildEquipTraitsMeta(t) {
+    const pNames = ['MHP', 'MMP', 'ATK', 'DEF', 'MAT', 'MDF', 'AGI', 'LUK'];
+    const spNames = { 0: 'Aggro Rate', 1: 'Guard Effect', 2: 'Recovery Rate', 3: 'Pharmacology', 4: 'MP Cost Rate', 5: 'TP Charge Rate', 6: 'Physical DMG Rate', 7: 'Magical DMG Rate', 8: 'Floor DMG Rate', 9: 'EXP Rate' };
+    const exNames = ['Hit Rate', 'Evasion', 'Crit Rate', 'Crit Evasion', 'Magic Evasion', 'Magic Reflect', 'Counter Attack', 'HP Regen', 'MP Regen', 'TP Regen'];
+    const partyNames = ['Half Encounter', 'No Encounter', 'No Surprise', 'Preemptive Up', 'Gold x2', 'Drop x2'];
+    if (!t || typeof t !== 'object') return { label: 'Unknown Trait', unit: '', isPct: false, editable: false };
+    switch (t.code) {
+      case 11: return { label: `Element Rate: ${getElementLabel(t.dataId)}`, unit: '%', isPct: true, editable: true };
+      case 13: return { label: `State Resist: ${getStateLabel(t.dataId)}`, unit: '%', isPct: true, editable: true };
+      case 14: return { label: `State Immunity: ${getStateLabel(t.dataId)}`, unit: '', isPct: false, editable: false };
+      case 21: return { label: `Param Rate: ${pNames[t.dataId] || '#' + t.dataId}`, unit: '%', isPct: true, editable: true };
+      case 22: return { label: `${exNames[t.dataId] || 'Ex-Param #' + t.dataId}`, unit: '%', isPct: true, editable: true };
+      case 23: return { label: `${spNames[t.dataId] || 'Sp-Param #' + t.dataId}`, unit: '%', isPct: true, editable: true };
+      case 31: return { label: `Attack Element: ${getElementLabel(t.dataId)}`, unit: '', isPct: false, editable: false };
+      case 32: return { label: `Attack State: ${getStateLabel(t.dataId)}`, unit: '%', isPct: true, editable: true };
+      case 34: return { label: 'Attack Times+', unit: 'hits', isPct: false, editable: true };
+      case 43: {
+        const sk = (gameData.skills && gameData.skills[t.dataId]) ? `${gameData.skills[t.dataId]} (#${t.dataId})` : `Skill #${t.dataId}`;
+        return { label: `Add Skill: ${sk}`, unit: '', isPct: false, editable: false };
+      }
+      case 53: return { label: `Lock Equip: ${getEquipTypeLabel(t.dataId)}`, unit: '', isPct: false, editable: false };
+      case 54: return { label: `Seal Equip: ${getEquipTypeLabel(t.dataId)}`, unit: '', isPct: false, editable: false };
+      case 55: return { label: t.dataId === 1 ? 'Slot Type: Dual Wield' : `Slot Type #${t.dataId}`, unit: '', isPct: false, editable: false };
+      case 61: return { label: 'Action Times+', unit: '%', isPct: true, editable: true };
+      case 62: {
+        const flags = ['Auto Battle', 'Guard', 'Substitute', 'Preserve TP'];
+        return { label: `Special Flag: ${flags[t.dataId] || '#' + t.dataId}`, unit: '', isPct: false, editable: false };
+      }
+      case 64: return { label: `Party Ability: ${partyNames[t.dataId] || '#' + t.dataId}`, unit: '', isPct: false, editable: false };
+      default: return { label: `Trait Code ${t.code} (ID #${t.dataId})`, unit: '', isPct: false, editable: true };
+    }
+  }
+
   let dbRenderLimit = 150;
   let dbLastFilterKey = '';
 
@@ -7135,158 +7315,12 @@ if (typeof module !== 'undefined') {
   const dbFilterMod = document.getElementById('db-filter-modified');
   if (dbFilterMod) dbFilterMod.onchange = () => renderDbMasterList();
 
-  function getEffectValue(item, code, field) {
-    if (!Array.isArray(item.effects)) return 0;
-    const eff = item.effects.find(e => e && e.code === code && (!e.dataId || e.dataId === 0));
-    if (!eff) return 0;
-    if (field === 'pct') return Math.round((eff.value1 || 0) * 100);
-    if (code === 13) return eff.value1 ?? 0;
-    return eff.value2 ?? 0;
-  }
-
-  function setEffectValue(item, code, pctVal, flatVal) {
-    if (!Array.isArray(item.effects)) item.effects = [];
-    let eff = item.effects.find(e => e && e.code === code && (!e.dataId || e.dataId === 0));
-    if (!eff) {
-      eff = { code: code, dataId: 0, value1: 0, value2: 0 };
-      item.effects.push(eff);
-    }
-    if (code === 13) {
-      eff.value1 = Number(pctVal) || 0;
-      eff.value2 = 0;
-    } else {
-      eff.value1 = (Number(pctVal) || 0) / 100;
-      eff.value2 = Number(flatVal) || 0;
-    }
-  }
-
-  function getTraitValue(item, code, dataId, defaultVal = 0) {
-    if (!item || !Array.isArray(item.traits)) return defaultVal;
-    const t = item.traits.find(x => x && x.code === code && x.dataId === dataId);
-    return t ? Number(t.value) : defaultVal;
-  }
-
-  function setTraitValue(item, code, dataId, value, removeIfDefault = true, defaultVal = 0) {
-    if (!item) return;
-    if (!Array.isArray(item.traits)) item.traits = [];
-    const numVal = Number(value);
-    const idx = item.traits.findIndex(x => x && x.code === code && x.dataId === dataId);
-    if (removeIfDefault && (!Number.isFinite(numVal) || Math.abs(numVal - defaultVal) < 1e-6)) {
-      if (idx >= 0) item.traits.splice(idx, 1);
-      return;
-    }
-    if (idx >= 0) {
-      item.traits[idx].value = numVal;
-    } else {
-      item.traits.push({ code, dataId, value: numVal });
-    }
-  }
-
-  function scanNoteTagSchemas(cat, jsonArr) {
-    if (!gameData.noteTagSchemas || (cat !== 'weapons' && cat !== 'armors') || !Array.isArray(jsonArr)) return;
-    const tagMap = new Map();
-    const tagRe = /<([A-Za-z0-9][A-Za-z0-9 _-]{1,40}):\s*([+-]?\d+(?:\.\d+)?)\s*(%)?>/g;
-    const priorityRe = /crit|dmg|damage|heal|regen|life\s*steal|drain|absorb|passive|state|weight|eva|hit|counter|reflect|tp|mp|hp|atk|def|mat|mdf|agi|luk|rate|mult|boost|power/i;
-
-    jsonArr.forEach(entry => {
-      if (!entry || typeof entry.note !== 'string' || !entry.note) return;
-      let m;
-      tagRe.lastIndex = 0;
-      while ((m = tagRe.exec(entry.note)) !== null) {
-        const rawTag = m[1].trim();
-        const key = rawTag.toLowerCase();
-        const numStr = m[2];
-        const hasPct = Boolean(m[3]);
-        const hasPlus = numStr.startsWith('+');
-        const cur = tagMap.get(key) || {
-          key,
-          tagName: rawTag,
-          count: 0,
-          hasPct: false,
-          hasPlus: false,
-          priority: priorityRe.test(rawTag)
-        };
-        cur.count += 1;
-        if (hasPct) cur.hasPct = true;
-        if (hasPlus) cur.hasPlus = true;
-        tagMap.set(key, cur);
-      }
-    });
-
-    const schemas = Array.from(tagMap.values())
-      .filter(s => s.priority || s.count >= 2)
-      .sort((a, b) => (Number(b.priority) - Number(a.priority)) || (b.count - a.count))
-      .slice(0, 16);
-
-    gameData.noteTagSchemas[cat] = schemas;
-  }
-
-  function getNoteTagNumber(note, schema) {
-    if (typeof note !== 'string' || !note || !schema) return '';
-    const esc = schema.tagName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const re = new RegExp(`<${esc}:\\s*([+-]?\\d+(?:\\.\\d+)?)\\s*%?>`, 'i');
-    const m = note.match(re);
-    return m ? m[1].replace(/^\+/, '') : '';
-  }
-
-  function setNoteTagNumber(note, schema, rawVal) {
-    const text = typeof note === 'string' ? note : '';
-    const esc = schema.tagName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const re = new RegExp(`<${esc}:\\s*[+-]?\\d+(?:\\.\\d+)?\\s*%?>`, 'ig');
-    const trimmed = String(rawVal == null ? '' : rawVal).trim();
-    if (trimmed === '') {
-      return text.replace(re, '').replace(/\n{3,}/g, '\n\n').trim();
-    }
-    const num = Number(trimmed);
-    if (!Number.isFinite(num)) return text;
-    const sign = (schema.hasPlus && num > 0) ? '+' : '';
-    const pct = schema.hasPct ? '%' : '';
-    const formatted = `<${schema.tagName}: ${sign}${num}${pct}>`;
-    if (re.test(text)) {
-      return text.replace(re, formatted);
-    }
-    return text ? `${text.trimEnd()}\n${formatted}` : formatted;
-  }
-
   function refreshDbDecodedHint(item) {
     const hint = document.getElementById('db-decoded-hint');
     if (!hint || !item) return;
     const summary = decodeEntitySummary(item, currentDb.category);
     hint.textContent = summary.badgeText ? `Decoded: ${summary.badgeText}` : '';
     hint.style.display = summary.badgeText ? '' : 'none';
-  }
-
-  function buildEquipTraitsMeta(t) {
-    const pNames = ['MHP', 'MMP', 'ATK', 'DEF', 'MAT', 'MDF', 'AGI', 'LUK'];
-    const spNames = { 0: 'Aggro Rate', 1: 'Guard Effect', 2: 'Recovery Rate', 3: 'Pharmacology', 4: 'MP Cost Rate', 5: 'TP Charge Rate', 6: 'Physical DMG Rate', 7: 'Magical DMG Rate', 8: 'Floor DMG Rate', 9: 'EXP Rate' };
-    const exNames = ['Hit Rate', 'Evasion', 'Crit Rate', 'Crit Evasion', 'Magic Evasion', 'Magic Reflect', 'Counter Attack', 'HP Regen', 'MP Regen', 'TP Regen'];
-    const partyNames = ['Half Encounter', 'No Encounter', 'No Surprise', 'Preemptive Up', 'Gold x2', 'Drop x2'];
-    if (!t || typeof t !== 'object') return { label: 'Unknown Trait', unit: '', isPct: false, editable: false };
-    switch (t.code) {
-      case 11: return { label: `Element Rate: ${getElementLabel(t.dataId)}`, unit: '%', isPct: true, editable: true };
-      case 13: return { label: `State Resist: ${getStateLabel(t.dataId)}`, unit: '%', isPct: true, editable: true };
-      case 14: return { label: `State Immunity: ${getStateLabel(t.dataId)}`, unit: '', isPct: false, editable: false };
-      case 21: return { label: `Param Rate: ${pNames[t.dataId] || '#' + t.dataId}`, unit: '%', isPct: true, editable: true };
-      case 22: return { label: `${exNames[t.dataId] || 'Ex-Param #' + t.dataId}`, unit: '%', isPct: true, editable: true };
-      case 23: return { label: `${spNames[t.dataId] || 'Sp-Param #' + t.dataId}`, unit: '%', isPct: true, editable: true };
-      case 31: return { label: `Attack Element: ${getElementLabel(t.dataId)}`, unit: '', isPct: false, editable: false };
-      case 32: return { label: `Attack State: ${getStateLabel(t.dataId)}`, unit: '%', isPct: true, editable: true };
-      case 34: return { label: 'Attack Times+', unit: 'hits', isPct: false, editable: true };
-      case 43: {
-        const sk = (gameData.skills && gameData.skills[t.dataId]) ? `${gameData.skills[t.dataId]} (#${t.dataId})` : `Skill #${t.dataId}`;
-        return { label: `Add Skill: ${sk}`, unit: '', isPct: false, editable: false };
-      }
-      case 53: return { label: `Lock Equip: ${getEquipTypeLabel(t.dataId)}`, unit: '', isPct: false, editable: false };
-      case 54: return { label: `Seal Equip: ${getEquipTypeLabel(t.dataId)}`, unit: '', isPct: false, editable: false };
-      case 55: return { label: t.dataId === 1 ? 'Slot Type: Dual Wield' : `Slot Type #${t.dataId}`, unit: '', isPct: false, editable: false };
-      case 61: return { label: 'Action Times+', unit: '%', isPct: true, editable: true };
-      case 62: {
-        const flags = ['Auto Battle', 'Guard', 'Substitute', 'Preserve TP'];
-        return { label: `Special Flag: ${flags[t.dataId] || '#' + t.dataId}`, unit: '', isPct: false, editable: false };
-      }
-      case 64: return { label: `Party Ability: ${partyNames[t.dataId] || '#' + t.dataId}`, unit: '', isPct: false, editable: false };
-      default: return { label: `Trait Code ${t.code} (ID #${t.dataId})`, unit: '', isPct: false, editable: true };
-    }
   }
 
   function renderEquipTraitsHtml(item, cat) {
@@ -8267,6 +8301,57 @@ if (typeof module !== 'undefined') {
   // -------------------------------------------------------------
   // SAVE EDITOR LOGIC
   // -------------------------------------------------------------
+  function getGameAdapters(root, engine) {
+    let partyObj = null, actorsObj = null, varsObj = null, swObj = null, sysObj = null, playerObj = null;
+    if (engine === 'lsd' && root && typeof root === 'object') {
+      return {
+        party: root.party || {},
+        actors: root.actors || {},
+        variables: root.variables || {},
+        switches: root.switches || {},
+        system: null,
+        player: null
+      };
+    }
+    if (Array.isArray(root)) {
+      for (const item of root) {
+        if (!item || typeof item !== 'object') continue;
+        const cls = item.__ruby_class__ || '';
+        if (!cls && !Array.isArray(item) && (item.party || item.actors || item.variables || item.switches || item.system || item.player)) {
+          if (item.party) partyObj = item.party;
+          if (item.actors) actorsObj = item.actors;
+          if (item.variables) varsObj = item.variables;
+          if (item.switches) swObj = item.switches;
+          if (item.system) sysObj = item.system;
+          if (item.player) playerObj = item.player;
+          continue;
+        }
+        if (cls.includes('Party') || item['@gold'] !== undefined) partyObj = item;
+        else if (cls.includes('Actors') || (item['@data'] && Array.isArray(item['@data']) && item['@data'][1] && item['@data'][1]['@name'])) actorsObj = item;
+        else if (cls.includes('Variables') || (cls.includes('System') && item['@variables'])) varsObj = item;
+        else if (cls.includes('Switches') || (cls.includes('System') && item['@switches'])) swObj = item;
+        else if (cls.includes('System')) sysObj = item;
+        else if (cls.includes('Player')) playerObj = item;
+      }
+      if (!partyObj && root[8] && root[8]['@gold'] !== undefined) partyObj = root[8];
+      if (!partyObj && root[4] && root[4]['@gold'] !== undefined) partyObj = root[4];
+      if (!actorsObj && root[7] && root[7]['@data']) actorsObj = root[7];
+      if (!actorsObj && root[10] && root[10]['@data']) actorsObj = root[10];
+      if (!varsObj && root[4] && root[4]['@data']) varsObj = root[4];
+      if (!varsObj && root[8] && root[8]['@data']) varsObj = root[8];
+      if (!swObj && root[3] && root[3]['@data']) swObj = root[3];
+      if (!swObj && root[9] && root[9]['@data']) swObj = root[9];
+    } else if (root && typeof root === 'object') {
+      partyObj = root.party || root['@party'] || {};
+      actorsObj = root.actors || root['@actors'] || {};
+      varsObj = root.variables || root['@variables'] || {};
+      swObj = root.switches || root['@switches'] || {};
+      sysObj = root.system || root['@system'] || null;
+      playerObj = root.player || root['@player'] || null;
+    }
+    return { party: partyObj, actors: actorsObj, variables: varsObj, switches: swObj, system: sysObj, player: playerObj };
+  }
+
   let isLoadingSaveFile = false;
 
   function setSaveLoadingState(active) {
@@ -8375,57 +8460,6 @@ if (typeof module !== 'undefined') {
 
   async function parseSaveData(rawBytes, fileName) {
     return SaveFormats.parseSaveData(rawBytes, fileName, getSaveLibs());
-  }
-
-  function getGameAdapters(root, engine) {
-    let partyObj = null, actorsObj = null, varsObj = null, swObj = null, sysObj = null, playerObj = null;
-    if (engine === 'lsd' && root && typeof root === 'object') {
-      return {
-        party: root.party || {},
-        actors: root.actors || {},
-        variables: root.variables || {},
-        switches: root.switches || {},
-        system: null,
-        player: null
-      };
-    }
-    if (Array.isArray(root)) {
-      for (const item of root) {
-        if (!item || typeof item !== 'object') continue;
-        const cls = item.__ruby_class__ || '';
-        if (!cls && !Array.isArray(item) && (item.party || item.actors || item.variables || item.switches || item.system || item.player)) {
-          if (item.party) partyObj = item.party;
-          if (item.actors) actorsObj = item.actors;
-          if (item.variables) varsObj = item.variables;
-          if (item.switches) swObj = item.switches;
-          if (item.system) sysObj = item.system;
-          if (item.player) playerObj = item.player;
-          continue;
-        }
-        if (cls.includes('Party') || item['@gold'] !== undefined) partyObj = item;
-        else if (cls.includes('Actors') || (item['@data'] && Array.isArray(item['@data']) && item['@data'][1] && item['@data'][1]['@name'])) actorsObj = item;
-        else if (cls.includes('Variables') || (cls.includes('System') && item['@variables'])) varsObj = item;
-        else if (cls.includes('Switches') || (cls.includes('System') && item['@switches'])) swObj = item;
-        else if (cls.includes('System')) sysObj = item;
-        else if (cls.includes('Player')) playerObj = item;
-      }
-      if (!partyObj && root[8] && root[8]['@gold'] !== undefined) partyObj = root[8];
-      if (!partyObj && root[4] && root[4]['@gold'] !== undefined) partyObj = root[4];
-      if (!actorsObj && root[7] && root[7]['@data']) actorsObj = root[7];
-      if (!actorsObj && root[10] && root[10]['@data']) actorsObj = root[10];
-      if (!varsObj && root[4] && root[4]['@data']) varsObj = root[4];
-      if (!varsObj && root[8] && root[8]['@data']) varsObj = root[8];
-      if (!swObj && root[3] && root[3]['@data']) swObj = root[3];
-      if (!swObj && root[9] && root[9]['@data']) swObj = root[9];
-    } else if (root && typeof root === 'object') {
-      partyObj = root.party || root['@party'] || {};
-      actorsObj = root.actors || root['@actors'] || {};
-      varsObj = root.variables || root['@variables'] || {};
-      swObj = root.switches || root['@switches'] || {};
-      sysObj = root.system || root['@system'] || null;
-      playerObj = root.player || root['@player'] || null;
-    }
-    return { party: partyObj, actors: actorsObj, variables: varsObj, switches: swObj, system: sysObj, player: playerObj };
   }
 
   let saveChanges = new Set();
@@ -11183,7 +11217,6 @@ if (typeof module !== 'undefined') {
       );
     }
   }
-
   function setByTokens(obj, tokens, val) {
     let cur = obj;
     for (let i = 0; i < tokens.length - 1; i++) {
@@ -11363,7 +11396,6 @@ if (typeof module !== 'undefined') {
     return result;
   }
 
-  // Optional Game Data Files Loader (Tab 7)
   // Pure helpers for diff formatting, revert mutations, and export payload preparation
   function formatDiffVal(v) {
     if (v === undefined) return '(none)';
