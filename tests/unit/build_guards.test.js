@@ -728,7 +728,7 @@ module.exports = function runBuildGuardsUnitTests(it) {
     const appFiles = parseArrayConst(builderSrc, 'appFiles');
     const diskAppFiles = listFilesRecursive('src/app');
 
-    assert.ok(diskAppFiles.length >= 14, 'Expected src/app/ modules on disk');
+    assert.ok(diskAppFiles.length >= 15, 'Expected src/app/ modules on disk');
 
     const allDecls = [];
     for (const rel of diskAppFiles) {
@@ -786,6 +786,10 @@ module.exports = function runBuildGuardsUnitTests(it) {
     }
     for (const diskFile of listFilesRecursive('src/app')) {
       assert.ok(appRefSet.has(diskFile), `Orphan app module not in builder_promax.js appFiles: ${diskFile}`);
+    }
+    const readSrcSet = new Set(readSrcRefs);
+    for (const renpyLib of ['src/renpy_zip.js', 'src/renpy_pickle_decode.js', 'src/renpy_pickle_encode.js']) {
+      assert.ok(readSrcSet.has(renpyLib), `Missing Ren'Py lib readSrc in builder_promax.js: ${renpyLib}`);
     }
   });
 };

@@ -77,46 +77,8 @@
   const chkAutoBackupEl = document.getElementById('chk-auto-backup');
   if (chkAutoBackupEl) chkAutoBackupEl.checked = true;
 
-  function formatDiffVal(v) {
-    if (v === undefined) return '(none)';
-    if (v === null) return 'null';
-    if (v instanceof Uint8Array) return `Uint8Array(${v.length})`;
-    if (typeof v === 'object') {
-      try {
-        const s = JSON.stringify(v);
-        return s.length > 60 ? s.slice(0, 57) + '...' : s;
-      } catch (_) {
-        return '[Object]';
-      }
-    }
-    const s = String(v);
-    return s.length > 60 ? s.slice(0, 57) + '...' : s;
-  }
-
-  function cloneDiffValue(v) {
-    if (v === null || v === undefined || typeof v !== 'object') return v;
-    if (v instanceof Uint8Array) return new Uint8Array(v);
-    try { return JSON.parse(JSON.stringify(v)); } catch (_) { return v; }
-  }
-
   function revertSingleDiffPath(pathTokens, beforeVal, diffType) {
-    if (!currentFile || !currentFile.parsedRoot || !Array.isArray(pathTokens) || pathTokens.length === 0) return;
-    let target = currentFile.parsedRoot;
-    for (let i = 0; i < pathTokens.length - 1; i++) {
-      if (target === null || typeof target !== 'object') return;
-      target = target[pathTokens[i]];
-    }
-    if (target === null || typeof target !== 'object') return;
-    const lastKey = pathTokens[pathTokens.length - 1];
-    if (diffType === 'added') {
-      if (Array.isArray(target) && typeof lastKey === 'number') {
-        target.splice(lastKey, 1);
-      } else {
-        delete target[lastKey];
-      }
-    } else {
-      target[lastKey] = cloneDiffValue(beforeVal);
-    }
+    if (!currentFile || !applyDiffRevertOnRoot(currentFile.parsedRoot, pathTokens, beforeVal, diffType)) return;
     flatEntries = flattenObject(currentFile.parsedRoot).map((item, idx) => ({ ...item, id: idx }));
     setupVisualEditor();
     renderRawTable();
@@ -144,10 +106,7 @@
     const validation = SaveFormats.validateSaveData(currentFile.parsedRoot, currentFile.format, currentFile.engine);
 
     if (summaryEl) {
-      const parts = [`${diffs.length} change${diffs.length === 1 ? '' : 's'}`];
-      if (validation.errors.length > 0) parts.push(`${validation.errors.length} error${validation.errors.length === 1 ? '' : 's'}`);
-      if (validation.warnings.length > 0) parts.push(`${validation.warnings.length} warning${validation.warnings.length === 1 ? '' : 's'}`);
-      summaryEl.textContent = parts.join(' · ');
+      summaryEl.textContent = buildDiffSummaryText(diffs.length, validation.errors.length, validation.warnings.length);
     }
 
     if (valEl) {
@@ -268,8 +227,7 @@
       triggerBlobDownload(bakBlob, (currentFile.name || 'save') + '.bak', 'save.bak');
     }
 
-    const isMzText = currentFile.format === 'rmmzsave' && (!currentFile.meta || currentFile.meta.variant === 'mz_text');
-    const blobPayload = isMzText ? new TextDecoder('utf-8').decode(serialized.bytes) : serialized.bytes;
+    const blobPayload = buildSaveDownloadPayload(currentFile.format, currentFile.meta, serialized.bytes);
     const blob = new Blob([blobPayload], { type: serialized.mimeType });
 
     triggerBlobDownload(blob, currentFile.name, 'savegame.rpgsave');
@@ -348,8 +306,7 @@
       try {
         const jsonOut = safeJsonStringify(currentFile.parsedRoot, 2);
         const blob = new Blob([jsonOut], { type: 'application/json' });
-        const base = currentFile.name ? currentFile.name.replace(/\.[^/.]+$/, '') : 'save';
-        triggerBlobDownload(blob, base + '_decrypted.json', 'save_decrypted.json');
+        triggerBlobDownload(blob, buildDecryptedJsonExportName(currentFile.name), 'save_decrypted.json');
         showToast('Decrypted JSON exported.', 'success');
       } catch (err) {
         showToast('Export failed: ' + err.message, 'danger');

@@ -430,6 +430,67 @@
     color: var(--text-secondary);
     font-size: 0.9375rem;
   }
+  .stat-input, .db-row-id, .meta-pill, .tab-badge, #tab-raw td, .item-card {
+    font-variant-numeric: tabular-nums;
+  }
+  #save-loading-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    z-index: 9999;
+    pointer-events: none;
+    opacity: 0;
+    background: rgba(212, 175, 110, 0.16);
+    overflow: hidden;
+    transition: opacity 0.15s ease;
+  }
+  #save-loading-bar.active { opacity: 1; }
+  #save-loading-bar::after {
+    content: '';
+    display: block;
+    width: 38%;
+    height: 100%;
+    background: var(--accent-sand);
+    animation: saveLoadingSlide 1.1s ease-in-out infinite;
+  }
+  @keyframes saveLoadingSlide {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(360%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #save-loading-bar::after { animation: none; width: 100%; }
+  }
+  #tab-raw thead th {
+    position: sticky;
+    top: 0;
+    background: var(--bg-header);
+    z-index: 2;
+    box-shadow: inset 0 -1px 0 var(--border-color);
+  }
+  #tab-raw thead th:has(> button.raw-sort-btn) { padding: 0; }
+  .raw-sort-btn {
+    width: 100%;
+    min-height: 36px;
+    padding: 10px 14px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    cursor: pointer;
+  }
+  .raw-sort-btn:hover { color: var(--text-primary); }
+  .raw-sort-btn:focus-visible { outline: 2px solid var(--accent-sand); outline-offset: -2px; }
+  th[aria-sort="ascending"] .raw-sort-icon::after { content: '▲'; font-size: 0.7rem; color: var(--accent-sand); }
+  th[aria-sort="descending"] .raw-sort-icon::after { content: '▼'; font-size: 0.7rem; color: var(--accent-sand); }
+  th:not([aria-sort]) .raw-sort-icon::after { content: '⇅'; font-size: 0.7rem; opacity: 0.45; }
 
   @media (max-width: 639px) {
     #studio .studio-header { padding: 10px 12px; gap: 8px; }

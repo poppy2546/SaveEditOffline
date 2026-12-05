@@ -1,202 +1,32 @@
 (function (root) {
   'use strict';
 
-  const MAX_FILE_BYTES = 50 * 1024 * 1024; // 50 MB
-  const LSD_HEADER = new Uint8Array([
-    0x0b, 0x4c, 0x63, 0x66, 0x53, 0x61, 0x76, 0x65, 0x44, 0x61, 0x74, 0x61 // \x0BLcfSaveData
-  ]);
+  const bin = root.SaveFormatBinaryUtils || (typeof require === 'function' ? require('./formats/binary_utils.js') : null);
+  const lsd = root.SaveFormatLsd || (typeof require === 'function' ? require('./formats/lsd_format.js') : null);
+  const wolf = root.SaveFormatWolf || (typeof require === 'function' ? require('./formats/wolf_format.js') : null);
+  const diffMod = root.SaveFormatDiff || (typeof require === 'function' ? require('./formats/save_diff.js') : null);
 
-  const textEncoder = typeof TextEncoder !== 'undefined' ? new TextEncoder() : null;
-  const textDecoderUtf8 = typeof TextDecoder !== 'undefined' ? new TextDecoder('utf-8', { fatal: false, ignoreBOM: true }) : null;
-  const textDecoderUtf8Fatal = typeof TextDecoder !== 'undefined' ? new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }) : null;
+  const {
+    MAX_FILE_BYTES,
+    LSD_HEADER,
+    toUint8Array,
+    utf8Encode,
+    utf8Decode,
+    stripBom,
+    bytesToBase64,
+    base64ToBytes,
+    resolveLibs,
+    getBaseName,
+    getExt,
+    startsWithBytes,
+    isZlibMagic,
+    isGzipMagic,
+    detectJsonMeta
+  } = bin;
 
-  // ---------------------------------------------------------------------------
-  // Byte / String / Base64 Utilities
-  // ---------------------------------------------------------------------------
-
-  function toUint8Array(input) {
-    if (input === null || input === undefined) {
-      return new Uint8Array(0);
-    }
-    if (input instanceof Uint8Array) {
-      return input;
-    }
-    if (typeof ArrayBuffer !== 'undefined' && input instanceof ArrayBuffer) {
-      return new Uint8Array(input);
-    }
-    if (typeof ArrayBuffer !== 'undefined' && ArrayBuffer.isView(input)) {
-      return new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
-    }
-    if (typeof input === 'string') {
-      return utf8Encode(input);
-    }
-    throw new Error('Unsupported input type for save data.');
-  }
-
-  function utf8Encode(str) {
-    if (textEncoder) {
-      return textEncoder.encode(str);
-    }
-    if (typeof Buffer !== 'undefined') {
-      const buf = Buffer.from(str, 'utf8');
-      return new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength);
-    }
-    // Pure JS fallback
-    const out = [];
-    for (let i = 0; i < str.length; i++) {
-      let c = str.charCodeAt(i);
-      if (c < 0x80) {
-        out.push(c);
-      } else if (c < 0x800) {
-        out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
-      } else if (c >= 0xd800 && c <= 0xdbff && i + 1 < str.length) {
-        const c2 = str.charCodeAt(++i);
-        const cp = 0x10000 + (((c & 0x3ff) << 10) | (c2 & 0x3ff));
-        out.push(
-          0xf0 | (cp >> 18),
-          0x80 | ((cp >> 12) & 0x3f),
-          0x80 | ((cp >> 6) & 0x3f),
-          0x80 | (cp & 0x3f)
-        );
-      } else {
-        out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
-      }
-    }
-    return new Uint8Array(out);
-  }
-
-  function utf8Decode(bytes, fatal) {
-    if (fatal && textDecoderUtf8Fatal) {
-      return textDecoderUtf8Fatal.decode(bytes);
-    }
-    if (!fatal && textDecoderUtf8) {
-      return textDecoderUtf8.decode(bytes);
-    }
-    if (typeof Buffer !== 'undefined') {
-      return Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString('utf8');
-    }
-    let s = '';
-    for (let i = 0; i < bytes.length; i++) {
-      s += String.fromCharCode(bytes[i]);
-    }
-    return s;
-  }
-
-  function stripBom(str) {
-    if (str.length > 0 && str.charCodeAt(0) === 0xfeff) {
-      return { text: str.slice(1), hasBom: true };
-    }
-    return { text: str, hasBom: false };
-  }
-
-  function bytesToBase64(bytes) {
-    if (typeof Buffer !== 'undefined') {
-      return Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength).toString('base64');
-    }
-    let binary = '';
-    const chunkSize = 0x8000;
-    for (let i = 0; i < bytes.length; i += chunkSize) {
-      const sub = bytes.subarray(i, Math.min(i + chunkSize, bytes.length));
-      binary += String.fromCharCode.apply(null, sub);
-    }
-    return btoa(binary);
-  }
-
-  function base64ToBytes(b64) {
-    const clean = b64.replace(/\s+/g, '');
-    if (clean.length === 0 || clean.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(clean)) {
-      throw new Error('Invalid Base64 string.');
-    }
-    if (typeof Buffer !== 'undefined') {
-      const buf = Buffer.from(clean, 'base64');
-      return new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength);
-    }
-    const binary = atob(clean);
-    const out = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i++) {
-      out[i] = binary.charCodeAt(i);
-    }
-    return out;
-  }
-
-  function resolveLibs(libs) {
-    const src = libs || {};
-    return {
-      pako: src.pako || (root && root.pako) || null,
-      LZString: src.LZString || (root && root.LZString) || null,
-      RubyMarshal: src.RubyMarshal || (root && root.RubyMarshal) || null
-    };
-  }
-
-  function getBaseName(fileName) {
-    if (!fileName) return '';
-    const parts = String(fileName).split(/[\\/]/);
-    return parts[parts.length - 1] || '';
-  }
-
-  function getExt(fileName) {
-    const base = getBaseName(fileName).toLowerCase();
-    const dot = base.lastIndexOf('.');
-    return dot >= 0 ? base.slice(dot) : '';
-  }
-
-  function startsWithBytes(bytes, prefix) {
-    if (bytes.length < prefix.length) return false;
-    for (let i = 0; i < prefix.length; i++) {
-      if (bytes[i] !== prefix[i]) return false;
-    }
-    return true;
-  }
-
-  function startsWithAscii(bytes, str) {
-    if (bytes.length < str.length) return false;
-    for (let i = 0; i < str.length; i++) {
-      if (bytes[i] !== str.charCodeAt(i)) return false;
-    }
-    return true;
-  }
-
-  function isZlibMagic(bytes) {
-    if (bytes.length < 2 || bytes[0] !== 0x78) return false;
-    const b1 = bytes[1];
-    return b1 === 0x01 || b1 === 0x5e || b1 === 0x9c || b1 === 0xda;
-  }
-
-  function isGzipMagic(bytes) {
-    return bytes.length >= 2 && bytes[0] === 0x1f && bytes[1] === 0x8b;
-  }
-
-  function detectJsonMeta(noBomText, hasBom) {
-    const pretty = noBomText.includes('\n');
-    let indent = 2;
-    if (pretty) {
-      const m = noBomText.match(/\n([ \t]+)"/);
-      if (m) {
-        indent = m[1].startsWith('\t') ? '\t' : m[1].length;
-      }
-    }
-    return { pretty, indent, hasBom: !!hasBom };
-  }
-
-  function concatUint8Arrays(arrays) {
-    let total = 0;
-    for (let i = 0; i < arrays.length; i++) total += arrays[i].length;
-    const out = new Uint8Array(total);
-    let offset = 0;
-    for (let i = 0; i < arrays.length; i++) {
-      out.set(arrays[i], offset);
-      offset += arrays[i].length;
-    }
-    return out;
-  }
-
-  function uint8Equal(a, b) {
-    if (a.length !== b.length) return false;
-    for (let i = 0; i < a.length; i++) {
-      if (a[i] !== b[i]) return false;
-    }
-    return true;
-  }
+  const { parseLsd, serializeLsd } = lsd;
+  const { isWolfMagicBytes, isWolfDatFileName, isWolfDirectFileName, makeWolfResult } = wolf;
+  const { computeSaveDiff } = diffMod;
 
   // ---------------------------------------------------------------------------
   // Pure-JS Recursive-Descent XML Parser & Serializer (Node + Browser)
@@ -466,496 +296,8 @@
   }
 
   // ---------------------------------------------------------------------------
-  // RPG Maker 2000/2003 (.lsd — LcfSaveData) BER Binary Parser & Serializer
-  // ---------------------------------------------------------------------------
-
-  function readBer(bytes, state) {
-    let val = 0;
-    let count = 0;
-    while (true) {
-      if (state.pos >= bytes.length) {
-        throw new Error('Corrupt .lsd file: unexpected end of data while reading BER integer.');
-      }
-      const b = bytes[state.pos++];
-      count++;
-      if (count > 5) {
-        throw new Error('Corrupt .lsd file: BER integer exceeds 5 bytes.');
-      }
-      val = val * 128 + (b & 0x7f);
-      if ((b & 0x80) === 0) break;
-    }
-    return val;
-  }
-
-  function encodeBer(value) {
-    let n = Math.max(0, Math.floor(Number(value) || 0)) >>> 0;
-    if (n === 0) return new Uint8Array([0]);
-    const parts = [n & 0x7f];
-    n = Math.floor(n / 128);
-    while (n > 0) {
-      parts.push((n & 0x7f) | 0x80);
-      n = Math.floor(n / 128);
-    }
-    parts.reverse();
-    return new Uint8Array(parts);
-  }
-
-  function decodeBerSingle(bytes) {
-    const state = { pos: 0 };
-    return readBer(bytes, state);
-  }
-
-  function parseSubchunks(bytes) {
-    const subchunks = [];
-    const state = { pos: 0 };
-    let hasTerminator = false;
-    while (state.pos < bytes.length) {
-      const id = readBer(bytes, state);
-      if (id === 0) {
-        hasTerminator = true;
-        break;
-      }
-      const len = readBer(bytes, state);
-      if (state.pos + len > bytes.length) {
-        throw new Error('Corrupt .lsd file: subchunk 0x' + id.toString(16) + ' truncated.');
-      }
-      const data = bytes.slice(state.pos, state.pos + len);
-      state.pos += len;
-      subchunks.push({ id, data });
-    }
-    const trailing = state.pos < bytes.length ? bytes.slice(state.pos) : new Uint8Array(0);
-    return { subchunks, hasTerminator, trailing };
-  }
-
-  function encodeSubchunks(subchunks, hasTerminator, trailing) {
-    const parts = [];
-    for (let i = 0; i < subchunks.length; i++) {
-      const sc = subchunks[i];
-      parts.push(encodeBer(sc.id));
-      parts.push(encodeBer(sc.data.length));
-      parts.push(sc.data);
-    }
-    if (hasTerminator !== false) {
-      parts.push(new Uint8Array([0x00]));
-    }
-    if (trailing && trailing.length > 0) {
-      parts.push(trailing);
-    }
-    return concatUint8Arrays(parts);
-  }
-
-  function setOrAddSubchunk(subchunks, id, data) {
-    for (let i = 0; i < subchunks.length; i++) {
-      if (subchunks[i].id === id) {
-        subchunks[i] = { id, data };
-        return;
-      }
-    }
-    subchunks.push({ id, data });
-  }
-
-  function parseLsd(rawBytes) {
-    if (!startsWithBytes(rawBytes, LSD_HEADER)) {
-      throw new Error('Corrupt .lsd file: missing LcfSaveData header.');
-    }
-
-    const state = { pos: LSD_HEADER.length };
-    const topChunks = [];
-    let hasTerminator = false;
-
-    while (state.pos < rawBytes.length) {
-      const chunkId = readBer(rawBytes, state);
-      if (chunkId === 0) {
-        hasTerminator = true;
-        break;
-      }
-      const chunkLen = readBer(rawBytes, state);
-      if (state.pos + chunkLen > rawBytes.length) {
-        throw new Error('Corrupt .lsd file: top-level chunk 0x' + chunkId.toString(16) + ' truncated.');
-      }
-      const chunkBytes = rawBytes.slice(state.pos, state.pos + chunkLen);
-      state.pos += chunkLen;
-      topChunks.push({ id: chunkId, data: chunkBytes });
-    }
-
-    const trailingBytes = state.pos < rawBytes.length ? rawBytes.slice(state.pos) : new Uint8Array(0);
-
-    // Default editable view
-    const switchesData = [null];
-    const variablesData = [null];
-    const actorsData = [null];
-    const partyItems = {};
-    let partyGold = 0;
-
-    let systemParsed = null;
-    let actorsParsed = null;
-    let inventoryParsed = null;
-
-    for (let i = 0; i < topChunks.length; i++) {
-      const ch = topChunks[i];
-
-      // 0x65: SaveSystem (switches 0x20/0x21, variables 0x22/0x23)
-      if (ch.id === 0x65) {
-        systemParsed = parseSubchunks(ch.data);
-        for (let j = 0; j < systemParsed.subchunks.length; j++) {
-          const sc = systemParsed.subchunks[j];
-          if (sc.id === 0x21) {
-            for (let k = 0; k < sc.data.length; k++) {
-              switchesData[k + 1] = sc.data[k] !== 0;
-            }
-          } else if (sc.id === 0x23) {
-            const view = new DataView(sc.data.buffer, sc.data.byteOffset, sc.data.byteLength);
-            const count = Math.floor(sc.data.byteLength / 4);
-            for (let k = 0; k < count; k++) {
-              variablesData[k + 1] = view.getInt32(k * 4, true);
-            }
-          }
-        }
-      }
-
-      // 0x6C: SaveActor 2D array
-      if (ch.id === 0x6c) {
-        const aState = { pos: 0 };
-        const actorCount = readBer(ch.data, aState);
-        const actorEntries = [];
-        for (let a = 0; a < actorCount; a++) {
-          const actorId = readBer(ch.data, aState);
-          const subchunks = [];
-          let actorTerm = false;
-          while (aState.pos < ch.data.length) {
-            const subId = readBer(ch.data, aState);
-            if (subId === 0) {
-              actorTerm = true;
-              break;
-            }
-            const subLen = readBer(ch.data, aState);
-            if (aState.pos + subLen > ch.data.length) {
-              throw new Error('Corrupt .lsd file: SaveActor subchunk truncated.');
-            }
-            const subData = ch.data.slice(aState.pos, aState.pos + subLen);
-            aState.pos += subLen;
-            subchunks.push({ id: subId, data: subData });
-          }
-
-          let name = '';
-          let level = 1;
-          let hp = 0;
-          let mp = 0;
-          for (let s = 0; s < subchunks.length; s++) {
-            const sc = subchunks[s];
-            if (sc.id === 0x01) name = utf8Decode(sc.data, false);
-            else if (sc.id === 0x1f) level = decodeBerSingle(sc.data);
-            else if (sc.id === 0x47) hp = decodeBerSingle(sc.data);
-            else if (sc.id === 0x48) mp = decodeBerSingle(sc.data);
-          }
-
-          while (actorsData.length < actorId) actorsData.push(null);
-          actorsData[actorId] = {
-            _actorId: actorId,
-            _name: name,
-            _level: level,
-            _hp: hp,
-            _mp: mp
-          };
-
-          actorEntries.push({
-            actorId,
-            subchunks,
-            hasTerminator: actorTerm,
-            orig: { _name: name, _level: level, _hp: hp, _mp: mp }
-          });
-        }
-        const actorTrailing = aState.pos < ch.data.length ? ch.data.slice(aState.pos) : new Uint8Array(0);
-        actorsParsed = { entries: actorEntries, trailing: actorTrailing };
-      }
-
-      // 0x6D: SaveInventory (0x0A items_size, 0x0B item_ids int16 LE, 0x0C item_counts uint8, 0x15 gold BER)
-      if (ch.id === 0x6d) {
-        inventoryParsed = parseSubchunks(ch.data);
-        let itemIds = [];
-        let itemCounts = [];
-        for (let j = 0; j < inventoryParsed.subchunks.length; j++) {
-          const sc = inventoryParsed.subchunks[j];
-          if (sc.id === 0x0b) {
-            const view = new DataView(sc.data.buffer, sc.data.byteOffset, sc.data.byteLength);
-            const count = Math.floor(sc.data.byteLength / 2);
-            for (let k = 0; k < count; k++) {
-              itemIds.push(view.getInt16(k * 2, true));
-            }
-          } else if (sc.id === 0x0c) {
-            for (let k = 0; k < sc.data.length; k++) {
-              itemCounts.push(sc.data[k]);
-            }
-          } else if (sc.id === 0x15) {
-            partyGold = decodeBerSingle(sc.data);
-          }
-        }
-        const n = Math.min(itemIds.length, itemCounts.length);
-        for (let k = 0; k < n; k++) {
-          partyItems[String(itemIds[k])] = itemCounts[k];
-        }
-      }
-    }
-
-    const origSnapshot = {
-      switches: switchesData.slice(),
-      variables: variablesData.slice(),
-      gold: partyGold,
-      items: Object.assign({}, partyItems)
-    };
-
-    const rootObj = {
-      __lsd__: true,
-      party: {
-        _gold: partyGold,
-        _items: partyItems
-      },
-      actors: {
-        _data: actorsData
-      },
-      variables: {
-        _data: variablesData
-      },
-      switches: {
-        _data: switchesData
-      }
-    };
-
-    Object.defineProperty(rootObj, '__lsd_chunks__', {
-      value: topChunks,
-      enumerable: false,
-      writable: true,
-      configurable: true
-    });
-
-    Object.defineProperty(rootObj, '__lsd_state__', {
-      value: {
-        hasTerminator,
-        trailingBytes,
-        systemParsed,
-        actorsParsed,
-        inventoryParsed,
-        origSnapshot
-      },
-      enumerable: false,
-      writable: true,
-      configurable: true
-    });
-
-    return {
-      root: rootObj,
-      format: 'rpgmaker_lsd',
-      formatLabel: 'RPG Maker 2000/2003 (.lsd)',
-      engine: 'lsd',
-      meta: {}
-    };
-  }
-
-  function arraysShallowEqual(a, b) {
-    if (a.length !== b.length) return false;
-    for (let i = 0; i < a.length; i++) {
-      if (a[i] !== b[i]) return false;
-    }
-    return true;
-  }
-
-  function objectsShallowEqual(a, b) {
-    const ka = Object.keys(a);
-    const kb = Object.keys(b);
-    if (ka.length !== kb.length) return false;
-    for (let i = 0; i < ka.length; i++) {
-      const k = ka[i];
-      if (a[k] !== b[k]) return false;
-    }
-    return true;
-  }
-
-  function serializeLsd(rootObj) {
-    if (!rootObj || !rootObj.__lsd_chunks__ || !rootObj.__lsd_state__) {
-      throw new Error('Cannot serialize .lsd: missing internal LCF chunk state.');
-    }
-
-    const topChunks = rootObj.__lsd_chunks__;
-    const st = rootObj.__lsd_state__;
-    const orig = st.origSnapshot;
-
-    const currSwitches = (rootObj.switches && Array.isArray(rootObj.switches._data)) ? rootObj.switches._data : [null];
-    const currVariables = (rootObj.variables && Array.isArray(rootObj.variables._data)) ? rootObj.variables._data : [null];
-    const currGold = rootObj.party && rootObj.party._gold !== undefined ? rootObj.party._gold : 0;
-    const currItems = (rootObj.party && rootObj.party._items) ? rootObj.party._items : {};
-    const currActors = (rootObj.actors && Array.isArray(rootObj.actors._data)) ? rootObj.actors._data : [null];
-
-    const switchesChanged = !arraysShallowEqual(orig.switches, currSwitches);
-    const variablesChanged = !arraysShallowEqual(orig.variables, currVariables);
-    const goldChanged = orig.gold !== currGold;
-    const itemsChanged = !objectsShallowEqual(orig.items, currItems);
-
-    let actorsChanged = false;
-    if (st.actorsParsed) {
-      for (let i = 0; i < st.actorsParsed.entries.length; i++) {
-        const entry = st.actorsParsed.entries[i];
-        const curr = currActors[entry.actorId];
-        if (!curr) continue;
-        if (
-          curr._name !== entry.orig._name ||
-          curr._level !== entry.orig._level ||
-          curr._hp !== entry.orig._hp ||
-          curr._mp !== entry.orig._mp
-        ) {
-          actorsChanged = true;
-          break;
-        }
-      }
-    }
-
-    const parts = [LSD_HEADER];
-    let wroteSystem = false;
-    let wroteInventory = false;
-
-    function buildSystemSubchunks(baseSubchunks) {
-      const subchunks = baseSubchunks.slice();
-      if (switchesChanged) {
-        const swCount = Math.max(0, currSwitches.length - 1);
-        const swBytes = new Uint8Array(swCount);
-        for (let k = 0; k < swCount; k++) {
-          swBytes[k] = currSwitches[k + 1] ? 1 : 0;
-        }
-        setOrAddSubchunk(subchunks, 0x20, encodeBer(swCount));
-        setOrAddSubchunk(subchunks, 0x21, swBytes);
-      }
-      if (variablesChanged) {
-        const varCount = Math.max(0, currVariables.length - 1);
-        const varBytes = new Uint8Array(varCount * 4);
-        const view = new DataView(varBytes.buffer);
-        for (let k = 0; k < varCount; k++) {
-          view.setInt32(k * 4, Number(currVariables[k + 1] || 0) | 0, true);
-        }
-        setOrAddSubchunk(subchunks, 0x22, encodeBer(varCount));
-        setOrAddSubchunk(subchunks, 0x23, varBytes);
-      }
-      return subchunks;
-    }
-
-    function buildInventorySubchunks(baseSubchunks) {
-      const subchunks = baseSubchunks.slice();
-      if (itemsChanged) {
-        const keys = Object.keys(currItems)
-          .map(Number)
-          .filter(function (id) { return Number.isFinite(id) && currItems[String(id)] > 0; })
-          .sort(function (a, b) { return a - b; });
-        const idBytes = new Uint8Array(keys.length * 2);
-        const idView = new DataView(idBytes.buffer);
-        const countBytes = new Uint8Array(keys.length);
-        for (let k = 0; k < keys.length; k++) {
-          idView.setInt16(k * 2, keys[k], true);
-          const cnt = Math.max(0, Math.min(255, Math.floor(Number(currItems[String(keys[k])]) || 0)));
-          countBytes[k] = cnt;
-        }
-        setOrAddSubchunk(subchunks, 0x0a, encodeBer(keys.length));
-        setOrAddSubchunk(subchunks, 0x0b, idBytes);
-        setOrAddSubchunk(subchunks, 0x0c, countBytes);
-      }
-      if (goldChanged) {
-        setOrAddSubchunk(subchunks, 0x15, encodeBer(currGold));
-      }
-      return subchunks;
-    }
-
-    for (let i = 0; i < topChunks.length; i++) {
-      const ch = topChunks[i];
-      let chunkData = ch.data;
-
-      if (ch.id === 0x65) {
-        wroteSystem = true;
-        if ((switchesChanged || variablesChanged) && st.systemParsed) {
-          const subchunks = buildSystemSubchunks(st.systemParsed.subchunks);
-          chunkData = encodeSubchunks(subchunks, st.systemParsed.hasTerminator, st.systemParsed.trailing);
-        }
-      } else if (ch.id === 0x6c && actorsChanged && st.actorsParsed) {
-        const aParts = [encodeBer(st.actorsParsed.entries.length)];
-        for (let j = 0; j < st.actorsParsed.entries.length; j++) {
-          const entry = st.actorsParsed.entries[j];
-          const curr = currActors[entry.actorId];
-          const subchunks = entry.subchunks.slice();
-          if (curr) {
-            if (curr._name !== entry.orig._name) {
-              setOrAddSubchunk(subchunks, 0x01, utf8Encode(String(curr._name || '')));
-            }
-            if (curr._level !== entry.orig._level) {
-              setOrAddSubchunk(subchunks, 0x1f, encodeBer(curr._level));
-            }
-            if (curr._hp !== entry.orig._hp) {
-              setOrAddSubchunk(subchunks, 0x47, encodeBer(curr._hp));
-            }
-            if (curr._mp !== entry.orig._mp) {
-              setOrAddSubchunk(subchunks, 0x48, encodeBer(curr._mp));
-            }
-          }
-          aParts.push(encodeBer(entry.actorId));
-          aParts.push(encodeSubchunks(subchunks, entry.hasTerminator, null));
-        }
-        if (st.actorsParsed.trailing && st.actorsParsed.trailing.length > 0) {
-          aParts.push(st.actorsParsed.trailing);
-        }
-        chunkData = concatUint8Arrays(aParts);
-      } else if (ch.id === 0x6d) {
-        wroteInventory = true;
-        if ((goldChanged || itemsChanged) && st.inventoryParsed) {
-          const subchunks = buildInventorySubchunks(st.inventoryParsed.subchunks);
-          chunkData = encodeSubchunks(subchunks, st.inventoryParsed.hasTerminator, st.inventoryParsed.trailing);
-        }
-      }
-
-      parts.push(encodeBer(ch.id));
-      parts.push(encodeBer(chunkData.length));
-      parts.push(chunkData);
-    }
-
-    if ((switchesChanged || variablesChanged) && !wroteSystem) {
-      const sysData = encodeSubchunks(buildSystemSubchunks([]), true, null);
-      parts.push(encodeBer(0x65));
-      parts.push(encodeBer(sysData.length));
-      parts.push(sysData);
-    }
-
-    if ((goldChanged || itemsChanged) && !wroteInventory) {
-      const invData = encodeSubchunks(buildInventorySubchunks([]), true, null);
-      parts.push(encodeBer(0x6d));
-      parts.push(encodeBer(invData.length));
-      parts.push(invData);
-    }
-
-    if (st.hasTerminator) {
-      parts.push(new Uint8Array([0x00]));
-    }
-    if (st.trailingBytes && st.trailingBytes.length > 0) {
-      parts.push(st.trailingBytes);
-    }
-
-    return {
-      bytes: concatUint8Arrays(parts),
-      mimeType: 'application/octet-stream'
-    };
-  }
-
-  // ---------------------------------------------------------------------------
   // Format Parsing Helpers
   // ---------------------------------------------------------------------------
-
-  function makeWolfResult(rawBytes, fileName) {
-    return {
-      format: 'wolf_rpg',
-      formatLabel: 'WOLF RPG Editor (Read-Only)',
-      engine: 'wolf',
-      root: {
-        __wolf_rpg__: true,
-        fileName: fileName || 'SaveData.sav',
-        fileSizeBytes: rawBytes.byteLength,
-        engine: 'WOLF RPG Editor'
-      },
-      meta: {}
-    };
-  }
 
   function tryParseRmmzSave(rawBytes, pako) {
     if (!pako) throw new Error('pako library is required to parse .rmmzsave files.');
@@ -1082,13 +424,38 @@
     const isRubyExt = ext === '.rvdata2' || ext === '.rvdata' || ext === '.rxdata';
     const isLsdMagic = startsWithBytes(rawBytes, LSD_HEADER);
     const isLsdExt = ext === '.lsd';
-    const isWolfMagic = startsWithAscii(rawBytes, 'WOLF') || startsWithAscii(rawBytes, 'WpDat');
+    const isWolfMagic = isWolfMagicBytes(rawBytes);
+    const isZipMagic = rawBytes.length >= 4 && rawBytes[0] === 0x50 && rawBytes[1] === 0x4b && rawBytes[2] === 0x03 && rawBytes[3] === 0x04;
 
-    if (!isRubyMagic && !isLsdMagic && !isGzipMagic(rawBytes) && !isZlibMagic(rawBytes) && !isWolfMagic) {
+    if (!isRubyMagic && !isLsdMagic && !isGzipMagic(rawBytes) && !isZlibMagic(rawBytes) && !isWolfMagic && !isZipMagic) {
       const textCheck = stripBom(utf8Decode(rawBytes, false)).text;
       if (textCheck.trim().length === 0) {
         throw new Error('Save file is empty or contains only whitespace.');
       }
+    }
+
+    // 1b. Ren'Py (.save — ZIP archive containing Pickle `log`)
+    if (isZipMagic || ext === '.save') {
+      if (!resolvedLibs.RenpyZip || !resolvedLibs.RenpyPickleDecode) {
+        throw new Error('RenpyZip and RenpyPickleDecode libraries are required to parse Ren\'Py .save files.');
+      }
+      const zip = resolvedLibs.RenpyZip.parse(rawBytes, { pako: resolvedLibs.pako });
+      if (!zip.byName || !zip.byName.log) {
+        throw new Error('Corrupt Ren\'Py .save file: missing log entry.');
+      }
+      const logBytes = resolvedLibs.RenpyZip.decompressEntry(zip.byName.log, { pako: resolvedLibs.pako });
+      const decoded = resolvedLibs.RenpyPickleDecode.decode(logBytes);
+      let renpyVer = '';
+      if (zip.byName.renpy_version) {
+        renpyVer = utf8Decode(resolvedLibs.RenpyZip.decompressEntry(zip.byName.renpy_version, { pako: resolvedLibs.pako }), false).trim();
+      }
+      return {
+        root: decoded.value,
+        format: 'renpy_save',
+        formatLabel: renpyVer ? ('Ren\'Py (' + renpyVer + ')') : 'Ren\'Py Save (.save)',
+        engine: 'renpy',
+        meta: { protocol: decoded.protocol || 2, zipEntries: zip.entries, renpyVersion: renpyVer }
+      };
     }
 
     // 2. Ruby Marshal (magic 0x04 0x08 or .rvdata2/.rvdata/.rxdata)
@@ -1151,8 +518,8 @@
     }
 
     // 6a. Wolf RPG explicit magic or .sav / savedata / system.sav
-    const isWolfDatName = /^save.*\.dat$/i.test(baseNameLower);
-    const isWolfDirectName = ext === '.sav' || baseNameLower === 'savedata' || baseNameLower === 'system.sav';
+    const isWolfDatName = isWolfDatFileName(baseNameLower);
+    const isWolfDirectName = isWolfDirectFileName(ext, baseNameLower);
     if (isWolfMagic || isWolfDirectName) {
       return makeWolfResult(rawBytes, name);
     }
@@ -1300,9 +667,10 @@
     } else if (
       metaOrLibs &&
       typeof metaOrLibs === 'object' &&
-      ('pako' in metaOrLibs || 'LZString' in metaOrLibs || 'RubyMarshal' in metaOrLibs) &&
+      ('pako' in metaOrLibs || 'LZString' in metaOrLibs || 'RubyMarshal' in metaOrLibs || 'RenpyZip' in metaOrLibs || 'RenpyPickleDecode' in metaOrLibs || 'RenpyPickleEncode' in metaOrLibs) &&
       !('variant' in metaOrLibs) &&
-      !('pretty' in metaOrLibs)
+      !('pretty' in metaOrLibs) &&
+      !('zipEntries' in metaOrLibs)
     ) {
       libs = metaOrLibs;
     } else {
@@ -1322,6 +690,15 @@
         }
         const encoded = toUint8Array(resolvedLibs.RubyMarshal.encode(rootObj));
         return { bytes: encoded, mimeType: 'application/octet-stream' };
+      }
+
+      case 'renpy_save': {
+        if (!resolvedLibs.RenpyZip || !resolvedLibs.RenpyPickleEncode) {
+          throw new Error('RenpyZip and RenpyPickleEncode libraries are required to serialize Ren\'Py .save files.');
+        }
+        const logBytes = resolvedLibs.RenpyPickleEncode.encode(rootObj, { protocol: meta.protocol || 2 });
+        const outBytes = resolvedLibs.RenpyZip.rebuild({ entries: meta.zipEntries || [] }, logBytes, { pako: resolvedLibs.pako });
+        return { bytes: toUint8Array(outBytes), mimeType: 'application/octet-stream' };
       }
 
       case 'rmmzsave':
@@ -1527,138 +904,6 @@
       errors,
       warnings
     };
-  }
-
-  // ---------------------------------------------------------------------------
-  // Main API: computeSaveDiff
-  // ---------------------------------------------------------------------------
-
-  function formatPath(tokens) {
-    if (tokens.length === 0) return '$';
-    let out = '';
-    for (let i = 0; i < tokens.length; i++) {
-      const t = tokens[i];
-      if (typeof t === 'number') {
-        out += '[' + t + ']';
-      } else {
-        out += (i === 0 ? '' : '.') + t;
-      }
-    }
-    return out;
-  }
-
-  function isSamePrimitive(a, b) {
-    if (a === b) return true; // handles -0 === 0
-    return Number.isNaN(a) && Number.isNaN(b);
-  }
-
-  function computeSaveDiff(origRoot, currRoot, maxEntries) {
-    const limit = typeof maxEntries === 'number' && maxEntries > 0 ? maxEntries : 500;
-    const diffs = [];
-    const activeOrig = new Set();
-    const activeCurr = new Set();
-
-    function pushDiff(tokens, before, after, type) {
-      if (diffs.length >= limit) return;
-      diffs.push({
-        path: formatPath(tokens),
-        pathTokens: tokens.slice(),
-        before,
-        after,
-        type
-      });
-    }
-
-    function compare(a, b, tokens) {
-      if (diffs.length >= limit) return;
-      if (isSamePrimitive(a, b)) return;
-
-      const aIsObj = a !== null && typeof a === 'object';
-      const bIsObj = b !== null && typeof b === 'object';
-
-      if (!aIsObj || !bIsObj) {
-        const type = a === undefined ? 'added' : (b === undefined ? 'removed' : 'changed');
-        pushDiff(tokens, a, b, type);
-        return;
-      }
-
-      // Typed arrays / Uint8Array
-      const aIsBin = a instanceof Uint8Array;
-      const bIsBin = b instanceof Uint8Array;
-      if (aIsBin || bIsBin) {
-        if (!(aIsBin && bIsBin) || !uint8Equal(a, b)) {
-          pushDiff(tokens, a, b, 'changed');
-        }
-        return;
-      }
-
-      // Array vs plain object mismatch
-      const aIsArr = Array.isArray(a);
-      const bIsArr = Array.isArray(b);
-      if (aIsArr !== bIsArr) {
-        pushDiff(tokens, a, b, 'changed');
-        return;
-      }
-
-      // Circular reference guard (active ancestor tracking)
-      if (activeOrig.has(a) || activeCurr.has(b)) {
-        return;
-      }
-      activeOrig.add(a);
-      activeCurr.add(b);
-
-      try {
-        if (aIsArr) {
-          const maxLen = Math.max(a.length, b.length);
-          for (let i = 0; i < maxLen; i++) {
-            if (diffs.length >= limit) break;
-            const hasA = i < a.length;
-            const hasB = i < b.length;
-            tokens.push(i);
-            if (!hasA && hasB) {
-              pushDiff(tokens, undefined, b[i], 'added');
-            } else if (hasA && !hasB) {
-              pushDiff(tokens, a[i], undefined, 'removed');
-            } else {
-              compare(a[i], b[i], tokens);
-            }
-            tokens.pop();
-          }
-        } else {
-          const keysA = Object.keys(a);
-          const keysB = Object.keys(b);
-          const seen = new Set();
-
-          for (let i = 0; i < keysA.length; i++) {
-            if (diffs.length >= limit) break;
-            const k = keysA[i];
-            seen.add(k);
-            tokens.push(k);
-            if (!Object.prototype.hasOwnProperty.call(b, k)) {
-              pushDiff(tokens, a[k], undefined, 'removed');
-            } else {
-              compare(a[k], b[k], tokens);
-            }
-            tokens.pop();
-          }
-
-          for (let i = 0; i < keysB.length; i++) {
-            if (diffs.length >= limit) break;
-            const k = keysB[i];
-            if (seen.has(k)) continue;
-            tokens.push(k);
-            pushDiff(tokens, undefined, b[k], 'added');
-            tokens.pop();
-          }
-        }
-      } finally {
-        activeOrig.delete(a);
-        activeCurr.delete(b);
-      }
-    }
-
-    compare(origRoot, currRoot, []);
-    return diffs;
   }
 
   // ---------------------------------------------------------------------------

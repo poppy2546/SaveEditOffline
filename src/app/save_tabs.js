@@ -185,7 +185,16 @@
     const q = (document.getElementById(cfg.searchId).value || '').trim().toLowerCase();
     const ownedEl = document.getElementById(cfg.ownedOnlyId);
     const ownedOnly = ownedEl ? ownedEl.checked : false;
+    const bagLimitKey = cfg.bagKey;
+    if (!renderBagTab.limits) renderBagTab.limits = {};
+    if (renderBagTab.lastQuery && renderBagTab.lastQuery[bagLimitKey] !== `${q}|${ownedOnly}`) {
+      renderBagTab.limits[bagLimitKey] = 250;
+    }
+    if (!renderBagTab.lastQuery) renderBagTab.lastQuery = {};
+    renderBagTab.lastQuery[bagLimitKey] = `${q}|${ownedOnly}`;
+    const limit = renderBagTab.limits[bagLimitKey] || 250;
 
+    let matchedBagCount = 0;
     let renderedBagCount = 0;
     ids.forEach(id => {
       const count = bagObj[id];
@@ -193,8 +202,11 @@
         if (typeof count === 'string') {
           const displayName = count.trim() || `${cfg.labelSingular} #${id}`;
           if (q && !id.includes(q) && !displayName.toLowerCase().includes(q)) return;
-          renderedBagCount++;
-          appendBagStringCard(container, bagObj, id, count, cfg.labelSingular + ' #');
+          matchedBagCount++;
+          if (renderedBagCount < limit) {
+            renderedBagCount++;
+            appendBagStringCard(container, bagObj, id, count, cfg.labelSingular + ' #');
+          }
         }
         return;
       }
@@ -203,16 +215,35 @@
       const name = dict[id] || `${cfg.labelSingular} #${id}`;
       const meta = metaMap ? metaMap[id] : null;
       if (q && !id.includes(q) && !name.toLowerCase().includes(q) && !(meta && meta.searchBlob.includes(q))) return;
-      renderedBagCount++;
-      appendBagEntityCard(container, bagObj, id, numCount, name, meta, cfg.labelSingular + ' #');
+      matchedBagCount++;
+      if (renderedBagCount < limit) {
+        renderedBagCount++;
+        appendBagEntityCard(container, bagObj, id, numCount, name, meta, cfg.labelSingular + ' #');
+      }
     });
-    if (renderedBagCount === 0) {
-      const emptyEl = document.createElement('div');
-      emptyEl.className = 'empty-state';
-      emptyEl.textContent = ids.length === 0
-        ? `No ${cfg.labelLower} in this save.`
-        : `No matching ${cfg.labelLower}. Try clearing filters or unchecking 'Owned only'.`;
-      container.appendChild(emptyEl);
+    if (matchedBagCount > renderedBagCount) {
+      const moreBtn = document.createElement('button');
+      moreBtn.type = 'button';
+      moreBtn.className = 'btn btn-secondary btn-sm';
+      moreBtn.style.gridColumn = '1 / -1';
+      moreBtn.textContent = `Show More ${cfg.labelPlural} (${renderedBagCount} / ${matchedBagCount})`;
+      moreBtn.onclick = () => {
+        renderBagTab.limits[bagLimitKey] = limit + 250;
+        renderBagTab(partyObj, cfg);
+      };
+      container.appendChild(moreBtn);
+    }
+    if (matchedBagCount === 0) {
+      appendEmptyState(
+        container,
+        ids.length === 0 ? `No ${cfg.labelLower} in this save.` : `No matching ${cfg.labelLower}. Try clearing filters or unchecking 'Owned only'.`,
+        ids.length > 0 ? () => {
+          const s = document.getElementById(cfg.searchId);
+          if (s) s.value = '';
+          if (ownedEl) ownedEl.checked = false;
+          renderBagTab(partyObj, cfg);
+        } : null
+      );
     }
   }
 
@@ -322,12 +353,18 @@
     }
     document.getElementById('badge-var-count').textContent = count;
     if (count === 0) {
-      const emptyEl = document.createElement('div');
-      emptyEl.className = 'empty-state';
-      emptyEl.textContent = varsArr.length <= 1
-        ? 'No variables in this save.'
-        : "No matching variables. Try clearing your search or unchecking 'Non-zero only'.";
-      container.appendChild(emptyEl);
+      appendEmptyState(
+        container,
+        varsArr.length <= 1 ? 'No variables in this save.' : "No matching variables. Try clearing your search or unchecking 'Non-zero only'.",
+        varsArr.length > 1 ? () => {
+          const s = document.getElementById('variables-search');
+          const nz = document.getElementById('vars-nonzero-only');
+          if (s) s.value = '';
+          if (nz) nz.checked = false;
+          varsRenderLimit = 250;
+          renderVariablesTab(varsObj);
+        } : null
+      );
     }
   }
 
@@ -390,12 +427,18 @@
     }
     document.getElementById('badge-switch-count').textContent = trueCount;
     if (matchCount === 0) {
-      const emptyEl = document.createElement('div');
-      emptyEl.className = 'empty-state';
-      emptyEl.textContent = swArr.length <= 1
-        ? 'No switches in this save.'
-        : 'No matching switches for the current filter.';
-      container.appendChild(emptyEl);
+      appendEmptyState(
+        container,
+        swArr.length <= 1 ? 'No switches in this save.' : 'No matching switches for the current filter.',
+        swArr.length > 1 ? () => {
+          const s = document.getElementById('switches-search');
+          const f = document.getElementById('switches-filter');
+          if (s) s.value = '';
+          if (f) f.value = 'all';
+          switchesRenderLimit = 250;
+          renderSwitchesTab(swObj);
+        } : null
+      );
     }
   }
 
@@ -425,6 +468,19 @@
   }
 
   let rawRenderLimit = 100;
+  let rawSortCol = null;
+  let rawSortDir = 'ascending';
+  const rawCollator = typeof Intl !== 'undefined' ? new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' }) : null;
+
+  function updateRawSortHeaders() {
+    const table = document.getElementById('raw-table');
+    if (!table || !table.tHead || !table.tHead.rows[0]) return;
+    for (const th of table.tHead.rows[0].cells) {
+      const col = th.getAttribute('data-sort-col');
+      if (col && col === rawSortCol) th.setAttribute('aria-sort', rawSortDir);
+      else th.removeAttribute('aria-sort');
+    }
+  }
 
   function renderRawTable() {
     const tbody = document.getElementById('raw-tbody');
@@ -433,17 +489,32 @@
     const searchEl = document.getElementById('raw-search-input');
     const q = searchEl && searchEl.value ? searchEl.value.trim().toLowerCase() : '';
 
-    let matched = 0;
-    let shown = 0;
-    flatEntries.forEach(entry => {
+    const matchedEntries = [];
+    for (let i = 0; i < flatEntries.length; i++) {
+      const entry = flatEntries[i];
+      if (q && !entry.path.toLowerCase().includes(q) && !String(entry.currentVal ?? '').toLowerCase().includes(q)) continue;
+      matchedEntries.push(entry);
+    }
+
+    if (rawSortCol) {
+      const factor = rawSortDir === 'ascending' ? 1 : -1;
+      matchedEntries.sort((a, b) => {
+        const av = rawSortCol === 'type' ? a.type : a.path;
+        const bv = rawSortCol === 'type' ? b.type : b.path;
+        return factor * (rawCollator ? rawCollator.compare(av, bv) : (av < bv ? -1 : av > bv ? 1 : 0));
+      });
+    }
+    updateRawSortHeaders();
+
+    const matched = matchedEntries.length;
+    const visibleEntries = matchedEntries.slice(0, rawRenderLimit);
+    const shown = visibleEntries.length;
+
+    visibleEntries.forEach(entry => {
       if (currentFile.parsedRoot) {
         const liveVal = getByTokens(currentFile.parsedRoot, entry.pathTokens);
         if (liveVal !== undefined) entry.currentVal = liveVal;
       }
-      if (q && !entry.path.toLowerCase().includes(q) && !String(entry.currentVal ?? '').toLowerCase().includes(q)) return;
-      matched++;
-      if (shown >= rawRenderLimit) return;
-      shown++;
 
       const tr = document.createElement('tr');
       tr.style.borderBottom = '1px solid var(--border-subtle)';
@@ -484,7 +555,23 @@
     const showingLbl = document.getElementById('raw-showing-label');
     if (showingLbl) showingLbl.textContent = `${shown} / ${matched} entries`;
 
-    if (matched > shown) {
+    if (matched === 0) {
+      const trEmpty = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = 5;
+      td.style.padding = '12px';
+      appendEmptyState(
+        td,
+        flatEntries.length === 0 ? 'No raw properties loaded.' : 'No matching raw properties.',
+        flatEntries.length > 0 ? () => {
+          if (searchEl) searchEl.value = '';
+          rawRenderLimit = 100;
+          renderRawTable();
+        } : null
+      );
+      trEmpty.appendChild(td);
+      tbody.appendChild(trEmpty);
+    } else if (matched > shown) {
       const trMore = document.createElement('tr');
       trMore.innerHTML = `<td colspan="5" style="padding:10px; text-align:center;"><button type="button" class="btn btn-secondary btn-sm" id="btn-raw-more">Show More (${shown} / ${matched})</button></td>`;
       const btnMore = trMore.querySelector('#btn-raw-more');
@@ -498,7 +585,20 @@
     }
   }
   const rawSearchInput = document.getElementById('raw-search-input');
-  if (rawSearchInput) rawSearchInput.oninput = () => { rawRenderLimit = 100; renderRawTable(); };
+  if (rawSearchInput) rawSearchInput.oninput = debounceInput(() => { rawRenderLimit = 100; renderRawTable(); }, 250);
+  const rawTableEl = document.getElementById('raw-table');
+  if (rawTableEl && rawTableEl.tHead) {
+    rawTableEl.tHead.querySelectorAll('button.raw-sort-btn').forEach(btn => {
+      btn.onclick = () => {
+        const col = btn.getAttribute('data-sort');
+        if (!col) return;
+        rawSortDir = (rawSortCol === col && rawSortDir === 'ascending') ? 'descending' : 'ascending';
+        rawSortCol = col;
+        rawRenderLimit = 100;
+        renderRawTable();
+      };
+    });
+  }
 
   const MAX_FLAT_ENTRIES = 50000;
   function flattenObject(obj, prefix = '', tokens = [], visited = new WeakSet(), depth = 0, counter = { count: 0 }) {

@@ -25,14 +25,21 @@ function parseAppFilesFromBuilder() {
   return files;
 }
 
-function createMockElement(id = '', tagName = 'DIV') {
+function createMockElement(id = '', tagName = 'DIV', onIdSet = null) {
   const classSet = new Set();
   const children = [];
   const attrs = {};
   let innerHtmlValue = '';
+  let idValue = id;
 
   const el = {
-    id,
+    get id() {
+      return idValue;
+    },
+    set id(val) {
+      idValue = String(val || '');
+      if (idValue && typeof onIdSet === 'function') onIdSet(idValue, el);
+    },
     tagName,
     type: '',
     value: '',
@@ -87,7 +94,7 @@ function createMockElement(id = '', tagName = 'DIV') {
       return child;
     },
     contains: () => false,
-    querySelector: () => null,
+    querySelector: (sel) => (sel === 'input' && innerHtmlValue.includes('<input') ? createMockElement('', 'INPUT') : null),
     querySelectorAll: () => [],
     focus: () => {},
     select: () => {},
@@ -118,6 +125,9 @@ function createAppHarness(options = {}) {
   const pako = require(path.join(ROOT_DIR, 'pako.min.js'));
   const LZString = require(path.join(ROOT_DIR, 'node_modules/lz-string/libs/lz-string.min.js'));
   const { RubyMarshal } = require(path.join(ROOT_DIR, 'ruby_marshal.js'));
+  const RenpyZip = require(path.join(ROOT_DIR, 'src/renpy_zip.js'));
+  const RenpyPickleDecode = require(path.join(ROOT_DIR, 'src/renpy_pickle_decode.js'));
+  const RenpyPickleEncode = require(path.join(ROOT_DIR, 'src/renpy_pickle_encode.js'));
   const SaveFormats = require(path.join(ROOT_DIR, 'src/save_formats.js'));
 
   class MockFileReader {
@@ -149,7 +159,10 @@ function createAppHarness(options = {}) {
       body: createMockElement('body', 'BODY'),
       activeElement: null,
       getElementById: getEl,
-      createElement: (tag) => createMockElement('', String(tag || 'DIV').toUpperCase()),
+      createElement: (tag) => createMockElement('', String(tag || 'DIV').toUpperCase(), (idVal, node) => {
+        elementsById[idVal] = node;
+      }),
+      querySelector: () => null,
       querySelectorAll: () => [],
       addEventListener: () => {},
       removeEventListener: () => {}
@@ -157,6 +170,9 @@ function createAppHarness(options = {}) {
     pako,
     LZString,
     RubyMarshal,
+    RenpyZip,
+    RenpyPickleDecode,
+    RenpyPickleEncode,
     SaveFormats,
     TextDecoder,
     TextEncoder,
@@ -215,6 +231,21 @@ ${appJs}
     isDummyDbName,
     isEventDummyItem,
     isKeyOrEventItem,
+    // save_renpy_meta.js & save_renpy.js
+    getRenpyVarBadge,
+    extractRenpyCharacters,
+    extractRenpyQuickEdit,
+    extractRenpyCombatCards,
+    extractRenpyInventory,
+    findRenpyMoneyTarget,
+    getRenpyRoots,
+    describeRenpyValue,
+    isRenpyPriorityKey,
+    compareRenpyKeys,
+    isRenpyEditableKind,
+    renderRenpyInfoCard,
+    renderRenpyVariablesTab,
+    renderRenpyEditor,
     // save_loader.js
     getGameAdapters,
     parseSaveData,

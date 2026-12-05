@@ -23,6 +23,7 @@
         <span class="studio-codec-tag">.rpgsave</span>
         <span class="studio-codec-tag">.rvdata2 / .rvdata / .rxdata</span>
         <span class="studio-codec-tag">.lsd</span>
+        <span class="studio-codec-tag">.save (Ren'Py)</span>
         <span class="studio-codec-tag">.json / .gz / .xml</span>
         <span class="studio-codec-tag">.sav (WOLF read-only)</span>
         <span class="studio-codec-tag">+ DB JSON</span>
@@ -49,15 +50,15 @@
           <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
           Download save
         </button>
+        <button class="btn btn-secondary btn-sm" id="btn-change-file" type="button">Open another file</button>
+        <button class="btn btn-danger btn-sm" id="btn-clear-save" type="button" title="Close current file">Clear file</button>
         <div class="more-menu-wrap">
           <button class="btn btn-secondary btn-sm" id="btn-more-actions" type="button" aria-haspopup="menu" aria-expanded="false">More &#9662;</button>
           <div class="more-menu" id="more-actions-menu" role="menu">
             <button class="btn btn-secondary btn-sm more-menu-item" id="btn-export-json" type="button" role="menuitem">Export JSON</button>
             <button class="btn btn-secondary btn-sm more-menu-item" id="btn-backup-raw" type="button" role="menuitem" title="Download original .bak">Backup (.bak)</button>
-            <button class="btn btn-secondary btn-sm more-menu-item" id="btn-change-file" type="button" role="menuitem">Open another file</button>
             <div class="more-menu-sep" role="separator"></div>
             <button class="btn btn-warn btn-sm more-menu-item" id="btn-revert-save" type="button" role="menuitem" title="Reset all changes">Revert All</button>
-            <button class="btn btn-danger btn-sm more-menu-item" id="btn-clear-save" type="button" role="menuitem" title="Close current file">Clear file</button>
           </div>
         </div>
       </div>
@@ -101,6 +102,7 @@
           <button class="btn btn-secondary btn-sm" id="btn-char-cure-states" type="button" title="Clear poison, death, and negative status effects">Cure States</button>
           <button class="btn btn-secondary btn-sm" id="btn-char-full-heal" type="button">Full Restore (HP/MP)</button>
           <button class="btn btn-warn btn-sm" id="btn-char-max-stats" type="button">Max All Stats (9999)</button>
+          <button class="btn btn-warn btn-sm" id="btn-renpy-max-affection" type="button" style="display:none;">Max Affection</button>
         </div>
       </div>
       <div id="qol-system-bar" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:10px;"></div>
@@ -224,15 +226,15 @@
         <input type="text" id="raw-search-input" placeholder="Search property path or value..." style="flex:1 1 180px; min-width:0; padding:7px 11px; background:var(--bg-input); border:1px solid var(--border-color); border-radius:var(--radius-sm); color:var(--text-primary); font-size:0.84rem;">
         <span id="raw-showing-label" class="meta-pill">0 entries</span>
       </div>
-      <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-md); overflow-x:auto; max-width:100%;">
-        <table style="width:100%; min-width:560px; border-collapse:collapse; font-size:0.82rem;">
+      <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-md); overflow:auto; max-height:68vh; max-width:100%;">
+        <table id="raw-table" style="width:100%; min-width:560px; border-collapse:collapse; font-size:0.82rem;">
           <thead>
             <tr style="background:var(--bg-header); text-align:left; color:var(--text-secondary); border-bottom:1px solid var(--border-color);">
-              <th style="padding:10px 14px; width:35%;">Property Path</th>
-              <th style="padding:10px 14px; width:10%;">Type</th>
-              <th style="padding:10px 14px; width:25%;">Original</th>
-              <th style="padding:10px 14px; width:25%;">Current Value</th>
-              <th style="padding:10px 14px; width:5%;">Reset</th>
+              <th scope="col" data-sort-col="path" style="width:35%;"><button type="button" class="raw-sort-btn" data-sort="path" aria-description="Sortable"><span>Property Path</span><span class="raw-sort-icon" aria-hidden="true"></span></button></th>
+              <th scope="col" data-sort-col="type" style="width:10%;"><button type="button" class="raw-sort-btn" data-sort="type" aria-description="Sortable"><span>Type</span><span class="raw-sort-icon" aria-hidden="true"></span></button></th>
+              <th scope="col" style="padding:10px 14px; width:25%;">Original</th>
+              <th scope="col" style="padding:10px 14px; width:25%;">Current Value</th>
+              <th scope="col" style="padding:10px 14px; width:5%;">Reset</th>
             </tr>
           </thead>
           <tbody id="raw-tbody"></tbody>

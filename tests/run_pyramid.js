@@ -33,16 +33,22 @@ async function run() {
     const rubyMarshalTests = require(path.join(__dirname, 'unit/ruby_marshal.test.js'));
     const compressionTests = require(path.join(__dirname, 'unit/compression.test.js'));
     const saveFormatsTests = require(path.join(__dirname, 'unit/save_formats.test.js'));
+    const renpyPickleTests = require(path.join(__dirname, 'unit/renpy_pickle.test.js'));
     const dbTraitsTests = require(path.join(__dirname, 'unit/db_traits.test.js'));
     const dbLoaderBulkTests = require(path.join(__dirname, 'unit/db_loader_bulk.test.js'));
     const saveHelpersTests = require(path.join(__dirname, 'unit/save_helpers.test.js'));
+    const fileRouterTests = require(path.join(__dirname, 'unit/file_router.test.js'));
+    const savePresetsExportTests = require(path.join(__dirname, 'unit/save_presets_export.test.js'));
     const buildGuardsTests = require(path.join(__dirname, 'unit/build_guards.test.js'));
     await rubyMarshalTests(it);
     await compressionTests(it);
     await saveFormatsTests(it);
+    await renpyPickleTests(it);
     await dbTraitsTests(it);
     await dbLoaderBulkTests(it);
     await saveHelpersTests(it);
+    await fileRouterTests(it);
+    await savePresetsExportTests(it);
     await buildGuardsTests(it);
     console.log('');
   }

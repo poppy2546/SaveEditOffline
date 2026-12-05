@@ -1,3 +1,6 @@
+  let dbRenderLimit = 150;
+  let dbLastFilterKey = '';
+
   function renderDbMasterList(skipDetailRender = false) {
     const container = document.getElementById('db-items-list-container');
     const detailContainer = document.getElementById('db-detail-container');
@@ -63,8 +66,14 @@
     const q = (document.getElementById('db-search-input').value || '').trim().toLowerCase();
     const onlyModEl = document.getElementById('db-filter-modified');
     const onlyMod = onlyModEl && onlyModEl.checked;
+    const filterKey = `${currentDb.category}|${q}|${Boolean(onlyMod)}`;
+    if (filterKey !== dbLastFilterKey) {
+      dbRenderLimit = 150;
+      dbLastFilterKey = filterKey;
+    }
 
-    let shownCount = 0;
+    let matchedCount = 0;
+    let renderedCount = 0;
     const cleanQ = q.replace(/^#/, '');
     validItems.forEach(item => {
       const name = item.name || '(Unnamed)';
@@ -74,7 +83,10 @@
       if (onlyMod && !currentDb.modifiedIds.has(item.id)) return;
       if (q && !idStr.includes(cleanQ) && !name.toLowerCase().includes(q) && !desc.toLowerCase().includes(q) && !meta.searchBlob.includes(q)) return;
 
-      shownCount++;
+      matchedCount++;
+      if (renderedCount >= dbRenderLimit) return;
+      renderedCount++;
+
       const row = document.createElement('div');
       row.className = `db-list-row ${currentDb.selectedId === item.id ? 'active' : ''} ${currentDb.modifiedIds.has(item.id) ? 'is-modified' : ''}`;
       row.innerHTML = `
@@ -96,7 +108,32 @@
       container.appendChild(row);
     });
 
-    if (showingLabel) showingLabel.textContent = `Showing ${shownCount} / ${validItems.length}`;
+    if (matchedCount === 0) {
+      appendEmptyState(
+        container,
+        'No matching entries.',
+        () => {
+          const s = document.getElementById('db-search-input');
+          if (s) s.value = '';
+          if (onlyModEl) onlyModEl.checked = false;
+          renderDbMasterList();
+        }
+      );
+    } else if (matchedCount > renderedCount) {
+      const moreBtn = document.createElement('button');
+      moreBtn.type = 'button';
+      moreBtn.className = 'btn btn-secondary btn-sm';
+      moreBtn.style.margin = '10px auto';
+      moreBtn.style.display = 'block';
+      moreBtn.textContent = `Show More (${renderedCount} / ${matchedCount})`;
+      moreBtn.onclick = () => {
+        dbRenderLimit += 150;
+        renderDbMasterList(true);
+      };
+      container.appendChild(moreBtn);
+    }
+
+    if (showingLabel) showingLabel.textContent = `Showing ${renderedCount} / ${matchedCount}`;
 
     const selectedObj = validItems.find(x => x.id === currentDb.selectedId) || validItems[0];
     if (selectedObj) {
@@ -137,9 +174,9 @@
     return '';
   }
 
-  document.getElementById('db-search-input').oninput = renderDbMasterList;
+  document.getElementById('db-search-input').oninput = debounceInput(() => renderDbMasterList(), 250);
   const dbFilterMod = document.getElementById('db-filter-modified');
-  if (dbFilterMod) dbFilterMod.onchange = renderDbMasterList;
+  if (dbFilterMod) dbFilterMod.onchange = () => renderDbMasterList();
 
   function getEffectValue(item, code, field) {
     if (!Array.isArray(item.effects)) return 0;

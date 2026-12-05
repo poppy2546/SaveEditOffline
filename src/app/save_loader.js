@@ -1,4 +1,21 @@
+  let isLoadingSaveFile = false;
+
+  function setSaveLoadingState(active) {
+    let bar = document.getElementById('save-loading-bar');
+    if (!bar && document.body && typeof document.createElement === 'function') {
+      bar = document.createElement('div');
+      bar.id = 'save-loading-bar';
+      bar.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(bar);
+    }
+    if (bar && bar.classList) bar.classList.toggle('active', Boolean(active));
+  }
+
   async function loadSaveFile(file) {
+    if (isLoadingSaveFile) {
+      showToast('Already loading a save file...', 'info');
+      return;
+    }
     const maxBytes = (typeof SaveFormats !== 'undefined' && SaveFormats.MAX_FILE_BYTES) ? SaveFormats.MAX_FILE_BYTES : (50 * 1024 * 1024);
     if (file && file.size > maxBytes) {
       const errMsg = 'File exceeds the 50MB safety limit.';
@@ -6,10 +23,25 @@
       showToast(errMsg, 'danger');
       return;
     }
+    isLoadingSaveFile = true;
+    let loadingShown = false;
+    const loadingTimer = typeof setTimeout === 'function' ? setTimeout(() => {
+      loadingShown = true;
+      setSaveLoadingState(true);
+    }, 150) : null;
+    const finishLoading = () => {
+      if (loadingTimer && typeof clearTimeout === 'function') clearTimeout(loadingTimer);
+      if (loadingShown) setSaveLoadingState(false);
+      isLoadingSaveFile = false;
+    };
     const reader = new FileReader();
+    reader.onerror = () => finishLoading();
     reader.onload = async () => {
       const rawBytes = new Uint8Array(reader.result);
       try {
+        setSaveLoadingState(true);
+        loadingShown = true;
+        if (typeof requestAnimationFrame === 'function') await yieldNextFrame();
         const libs = getSaveLibs();
         const parsed = SaveFormats.parseSaveData(rawBytes, file.name, libs);
         if (parsed.format === 'json' && parsed.root) {
@@ -34,6 +66,7 @@
 
         compareBaseline = null;
         varsRenderLimit = 250;
+        renpyVarsRenderLimit = 250;
         switchesRenderLimit = 250;
         rawRenderLimit = 100;
         activeCharacterIndex = 1;
@@ -42,6 +75,7 @@
         const diffBanner = document.getElementById('vars-diff-banner');
         if (diffBanner) diffBanner.style.display = 'none';
 
+        if (typeof requestAnimationFrame === 'function') await yieldNextFrame();
         flatEntries = flattenObject(currentFile.parsedRoot).map((item, idx) => ({ ...item, id: idx }));
 
         labelFilename.textContent = file.name;
@@ -63,6 +97,8 @@
         const errMsg = `Failed to parse ${file.name}: ${err.message}`;
         showSaveErrorBanner(errMsg);
         showToast(errMsg, 'danger');
+      } finally {
+        finishLoading();
       }
     };
     reader.readAsArrayBuffer(file);
@@ -243,12 +279,50 @@
     });
   }
 
+  function applyEngineUiVisibility(engine) {
+    const isRenpy = engine === 'renpy';
+    const isWolf = engine === 'wolf';
+    const rpgOnlyTabs = ['tab-inventory', 'tab-weapons', 'tab-armors', 'tab-switches', 'tab-datafiles'];
+    if (typeof document.querySelectorAll === 'function') {
+      document.querySelectorAll('#main-nav-tabs .tab-btn').forEach(btn => {
+        const tab = btn.getAttribute('data-tab');
+        if (isWolf && tab === 'tab-variables') btn.style.display = 'none';
+        else if ((isRenpy || isWolf) && rpgOnlyTabs.includes(tab)) btn.style.display = 'none';
+        else btn.style.display = '';
+        if (!isRenpy && tab === 'tab-weapons') btn.innerHTML = 'Weapons <span class="tab-badge" id="badge-weapon-count">0</span>';
+      });
+    }
+
+    const quickBar = typeof document.querySelector === 'function' ? document.querySelector('.quick-actions-bar') : null;
+    if (quickBar) quickBar.style.display = isWolf ? 'none' : '';
+    const goldBar = typeof document.querySelector === 'function' ? document.querySelector('.gold-bar') : null;
+    if (goldBar && !isRenpy && !isWolf) goldBar.style.display = '';
+
+    const godBtn = document.getElementById('btn-secret-godmode');
+    if (godBtn) {
+      godBtn.style.display = isWolf ? 'none' : '';
+      if (!isRenpy) godBtn.textContent = 'Max All Party & Inventory';
+    }
+
+    ['btn-char-cure-states', 'btn-char-full-heal', 'btn-char-max-stats'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.style.display = (isRenpy || isWolf) ? 'none' : '';
+    });
+    const renpyAffBtn = document.getElementById('btn-renpy-max-affection');
+    if (renpyAffBtn) renpyAffBtn.style.display = isRenpy ? '' : 'none';
+  }
+
   function setupVisualEditor() {
     const root = currentFile.parsedRoot;
     if (!root) return;
+    applyEngineUiVisibility(currentFile.engine);
 
     if (currentFile.engine === 'wolf') {
       renderWolfRpgTab();
+      return;
+    }
+    if (currentFile.engine === 'renpy') {
+      renderRenpyEditor();
       return;
     }
 
@@ -393,18 +467,18 @@
     }
     currentGodModeHandler = confirmGodMode;
 
-    document.getElementById('inventory-search').oninput = () => renderInventoryTab(adapt.party);
+    document.getElementById('inventory-search').oninput = debounceInput(() => renderInventoryTab(adapt.party), 250);
     document.getElementById('inventory-owned-only').onchange = () => renderInventoryTab(adapt.party);
-    document.getElementById('weapons-search').oninput = () => renderWeaponsTab(adapt.party);
+    document.getElementById('weapons-search').oninput = debounceInput(() => renderWeaponsTab(adapt.party), 250);
     const wOwned = document.getElementById('weapons-owned-only');
     if (wOwned) wOwned.onchange = () => renderWeaponsTab(adapt.party);
-    document.getElementById('armors-search').oninput = () => renderArmorsTab(adapt.party);
+    document.getElementById('armors-search').oninput = debounceInput(() => renderArmorsTab(adapt.party), 250);
     const aOwned = document.getElementById('armors-owned-only');
     if (aOwned) aOwned.onchange = () => renderArmorsTab(adapt.party);
-    document.getElementById('variables-search').oninput = () => renderVariablesTab(adapt.variables);
+    document.getElementById('variables-search').oninput = debounceInput(() => renderVariablesTab(adapt.variables), 250);
     document.getElementById('vars-nonzero-only').onchange = () => renderVariablesTab(adapt.variables);
     const swSearch = document.getElementById('switches-search');
-    if (swSearch) swSearch.oninput = () => renderSwitchesTab(adapt.switches);
+    if (swSearch) swSearch.oninput = debounceInput(() => renderSwitchesTab(adapt.switches), 250);
     const swFilter = document.getElementById('switches-filter');
     if (swFilter) swFilter.onchange = () => renderSwitchesTab(adapt.switches);
 

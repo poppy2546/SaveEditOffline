@@ -10,7 +10,10 @@
     return {
       pako: typeof pako !== 'undefined' ? pako : null,
       LZString: typeof LZString !== 'undefined' ? LZString : null,
-      RubyMarshal: typeof RubyMarshal !== 'undefined' ? RubyMarshal : null
+      RubyMarshal: typeof RubyMarshal !== 'undefined' ? RubyMarshal : null,
+      RenpyZip: typeof RenpyZip !== 'undefined' ? RenpyZip : null,
+      RenpyPickleDecode: typeof RenpyPickleDecode !== 'undefined' ? RenpyPickleDecode : null,
+      RenpyPickleEncode: typeof RenpyPickleEncode !== 'undefined' ? RenpyPickleEncode : null
     };
   }
 
