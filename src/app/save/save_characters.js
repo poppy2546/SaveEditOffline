@@ -6,8 +6,28 @@
     const skillsPanel = document.getElementById('char-skills-panel');
     if (skillsPanel) skillsPanel.innerHTML = '';
     const btnFullHeal = document.getElementById('btn-char-full-heal');
+    const btnPartyHeal = document.getElementById('btn-party-full-heal');
     const btnCureStates = document.getElementById('btn-char-cure-states');
     const btnMaxStats = document.getElementById('btn-char-max-stats');
+
+    const restoreActorVitals = (actor) => {
+      if (!actor) return;
+      if (actor._hp !== undefined) actor._hp = 9999;
+      if (actor['@hp'] !== undefined) actor['@hp'] = 9999;
+      if (actor._mp !== undefined) actor._mp = 9999;
+      if (actor['@mp'] !== undefined) actor['@mp'] = 9999;
+      if (actor['@sp'] !== undefined) actor['@sp'] = 9999;
+    };
+
+    const clearActorStates = (actor) => {
+      if (!actor) return 0;
+      let cleared = 0;
+      if (Array.isArray(actor._states)) { cleared += actor._states.length; actor._states = []; }
+      else if (actor._states && Array.isArray(actor._states['@a'])) { cleared += actor._states['@a'].length; actor._states['@a'] = []; }
+      if (Array.isArray(actor['@states'])) { cleared += actor['@states'].length; actor['@states'] = []; }
+      else if (actor['@states'] && Array.isArray(actor['@states']['@a'])) { cleared += actor['@states']['@a'].length; actor['@states']['@a'] = []; }
+      return cleared;
+    };
 
     const setEmptyCharState = () => {
       document.getElementById('badge-char-count').textContent = '0';
@@ -16,7 +36,7 @@
       emptyOpt.textContent = 'No party members';
       charDropdown.appendChild(emptyOpt);
       charDropdown.disabled = true;
-      [btnCureStates, btnFullHeal, btnMaxStats].forEach(b => {
+      [btnCureStates, btnFullHeal, btnPartyHeal, btnMaxStats].forEach(b => {
         if (b) { b.disabled = true; b.onclick = null; }
       });
       container.innerHTML = '<div class="empty-state">No party members in this save.</div>';
@@ -43,7 +63,7 @@
 
     document.getElementById('badge-char-count').textContent = validActors.length;
     charDropdown.disabled = false;
-    [btnCureStates, btnFullHeal, btnMaxStats].forEach(b => {
+    [btnCureStates, btnFullHeal, btnPartyHeal, btnMaxStats].forEach(b => {
       if (b) b.disabled = false;
     });
     if (skillsPanel) skillsPanel.style.display = '';
@@ -70,14 +90,23 @@
       btnFullHeal.onclick = () => {
         const actor = actorsData[activeCharacterIndex];
         if (!actor) return;
-        if (actor._hp !== undefined) actor._hp = 9999;
-        if (actor['@hp'] !== undefined) actor['@hp'] = 9999;
-        if (actor._mp !== undefined) actor._mp = 9999;
-        if (actor['@mp'] !== undefined) actor['@mp'] = 9999;
-        if (actor['@sp'] !== undefined) actor['@sp'] = 9999;
+        restoreActorVitals(actor);
         renderCharacterStats(actor);
         markSaveModified('Full Heal');
         showToast('Full HP/MP restore applied.', 'success');
+      };
+    }
+
+    if (btnPartyHeal) {
+      btnPartyHeal.onclick = () => {
+        let clearedTotal = 0;
+        validActors.forEach(item => {
+          restoreActorVitals(item.actor);
+          clearedTotal += clearActorStates(item.actor);
+        });
+        renderCharacterStats(actorsData[activeCharacterIndex]);
+        markSaveModified('Heal & Cure Party');
+        showToast(`Restored all ${validActors.length} party member(s) & cleared ${clearedTotal} state(s).`, 'success');
       };
     }
 
@@ -85,11 +114,7 @@
       btnCureStates.onclick = () => {
         const actor = actorsData[activeCharacterIndex];
         if (!actor) return;
-        let cleared = 0;
-        if (Array.isArray(actor._states)) { cleared = actor._states.length; actor._states = []; }
-        else if (actor._states && Array.isArray(actor._states['@a'])) { cleared = actor._states['@a'].length; actor._states['@a'] = []; }
-        if (Array.isArray(actor['@states'])) { cleared = actor['@states'].length; actor['@states'] = []; }
-        else if (actor['@states'] && Array.isArray(actor['@states']['@a'])) { cleared = actor['@states']['@a'].length; actor['@states']['@a'] = []; }
+        const cleared = clearActorStates(actor);
         renderCharacterStats(actor);
         markSaveModified('Cure States');
         showToast(`Cleared ${cleared} active status effect(s).`, 'success');
@@ -455,6 +480,7 @@
           <select id="char-skill-picker" style="display:none; height:30px; line-height:1.2; min-width:190px; max-width:240px; padding:4px 8px; background:var(--bg-input); border:1px solid var(--border-color); border-radius:var(--radius-sm); color:var(--text-primary); font-size:0.82rem;"></select>
           <input type="number" id="char-add-skill-id" class="stat-input" placeholder="Skill ID" style="flex:0 0 auto; width:95px; padding:4px 8px;" min="1">
           <button type="button" class="btn btn-primary btn-sm" id="btn-char-add-skill">+ Learn Skill</button>
+          <button type="button" class="btn btn-warn btn-sm" id="btn-char-learn-all-skills" title="Learn all non-dummy skills from Skills.json">Learn All DB Skills</button>
         </div>
       </div>
       ${missingSkillsHtml}
@@ -492,6 +518,44 @@
           if (skillPicker) skillPicker.value = '';
           inpAddSkill.value = '';
           showToast('Skill #' + sid + ' is already learned.', 'info');
+        }
+      };
+    }
+    const btnLearnAllSkills = document.getElementById('btn-char-learn-all-skills');
+    if (btnLearnAllSkills) {
+      btnLearnAllSkills.onclick = () => {
+        if (!hasSkillsDb) {
+          showToast('Drop Skills.json first to learn all database skills.', 'warn');
+          return;
+        }
+        let added = 0;
+        let skippedDummy = 0;
+        Object.keys(gameData.skills).forEach(k => {
+          const sid = parseInt(k, 10);
+          const sName = gameData.skills[k];
+          const sMeta = gameData.meta && gameData.meta.skills ? gameData.meta.skills[k] : null;
+          if (!sid || sid <= 0) return;
+          if ((sMeta && sMeta.isDummy) || isDummyDbName(sName)) {
+            skippedDummy++;
+            return;
+          }
+          if (!skillsArr.includes(sid)) {
+            if (!skillsAttached) {
+              const isRubyActor = (currentFile && currentFile.engine === 'ruby') || actor.__ruby_class__ || actor['@name'] !== undefined;
+              if (isRubyActor) actor['@skills'] = skillsArr;
+              else actor._skills = skillsArr;
+              skillsAttached = true;
+            }
+            skillsArr.push(sid);
+            added++;
+          }
+        });
+        if (added > 0) {
+          markSaveModified('Learn All DB Skills');
+          renderCharacterSkills(actor);
+          showToast(`Learned ${added} DB skill(s)${skippedDummy ? ` (skipped ${skippedDummy} dummies)` : ''}.`, 'success');
+        } else {
+          showToast('Character already knows all valid DB skills.', 'info');
         }
       };
     }

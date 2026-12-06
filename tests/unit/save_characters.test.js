@@ -13,6 +13,7 @@ module.exports = function runSaveCharactersUnitTests(it) {
     assert.strictEqual(app.elementsById['badge-char-count'].textContent, '0');
     assert.strictEqual(app.elementsById['char-dropdown'].disabled, true);
     assert.strictEqual(app.elementsById['btn-char-full-heal'].disabled, true);
+    assert.strictEqual(app.elementsById['btn-party-full-heal'].disabled, true);
     assert.strictEqual(app.elementsById['btn-char-cure-states'].disabled, true);
     assert.strictEqual(app.elementsById['btn-char-max-stats'].disabled, true);
     assert.ok(app.elementsById['char-stats-container'].innerHTML.includes('No party members'));
@@ -96,5 +97,75 @@ module.exports = function runSaveCharactersUnitTests(it) {
 
     app.elementsById['btn-char-cure-states'].onclick();
     assert.strictEqual(actors['@data'][1]['@states']['@a'].length, 0);
+  });
+
+  it('save_characters: Heal & Cure Party restores vitals and clears states for all actors', () => {
+    const app = createAppHarness({
+      extraExports: ['renderCharactersTab', 'renderCharacterStats']
+    });
+
+    const actors = {
+      _data: [
+        null,
+        { _actorId: 1, _name: 'Reid', _level: 10, _hp: 12, _mp: 3, _states: [4] },
+        { _actorId: 2, _name: 'Farah', _level: 9, _hp: 0, _mp: 5, _states: [1, 6] }
+      ]
+    };
+
+    app.setCurrentFile({
+      name: 'file1.rmmzsave',
+      format: 'rpgmaker_mz',
+      engine: 'mz',
+      parsedRoot: { actors }
+    });
+
+    app.renderCharactersTab(actors);
+    assert.strictEqual(app.elementsById['btn-party-full-heal'].disabled, false);
+
+    app.elementsById['btn-party-full-heal'].onclick();
+    assert.strictEqual(actors._data[1]._hp, 9999);
+    assert.strictEqual(actors._data[1]._mp, 9999);
+    assert.strictEqual(actors._data[1]._states.length, 0);
+    assert.strictEqual(actors._data[2]._hp, 9999);
+    assert.strictEqual(actors._data[2]._mp, 9999);
+    assert.strictEqual(actors._data[2]._states.length, 0);
+    assert.ok(app.saveChanges.has('Heal & Cure Party'));
+  });
+
+  it('save_characters: Learn All DB Skills adds valid skills and skips dummies', () => {
+    const app = createAppHarness({
+      extraExports: ['renderCharactersTab', 'renderCharacterStats']
+    });
+
+    const actors = {
+      _data: [
+        null,
+        { _actorId: 1, _name: 'Reid', _level: 10, _hp: 500, _mp: 100, _skills: [2] }
+      ]
+    };
+
+    app.setCurrentFile({
+      name: 'file1.rmmzsave',
+      format: 'rpgmaker_mz',
+      engine: 'mz',
+      parsedRoot: { actors }
+    });
+
+    app.renderCharactersTab(actors);
+    app.elementsById['btn-char-learn-all-skills'].onclick();
+    assert.strictEqual(actors._data[1]._skills.length, 1);
+
+    app.gameData.skills = { 1: 'Attack', 2: 'Fire', 3: '---', 4: 'Heal' };
+    app.gameData.meta.skills = {
+      1: { isDummy: false },
+      2: { isDummy: false },
+      3: { isDummy: true },
+      4: { isDummy: false }
+    };
+
+    app.renderCharactersTab(actors);
+    app.elementsById['btn-char-learn-all-skills'].onclick();
+    assert.deepStrictEqual(actors._data[1]._skills, [2, 1, 4]);
+    assert.ok(app.saveChanges.has('Learn All DB Skills'));
   });
 };

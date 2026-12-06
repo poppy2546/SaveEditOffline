@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="page-type" content="software">
 <meta name="site-kind" content="software">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Nf/ToRlTE5WHAcUup/HoO1NKmlo9aYGuTrhXerS4M3Y=' 'sha256-lfTRy/CZ9XFhtmS8BIQm7D35JjeAGkx5EW6DMVqnh+c=' 'sha256-8cNVQShsyRXz2w0W4op4kITfHmElCuBHkIaR/iR9y3c=' 'sha256-Naa6gW1Th8tqyPQty1q3dLXP6qcpTLkUzxKUHgz05GM=' 'sha256-Ryk+fOD7AfQBRfUDGTaO1LsF6wKHKLaacUTux0e2OXc=' 'sha256-LK8HW0EPIsf5O9rE9P7d8+LLsTLG2gS0de3cpe8lEQY=' 'sha256-nIkw1eQciPC3SJh02yXY3LX7eI0ftKwA1m1f9RLh1Zk=' 'sha256-CGn4xZB6CqWRk0BRabs9qecoXrrLvYr4OyGCL2En5D8=' https://static.cloudflareinsights.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; form-action 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Nf/ToRlTE5WHAcUup/HoO1NKmlo9aYGuTrhXerS4M3Y=' 'sha256-lfTRy/CZ9XFhtmS8BIQm7D35JjeAGkx5EW6DMVqnh+c=' 'sha256-8cNVQShsyRXz2w0W4op4kITfHmElCuBHkIaR/iR9y3c=' 'sha256-Naa6gW1Th8tqyPQty1q3dLXP6qcpTLkUzxKUHgz05GM=' 'sha256-Ryk+fOD7AfQBRfUDGTaO1LsF6wKHKLaacUTux0e2OXc=' 'sha256-LK8HW0EPIsf5O9rE9P7d8+LLsTLG2gS0de3cpe8lEQY=' 'sha256-nIkw1eQciPC3SJh02yXY3LX7eI0ftKwA1m1f9RLh1Zk=' 'sha256-doIEv+wTDUltYHx9cA5eWrLyV6/uReP21Kur3dcbZ48=' https://static.cloudflareinsights.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; form-action 'none';">
 <title>Universal RPG Maker &amp; Ren'Py Save Editor</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Cdefs%3E%3ClinearGradient%20id='bg'%20x1='0%25'%20y1='0%25'%20x2='100%25'%20y2='100%25'%3E%3Cstop%20offset='0%25'%20stop-color='%23181512'/%3E%3Cstop%20offset='100%25'%20stop-color='%230c0a08'/%3E%3C/linearGradient%3E%3ClinearGradient%20id='gold'%20x1='0%25'%20y1='0%25'%20x2='100%25'%20y2='100%25'%3E%3Cstop%20offset='0%25'%20stop-color='%23f2dfb6'/%3E%3Cstop%20offset='100%25'%20stop-color='%23c9a45a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20x='2'%20y='2'%20width='60'%20height='60'%20rx='8'%20fill='url(%23bg)'%20stroke='url(%23gold)'%20stroke-width='2.5'/%3E%3Cpath%20d='M18%2015h22l8%208v26a2%202%200%200%201-2%202H20a2%202%200%200%201-2-2V15z'%20fill='%2312100e'%20stroke='%238a7240'%20stroke-width='1.8'/%3E%3Crect%20x='24'%20y='15'%20width='14'%20height='10'%20rx='1'%20fill='url(%23gold)'/%3E%3Crect%20x='23'%20y='33'%20width='18'%20height='11'%20rx='1.5'%20fill='%23c9a45a'%20opacity='0.24'%20stroke='%23c9a45a'%20stroke-width='1.5'/%3E%3C/svg%3E">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -277,6 +277,7 @@ Max All Party &amp; Inventory
 <div style="display:flex; gap:8px; margin-left:auto; flex-wrap:wrap;">
 <button class="btn btn-secondary btn-sm" id="btn-char-cure-states" type="button" title="Clear poison, death, and negative status effects">Cure States</button>
 <button class="btn btn-secondary btn-sm" id="btn-char-full-heal" type="button">Full Restore (HP/MP)</button>
+<button class="btn btn-secondary btn-sm" id="btn-party-full-heal" type="button" title="Restore HP/MP and clear status effects for all party members">Heal &amp; Cure Party</button>
 <button class="btn btn-warn btn-sm" id="btn-char-max-stats" type="button">Max All Stats (9999)</button>
 <button class="btn btn-warn btn-sm" id="btn-renpy-max-affection" type="button" style="display:none;">Max Affection</button>
 </div>
@@ -8196,8 +8197,26 @@ container.innerHTML = '';
 const skillsPanel = document.getElementById('char-skills-panel');
 if (skillsPanel) skillsPanel.innerHTML = '';
 const btnFullHeal = document.getElementById('btn-char-full-heal');
+const btnPartyHeal = document.getElementById('btn-party-full-heal');
 const btnCureStates = document.getElementById('btn-char-cure-states');
 const btnMaxStats = document.getElementById('btn-char-max-stats');
+const restoreActorVitals = (actor) => {
+if (!actor) return;
+if (actor._hp !== undefined) actor._hp = 9999;
+if (actor['@hp'] !== undefined) actor['@hp'] = 9999;
+if (actor._mp !== undefined) actor._mp = 9999;
+if (actor['@mp'] !== undefined) actor['@mp'] = 9999;
+if (actor['@sp'] !== undefined) actor['@sp'] = 9999;
+};
+const clearActorStates = (actor) => {
+if (!actor) return 0;
+let cleared = 0;
+if (Array.isArray(actor._states)) { cleared += actor._states.length; actor._states = []; }
+else if (actor._states && Array.isArray(actor._states['@a'])) { cleared += actor._states['@a'].length; actor._states['@a'] = []; }
+if (Array.isArray(actor['@states'])) { cleared += actor['@states'].length; actor['@states'] = []; }
+else if (actor['@states'] && Array.isArray(actor['@states']['@a'])) { cleared += actor['@states']['@a'].length; actor['@states']['@a'] = []; }
+return cleared;
+};
 const setEmptyCharState = () => {
 document.getElementById('badge-char-count').textContent = '0';
 const emptyOpt = document.createElement('option');
@@ -8205,7 +8224,7 @@ emptyOpt.value = '';
 emptyOpt.textContent = 'No party members';
 charDropdown.appendChild(emptyOpt);
 charDropdown.disabled = true;
-[btnCureStates, btnFullHeal, btnMaxStats].forEach(b => {
+[btnCureStates, btnFullHeal, btnPartyHeal, btnMaxStats].forEach(b => {
 if (b) { b.disabled = true; b.onclick = null; }
 });
 container.innerHTML = '<div class="empty-state">No party members in this save.</div>';
@@ -8228,7 +8247,7 @@ return;
 }
 document.getElementById('badge-char-count').textContent = validActors.length;
 charDropdown.disabled = false;
-[btnCureStates, btnFullHeal, btnMaxStats].forEach(b => {
+[btnCureStates, btnFullHeal, btnPartyHeal, btnMaxStats].forEach(b => {
 if (b) b.disabled = false;
 });
 if (skillsPanel) skillsPanel.style.display = '';
@@ -8252,25 +8271,29 @@ if (btnFullHeal) {
 btnFullHeal.onclick = () => {
 const actor = actorsData[activeCharacterIndex];
 if (!actor) return;
-if (actor._hp !== undefined) actor._hp = 9999;
-if (actor['@hp'] !== undefined) actor['@hp'] = 9999;
-if (actor._mp !== undefined) actor._mp = 9999;
-if (actor['@mp'] !== undefined) actor['@mp'] = 9999;
-if (actor['@sp'] !== undefined) actor['@sp'] = 9999;
+restoreActorVitals(actor);
 renderCharacterStats(actor);
 markSaveModified('Full Heal');
 showToast('Full HP/MP restore applied.', 'success');
+};
+}
+if (btnPartyHeal) {
+btnPartyHeal.onclick = () => {
+let clearedTotal = 0;
+validActors.forEach(item => {
+restoreActorVitals(item.actor);
+clearedTotal += clearActorStates(item.actor);
+});
+renderCharacterStats(actorsData[activeCharacterIndex]);
+markSaveModified('Heal & Cure Party');
+showToast(`Restored all ${validActors.length} party member(s) & cleared ${clearedTotal} state(s).`, 'success');
 };
 }
 if (btnCureStates) {
 btnCureStates.onclick = () => {
 const actor = actorsData[activeCharacterIndex];
 if (!actor) return;
-let cleared = 0;
-if (Array.isArray(actor._states)) { cleared = actor._states.length; actor._states = []; }
-else if (actor._states && Array.isArray(actor._states['@a'])) { cleared = actor._states['@a'].length; actor._states['@a'] = []; }
-if (Array.isArray(actor['@states'])) { cleared = actor['@states'].length; actor['@states'] = []; }
-else if (actor['@states'] && Array.isArray(actor['@states']['@a'])) { cleared = actor['@states']['@a'].length; actor['@states']['@a'] = []; }
+const cleared = clearActorStates(actor);
 renderCharacterStats(actor);
 markSaveModified('Cure States');
 showToast(`Cleared ${cleared} active status effect(s).`, 'success');
@@ -8612,6 +8635,7 @@ panel.innerHTML = `
 <select id="char-skill-picker" style="display:none; height:30px; line-height:1.2; min-width:190px; max-width:240px; padding:4px 8px; background:var(--bg-input); border:1px solid var(--border-color); border-radius:var(--radius-sm); color:var(--text-primary); font-size:0.82rem;"></select>
 <input type="number" id="char-add-skill-id" class="stat-input" placeholder="Skill ID" style="flex:0 0 auto; width:95px; padding:4px 8px;" min="1">
 <button type="button" class="btn btn-primary btn-sm" id="btn-char-add-skill">+ Learn Skill</button>
+<button type="button" class="btn btn-warn btn-sm" id="btn-char-learn-all-skills" title="Learn all non-dummy skills from Skills.json">Learn All DB Skills</button>
 </div>
 </div>
 ${missingSkillsHtml}
@@ -8647,6 +8671,44 @@ showToast('Learned Skill #' + sid, 'success');
 if (skillPicker) skillPicker.value = '';
 inpAddSkill.value = '';
 showToast('Skill #' + sid + ' is already learned.', 'info');
+}
+};
+}
+const btnLearnAllSkills = document.getElementById('btn-char-learn-all-skills');
+if (btnLearnAllSkills) {
+btnLearnAllSkills.onclick = () => {
+if (!hasSkillsDb) {
+showToast('Drop Skills.json first to learn all database skills.', 'warn');
+return;
+}
+let added = 0;
+let skippedDummy = 0;
+Object.keys(gameData.skills).forEach(k => {
+const sid = parseInt(k, 10);
+const sName = gameData.skills[k];
+const sMeta = gameData.meta && gameData.meta.skills ? gameData.meta.skills[k] : null;
+if (!sid || sid <= 0) return;
+if ((sMeta && sMeta.isDummy) || isDummyDbName(sName)) {
+skippedDummy++;
+return;
+}
+if (!skillsArr.includes(sid)) {
+if (!skillsAttached) {
+const isRubyActor = (currentFile && currentFile.engine === 'ruby') || actor.__ruby_class__ || actor['@name'] !== undefined;
+if (isRubyActor) actor['@skills'] = skillsArr;
+else actor._skills = skillsArr;
+skillsAttached = true;
+}
+skillsArr.push(sid);
+added++;
+}
+});
+if (added > 0) {
+markSaveModified('Learn All DB Skills');
+renderCharacterSkills(actor);
+showToast(`Learned ${added} DB skill(s)${skippedDummy ? ` (skipped ${skippedDummy} dummies)` : ''}.`, 'success');
+} else {
+showToast('Character already knows all valid DB skills.', 'info');
 }
 };
 }
