@@ -154,6 +154,7 @@ const appFiles = [
   'src/app/core/state.js',
   'src/app/core/ui_helpers.js',
   'src/app/core/modal_manager.js',
+  'src/app/core/gamedata_storage.js',
   'src/app/core/file_router.js',
   'src/app/db/db_loader.js',
   'src/app/db/db_bulk.js',

@@ -104,6 +104,7 @@
       deferredInstallPrompt = null;
     };
   }
+  restoreGameDataCache();
   if (
     typeof navigator !== 'undefined' &&
     navigator.serviceWorker &&

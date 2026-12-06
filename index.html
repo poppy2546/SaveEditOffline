@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="page-type" content="software">
 <meta name="site-kind" content="software">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Nf/ToRlTE5WHAcUup/HoO1NKmlo9aYGuTrhXerS4M3Y=' 'sha256-lfTRy/CZ9XFhtmS8BIQm7D35JjeAGkx5EW6DMVqnh+c=' 'sha256-8cNVQShsyRXz2w0W4op4kITfHmElCuBHkIaR/iR9y3c=' 'sha256-Naa6gW1Th8tqyPQty1q3dLXP6qcpTLkUzxKUHgz05GM=' 'sha256-Ryk+fOD7AfQBRfUDGTaO1LsF6wKHKLaacUTux0e2OXc=' 'sha256-LK8HW0EPIsf5O9rE9P7d8+LLsTLG2gS0de3cpe8lEQY=' 'sha256-nIkw1eQciPC3SJh02yXY3LX7eI0ftKwA1m1f9RLh1Zk=' 'sha256-O/yCzpLGbh7o5PaN/KqMikXuMLd+E9AYxJbG5pyitkw=' https://static.cloudflareinsights.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; form-action 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Nf/ToRlTE5WHAcUup/HoO1NKmlo9aYGuTrhXerS4M3Y=' 'sha256-lfTRy/CZ9XFhtmS8BIQm7D35JjeAGkx5EW6DMVqnh+c=' 'sha256-8cNVQShsyRXz2w0W4op4kITfHmElCuBHkIaR/iR9y3c=' 'sha256-Naa6gW1Th8tqyPQty1q3dLXP6qcpTLkUzxKUHgz05GM=' 'sha256-Ryk+fOD7AfQBRfUDGTaO1LsF6wKHKLaacUTux0e2OXc=' 'sha256-LK8HW0EPIsf5O9rE9P7d8+LLsTLG2gS0de3cpe8lEQY=' 'sha256-nIkw1eQciPC3SJh02yXY3LX7eI0ftKwA1m1f9RLh1Zk=' 'sha256-CGn4xZB6CqWRk0BRabs9qecoXrrLvYr4OyGCL2En5D8=' https://static.cloudflareinsights.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'none'; form-action 'none';">
 <title>Universal RPG Maker Save Editor</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Cdefs%3E%3ClinearGradient%20id='bg'%20x1='0%25'%20y1='0%25'%20x2='100%25'%20y2='100%25'%3E%3Cstop%20offset='0%25'%20stop-color='%23181512'/%3E%3Cstop%20offset='100%25'%20stop-color='%230c0a08'/%3E%3C/linearGradient%3E%3ClinearGradient%20id='gold'%20x1='0%25'%20y1='0%25'%20x2='100%25'%20y2='100%25'%3E%3Cstop%20offset='0%25'%20stop-color='%23f2dfb6'/%3E%3Cstop%20offset='100%25'%20stop-color='%23c9a45a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20x='2'%20y='2'%20width='60'%20height='60'%20rx='8'%20fill='url(%23bg)'%20stroke='url(%23gold)'%20stroke-width='2.5'/%3E%3Cpath%20d='M18%2015h22l8%208v26a2%202%200%200%201-2%202H20a2%202%200%200%201-2-2V15z'%20fill='%2312100e'%20stroke='%238a7240'%20stroke-width='1.8'/%3E%3Crect%20x='24'%20y='15'%20width='14'%20height='10'%20rx='1'%20fill='url(%23gold)'/%3E%3Crect%20x='23'%20y='33'%20width='18'%20height='11'%20rx='1.5'%20fill='%23c9a45a'%20opacity='0.24'%20stroke='%23c9a45a'%20stroke-width='1.5'/%3E%3C/svg%3E">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -29,7 +29,7 @@
 :root{--p-bg: #0c0a08;--p-surface: #181512;--p-ink: #ffffff;--p-muted: #b8b2aa;--p-accent: #c9a45a;--p-accent-ink: #0c0a08;--p-action: #c9a45a;--p-action-ink: #0c0a08;--p-inv-bg: #ffffff;--p-inv-surface: #ecedec;--p-inv-ink: #0c0a08;--p-inv-muted: #66615b;--p-inv-accent: #0c0a08;--p-inv-accent-ink: #ffffff;--p-inv-action: #0c0a08;--p-inv-action-ink: #ffffff;--action: var(--p-action);--action-ink: var(--p-action-ink);--font-display: "Instrument Sans", system-ui, sans-serif;--font-text: "Instrument Sans", system-ui, sans-serif;--font-mono: "DM Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;--display-weight: 500;--display-tracking: -0.028em;--display-tracking-xl: -0.036em;--display-stretch: 96%;--ly-scale: 1.04;--r-sm: 4px;--r-md: 6px;--r-lg: 8px;--r-btn: 6px;--s-4: 16px;--s-5: 20px;--s-6: 24px;--ease-ui: cubic-bezier(0.2, 0, 0, 1);--ease-out-ui: cubic-bezier(0.22, 1, 0.36, 1);--ease-in-ui: cubic-bezier(0.4, 0, 1, 1);--dur-fast: 110ms;--dur-ui: 150ms;--dur-modal: 170ms;--bg-main: var(--p-bg);--bg-header: #12100e;--bg-card: #181512;--bg-card-hover: #211d19;--bg-elevated: #28231e;--bg-input: #090806;--border-color: rgba(255, 255, 255, 0.16);--border-subtle: rgba(255, 255, 255, 0.09);--border-focus: #c9a45a;--text-primary: #ffffff;--text-secondary: #d4cec6;--text-muted: #b8b2aa;--accent-sand: #c9a45a;--accent-sand-hover: #dbb86e;--accent-sand-text: #0c0a08;--accent-sage: #8a7240;--accent-sage-bright: #e0be75;--accent-sage-bg: #241e14;--accent-amber: #e9c46a;--accent-amber-bg: #2c2415;--accent-terra: #e28570;--accent-terra-bg: #321b16;--font-sans: var(--font-text);--radius-sm: var(--r-sm);--radius-md: var(--r-md);--radius-lg: var(--r-lg);}*, *::before, *::after{box-sizing: border-box;}html{-webkit-text-size-adjust: 100%;margin: 0;}img, svg, video, canvas{display: block;max-width: 100%;}[hidden]{display: none !important;}a{color: inherit;text-decoration: none;}a:hover{text-decoration: underline;text-underline-offset: 3px;}button, input, select, textarea{font: inherit;color: inherit;}h1, h2, h3, h4, p, ul, ol{margin: 0;}code{font-family: var(--font-mono);}.wrap{margin-inline: auto;}::selection{background: rgba(201, 164, 90, 0.3);}::placeholder{color: var(--text-muted);opacity: 0.95;}a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible{outline: 2px solid var(--accent-sand, #c9a45a);outline-offset: 2px;}#studio, #top, main section[id]{scroll-margin-top: 16px;}.skip-link{position: fixed;left: 12px;top: -120px;z-index: 200;padding: 10px 14px;border-radius: var(--r-btn);background: var(--action);color: var(--action-ink);font: 500 14px/1 var(--font-text);}.skip-link:focus{top: 12px;}html, body{min-height: 100%;}body{margin: 0;min-height: 100vh;min-height: 100dvh;display: flex;flex-direction: column;background: var(--bg-main);color: var(--text-primary);font-family: var(--font-text);font-size: 16px;line-height: 1.5;-webkit-font-smoothing: antialiased;text-rendering: optimizeLegibility;overflow-x: clip;}main{flex: 1 1 auto;display: flex;flex-direction: column;min-height: 0;}main > section.section.studio-section{flex: 1 1 auto;padding: 16px 0 20px !important;height: auto !important;min-height: 0 !important;display: flex !important;flex-direction: column;align-items: stretch;}main > section.section > .wrap{flex: 1 1 auto;}#studio > .wrap,
 footer.footer > .wrap{max-width: 1440px;width: 100%;padding-inline: 20px;}#studio > .wrap{position: relative;display: flex;flex-direction: column;gap: var(--s-5);min-width: 0;}@media (min-width: 640px) and (max-width: 1023px){#studio > .wrap{gap: var(--s-6);}}@media (max-width: 639px){#studio > .wrap{gap: var(--s-4);height: 100%;}}#studio .section-head{margin-bottom: 0;}.studio-shell{background: var(--bg-main);border: 1px solid var(--border-color);border-radius: var(--r-lg);overflow: hidden;display: flex;flex-direction: column;flex: 1 1 auto;min-height: 440px;min-width: 0;max-width: 100%;}@media (max-width: 639px){.studio-shell{min-height: 0;flex: 1 1 auto;}}.studio-shell *{box-sizing: border-box;}#studio .ico{width: 15px;height: 15px;stroke: currentColor;stroke-width: 1.75;stroke-linecap: round;stroke-linejoin: round;fill: none;flex-shrink: 0;}#studio .ico-lg{width: 22px;height: 22px;stroke-width: 1.5;}#studio .ico-xl{width: 32px;height: 32px;stroke-width: 1.4;}.studio-header{background: var(--bg-header);border-bottom: 1px solid var(--border-color);padding: 12px 18px;display: flex;flex-wrap: wrap;align-items: center;justify-content: space-between;gap: 12px;}#header-db-actions{width: 100%;justify-content: center;flex-wrap: wrap;padding-top: 10px;border-top: 1px solid var(--border-subtle);}@media (max-width: 900px){.studio-header{justify-content: center;text-align: center;}.studio-header .logo-wrap{justify-content: center;}}.logo-wrap{display: flex;align-items: center;gap: 10px;min-width: 0;max-width: 100%;}.logo-icon{width: 30px;height: 30px;flex-shrink: 0;background: var(--bg-card);border: 1px solid var(--border-color);border-radius: var(--radius-md);display: flex;align-items: center;justify-content: center;color: var(--accent-sand);}.brand-title{font-size: 0.98rem;font-weight: 500;letter-spacing: -0.02em;color: var(--text-primary);margin: 0;}.badge-promax, .badge-offline{font-family: var(--font-mono);font-size: 0.8125rem;font-weight: 500;letter-spacing: 0.02em;padding: 3px 8px;border-radius: var(--radius-sm);margin-left: 8px;white-space: nowrap;}.badge-promax{background: var(--bg-elevated);color: var(--accent-sand);border: 1px solid var(--border-color);}.badge-offline{background: var(--accent-sage-bg);color: var(--accent-sage-bright);border: 1px solid var(--accent-sage);}@media (max-width: 639px){.badge-offline{font-size: 0.72rem;padding: 2px 7px;margin-left: 0;}}.header-controls{display: flex;align-items: center;gap: 8px;flex-wrap: wrap;justify-content: center;}.mode-switch-bar{display: flex;gap: 8px;flex-wrap: wrap;justify-content: center;}.mode-btn{height: 44px;min-height: 44px;padding: 0 16px;border-radius: var(--r-btn);border: 1px solid var(--border-color);background: var(--bg-card);color: var(--text-primary);font-family: var(--font-sans);font-size: 15px;font-weight: 500;cursor: pointer;transition: background var(--dur-fast) var(--ease-ui), color var(--dur-fast) var(--ease-ui), border-color var(--dur-fast) var(--ease-ui), transform var(--dur-fast) var(--ease-ui);display: inline-flex;align-items: center;gap: 7px;}.mode-btn:hover{background: var(--bg-card-hover);border-color: var(--text-secondary);}.mode-btn:active:not(:disabled){transform: scale(0.98);}.mode-btn.active, .mode-btn.active-db{background: var(--bg-card);color: var(--accent-sand);border-color: var(--border-color);box-shadow: inset 0 -2px 0 var(--accent-sand);}.studio-container{max-width: none;width: 100%;margin: 0 auto;padding: 18px 20px;flex: 1 1 auto;display: flex;flex-direction: column;overflow-y: auto;}.studio-dropzone{width: 100%;flex: 1 1 auto;border: 1px dashed var(--border-color);border-radius: var(--radius-lg);background: var(--bg-card);padding: 32px 24px;cursor: pointer;display: flex;flex-direction: column;align-items: center;justify-content: center;text-align: center;gap: 12px;transition: border-color var(--dur-fast) var(--ease-ui), background var(--dur-fast) var(--ease-ui);}.studio-dropzone:hover, .studio-dropzone.drag-over{border-color: var(--accent-sand);background: var(--bg-card-hover);}.data-dropzone{border: 1px dashed var(--text-secondary);border-radius: var(--radius-md);padding: 32px;text-align: center;cursor: pointer;background: var(--bg-header);transition: border-color var(--dur-fast) var(--ease-ui), background var(--dur-fast) var(--ease-ui);}.data-dropzone:hover, .data-dropzone.drag-over{border-color: var(--accent-sand);background: var(--bg-card-hover);}.drop-label-mobile{display: none;}@media (hover: none), (max-width: 639px){.drop-label-desktop{display: none;}.drop-label-mobile{display: inline;}}.studio-codec-bar{display: flex;flex-wrap: wrap;gap: 8px;width: 100%;margin-top: 10px;align-items: center;justify-content: center;}.studio-codec-tag{font-family: var(--font-mono);font-size: 13px;color: var(--text-secondary);background: var(--bg-card);border: 1px solid var(--border-subtle);border-radius: var(--r-sm);padding: 4px 10px;}#studio .btn{display: inline-flex;align-items: center;justify-content: center;gap: 7px;height: 44px;min-height: 44px;padding: 0 18px;border-radius: var(--r-btn);font-size: 15px;font-weight: 500;font-family: var(--font-sans);letter-spacing: 0;text-decoration: none;cursor: pointer;border: 1px solid var(--border-color);background: var(--bg-card);color: var(--text-primary);transition: background-color 0.12s var(--ease-ui), border-color 0.12s var(--ease-ui), color 0.12s var(--ease-ui), opacity 0.12s var(--ease-ui), transform 0.12s var(--ease-ui);user-select: none;white-space: nowrap;}#studio .btn::after{display: none;content: none;}#studio .btn:hover:not(:disabled){background: var(--bg-card-hover);border-color: var(--text-secondary);}#studio .btn:active:not(:disabled){transform: scale(0.98);}#studio .btn:focus-visible{outline: 2px solid var(--border-focus);outline-offset: 2px;}#studio .btn:disabled{opacity: 0.45;cursor: not-allowed;pointer-events: none;}#studio .btn-primary, #studio .btn-blue{background: var(--accent-sand);color: var(--accent-sand-text);border-color: transparent;font-weight: 600;}#studio .btn-primary:hover:not(:disabled), #studio .btn-blue:hover:not(:disabled){background: var(--accent-sand-hover);border-color: transparent;color: var(--accent-sand-text);}#studio .btn-secondary, #studio .btn-purple{background: var(--bg-card);color: var(--text-primary);border-color: var(--border-color);}#studio .btn-secondary:hover:not(:disabled), #studio .btn-purple:hover:not(:disabled){background: var(--bg-card-hover);border-color: var(--text-secondary);}#studio .btn-gold, #studio .btn-secret, #studio .btn-warn{background: var(--bg-header);color: #f3d284;border-color: #8a6c2d;}#studio .btn-gold:hover:not(:disabled), #studio .btn-secret:hover:not(:disabled), #studio .btn-warn:hover:not(:disabled){background: #2c2415;border-color: var(--accent-amber);}#studio .btn-danger{background: var(--accent-terra-bg);color: #f4aca0;border-color: #8a4332;}#studio .btn-danger:hover:not(:disabled){background: #3f241f;border-color: var(--accent-terra);}#studio .studio-header .btn-sm{height: 44px;min-height: 44px;padding: 0 16px;font-size: 15px;border-radius: var(--r-btn);}#studio .section-panel .btn-sm,
 #studio #save-editor-screen .btn-sm,
-#studio #db-modder-screen .btn-sm{height: auto;min-height: 34px;padding: 6px 12px;font-size: 0.8125rem;border-radius: var(--r-sm);}.loaded-file-bar, .quick-actions-bar{background: var(--bg-card);border: 1px solid var(--border-color);border-radius: var(--radius-lg);padding: 12px 16px;display: flex;flex-wrap: wrap;align-items: center;justify-content: space-between;gap: 12px;min-width: 0;max-width: 100%;}.loaded-file-meta{display: flex;align-items: center;gap: 8px;flex-wrap: wrap;min-width: 0;flex: 1 1 240px;}#label-filename{font-weight: 500;font-size: 0.96rem;color: var(--text-primary);font-family: var(--font-mono);word-break: break-word;min-width: 0;}.loaded-file-actions{display: flex;align-items: center;gap: 8px;flex-wrap: wrap;margin-left: auto;}.change-pill{display: inline-flex;align-items: center;gap: 6px;min-height: 34px;padding: 5px 12px;border-radius: 999px;background: var(--bg-input);border: 1px solid var(--border-color);color: var(--text-secondary);font-family: var(--font-mono);font-size: 0.8125rem;font-weight: 500;cursor: pointer;transition: background var(--dur-fast) var(--ease-ui), border-color var(--dur-fast) var(--ease-ui), color var(--dur-fast) var(--ease-ui), transform var(--dur-fast) var(--ease-ui);}.change-pill:hover{border-color: var(--text-secondary);color: var(--text-primary);}.change-pill:active{transform: scale(0.98);}.change-pill.has-changes{background: rgba(201, 164, 90, 0.18);border-color: var(--accent-sand);color: #f3d284;font-weight: 600;}.unsaved-dot{display: none;width: 8px;height: 8px;border-radius: 50%;background: #0c0a08;box-shadow: 0 0 0 2px #f3d284;flex-shrink: 0;}#btn-review-download.has-unsaved .unsaved-dot{display: inline-block;}.more-menu-wrap{position: relative;}.more-menu{position: absolute;right: 0;top: calc(100% + 6px);min-width: 196px;background: var(--bg-elevated);border: 1px solid var(--border-color);border-radius: var(--radius-md);padding: 6px;display: flex;flex-direction: column;gap: 4px;z-index: 40;box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);opacity: 0;visibility: hidden;pointer-events: none;transform-origin: top right;transform: translateY(-3px) scale(0.985);transition: opacity var(--dur-fast) var(--ease-in-ui), transform var(--dur-fast) var(--ease-in-ui), visibility 0s linear var(--dur-fast);}.more-menu.open{opacity: 1;visibility: visible;pointer-events: auto;transform: translateY(0) scale(1);transition: opacity var(--dur-ui) var(--ease-out-ui), transform var(--dur-ui) var(--ease-out-ui), visibility 0s;}#studio .more-menu .more-menu-item{width: 100%;justify-content: flex-start;text-align: left;}.more-menu-sep{height: 1px;background: var(--border-subtle);margin: 2px 4px;}.gold-bar{background: var(--bg-header);border: 1px solid var(--border-color);border-radius: var(--radius-md);padding: 8px 12px;display: flex;flex-wrap: wrap;align-items: center;gap: 8px;max-width: 100%;min-width: 0;}.gold-input{background: var(--bg-input);border: 1px solid var(--border-color);border-radius: var(--radius-sm);color: var(--text-primary);font-family: var(--font-mono);font-size: 0.9rem;font-weight: 500;width: 120px;max-width: 100%;min-width: 0;flex: 1 1 96px;padding: 6px 8px;}.char-select{min-width: 0;flex: 1 1 200px;max-width: 100%;}.empty-state{grid-column: 1 / -1;background: var(--bg-header);border: 1px dashed var(--border-color);border-radius: var(--radius-md);padding: 28px 16px;text-align: center;color: var(--text-secondary);font-size: 0.9375rem;}.stat-input, .db-row-id, .meta-pill, .tab-badge, #tab-raw td, .item-card{font-variant-numeric: tabular-nums;}#save-loading-bar{position: fixed;top: 0;left: 0;right: 0;height: 3px;z-index: 9999;pointer-events: none;opacity: 0;background: rgba(212, 175, 110, 0.16);overflow: hidden;transition: opacity 0.15s ease;}#save-loading-bar.active{opacity: 1;}#save-loading-bar::after{content: '';display: block;width: 38%;height: 100%;background: var(--accent-sand);animation: saveLoadingSlide 1.1s ease-in-out infinite;}@keyframes saveLoadingSlide{0%{transform: translateX(-100%);}100%{transform: translateX(360%);}}@media (prefers-reduced-motion: reduce){#save-loading-bar::after{animation: none;width: 100%;}}#tab-raw thead th{position: sticky;top: 0;background: var(--bg-header);z-index: 2;box-shadow: inset 0 -1px 0 var(--border-color);}#tab-raw thead th:has(> button.raw-sort-btn){padding: 0;}.raw-sort-btn{width: 100%;min-height: 36px;padding: 10px 14px;border: 0;background: transparent;color: inherit;font: inherit;font-weight: 600;text-align: left;display: flex;align-items: center;justify-content: space-between;gap: 6px;cursor: pointer;}.raw-sort-btn:hover{color: var(--text-primary);}.raw-sort-btn:focus-visible{outline: 2px solid var(--accent-sand);outline-offset: -2px;}th[aria-sort="ascending"] .raw-sort-icon::after{content: '▲';font-size: 0.7rem;color: var(--accent-sand);}th[aria-sort="descending"] .raw-sort-icon::after{content: '▼';font-size: 0.7rem;color: var(--accent-sand);}th:not([aria-sort]) .raw-sort-icon::after{content: '⇅';font-size: 0.7rem;opacity: 0.45;}@media (max-width: 639px){#studio .studio-header{padding: 10px 12px;gap: 8px;}#studio .studio-container{padding: 12px;}#studio .studio-dropzone{padding: 18px 14px;gap: 10px;}#studio .mode-btn, #studio .studio-header .btn, #studio #btn-select-save-file, #studio #btn-quick-open-db{padding: 0 12px;font-size: 14px;}.loaded-file-bar, .quick-actions-bar{padding: 10px 12px;gap: 10px;}.loaded-file-actions{width: 100%;justify-content: flex-start;margin-left: 0;}.gold-bar{width: 100%;}#studio .section-panel .btn-sm,
+#studio #db-modder-screen .btn-sm{height: auto;min-height: 34px;padding: 6px 12px;font-size: 0.8125rem;border-radius: var(--r-sm);}.loaded-file-bar, .quick-actions-bar{background: var(--bg-card);border: 1px solid var(--border-color);border-radius: var(--radius-lg);padding: 12px 16px;display: flex;flex-wrap: wrap;align-items: center;justify-content: space-between;gap: 12px;min-width: 0;max-width: 100%;}.loaded-file-meta{display: flex;align-items: center;gap: 8px;flex-wrap: wrap;min-width: 0;flex: 1 1 240px;}#label-filename{font-weight: 500;font-size: 0.96rem;color: var(--text-primary);font-family: var(--font-mono);word-break: break-word;min-width: 0;}.loaded-file-actions{display: flex;align-items: center;gap: 8px;flex-wrap: wrap;margin-left: auto;}.change-pill{display: inline-flex;align-items: center;gap: 6px;min-height: 34px;padding: 5px 12px;border-radius: 999px;background: var(--bg-input);border: 1px solid var(--border-color);color: var(--text-secondary);font-family: var(--font-mono);font-size: 0.8125rem;font-weight: 500;cursor: pointer;transition: background var(--dur-fast) var(--ease-ui), border-color var(--dur-fast) var(--ease-ui), color var(--dur-fast) var(--ease-ui), transform var(--dur-fast) var(--ease-ui);}.change-pill:hover{border-color: var(--text-secondary);color: var(--text-primary);}.change-pill:active{transform: scale(0.98);}.change-pill.has-changes{background: rgba(201, 164, 90, 0.18);border-color: var(--accent-sand);color: #f3d284;font-weight: 600;}.unsaved-dot{display: none;width: 8px;height: 8px;border-radius: 50%;background: #0c0a08;box-shadow: 0 0 0 2px #f3d284;flex-shrink: 0;}#btn-review-download.has-unsaved .unsaved-dot{display: inline-block;}.more-menu-wrap{position: relative;}.more-menu{position: absolute;right: 0;top: calc(100% + 6px);min-width: 196px;background: var(--bg-elevated);border: 1px solid var(--border-color);border-radius: var(--radius-md);padding: 6px;display: flex;flex-direction: column;gap: 4px;z-index: 40;box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);opacity: 0;visibility: hidden;pointer-events: none;transform-origin: top right;transform: translateY(-3px) scale(0.985);transition: opacity var(--dur-fast) var(--ease-in-ui), transform var(--dur-fast) var(--ease-in-ui), visibility 0s linear var(--dur-fast);}.more-menu.open{opacity: 1;visibility: visible;pointer-events: auto;transform: translateY(0) scale(1);transition: opacity var(--dur-ui) var(--ease-out-ui), transform var(--dur-ui) var(--ease-out-ui), visibility 0s;}#studio .more-menu .more-menu-item{width: 100%;justify-content: flex-start;text-align: left;}.more-menu-sep{height: 1px;background: var(--border-subtle);margin: 2px 4px;}.gold-bar{background: var(--bg-header);border: 1px solid var(--border-color);border-radius: var(--radius-md);padding: 8px 12px;display: flex;flex-wrap: wrap;align-items: center;gap: 8px;max-width: 100%;min-width: 0;}.gold-input{background: var(--bg-input);border: 1px solid var(--border-color);border-radius: var(--radius-sm);color: var(--text-primary);font-family: var(--font-mono);font-size: 0.9rem;font-weight: 500;width: 120px;max-width: 100%;min-width: 0;flex: 1 1 96px;padding: 6px 8px;}.char-select{min-width: 0;flex: 1 1 200px;max-width: 100%;}.empty-state{grid-column: 1 / -1;background: var(--bg-header);border: 1px dashed var(--border-color);border-radius: var(--radius-md);padding: 28px 16px;text-align: center;color: var(--text-secondary);font-size: 0.9375rem;}.stat-input, .db-row-id, .meta-pill, .tab-badge, #tab-raw td, .item-card{font-variant-numeric: tabular-nums;}#save-loading-bar{position: fixed;top: 0;left: 0;right: 0;height: 3px;z-index: 9999;pointer-events: none;opacity: 0;background: rgba(212, 175, 110, 0.16);overflow: hidden;transition: opacity 0.15s ease;}#save-loading-bar.active{opacity: 1;}#save-loading-bar::after{content: '';display: block;width: 38%;height: 100%;background: var(--accent-sand);animation: saveLoadingSlide 1.1s ease-in-out infinite;}@keyframes saveLoadingSlide{0%{transform: translateX(-100%);}100%{transform: translateX(360%);}}@media (prefers-reduced-motion: reduce){#save-loading-bar::after{animation: none;width: 100%;}}#tab-raw thead th{position: sticky;top: 0;background: var(--bg-header);z-index: 2;box-shadow: inset 0 -1px 0 var(--border-color);}#tab-raw thead th:has(> button.raw-sort-btn){padding: 0;}.raw-sort-btn{width: 100%;min-height: 36px;padding: 10px 14px;border: 0;background: transparent;color: inherit;font: inherit;font-weight: 600;text-align: left;display: flex;align-items: center;justify-content: space-between;gap: 6px;cursor: pointer;}.raw-sort-btn:hover{color: var(--text-primary);}.raw-sort-btn:focus-visible{outline: 2px solid var(--accent-sand);outline-offset: -2px;}th[aria-sort="ascending"] .raw-sort-icon::after{content: '▲';font-size: 0.7rem;color: var(--accent-sand);}th[aria-sort="descending"] .raw-sort-icon::after{content: '▼';font-size: 0.7rem;color: var(--accent-sand);}th:not([aria-sort]) .raw-sort-icon::after{content: '⇅';font-size: 0.7rem;opacity: 0.45;}@media (max-width: 639px){#studio .studio-header{padding: 10px 12px;gap: 8px;}#studio .studio-container{padding: 12px;}#studio .studio-dropzone{padding: 18px 14px;gap: 10px;}#studio .mode-btn, #studio .studio-header .btn, #studio #btn-select-save-file, #studio #btn-select-game-folder-welcome{padding: 0 12px;font-size: 14px;}.loaded-file-bar, .quick-actions-bar{padding: 10px 12px;gap: 10px;}.loaded-file-actions{width: 100%;justify-content: flex-start;margin-left: 0;}.gold-bar{width: 100%;}#studio .section-panel .btn-sm,
 #studio #save-editor-screen .btn-sm,
 #studio #db-modder-screen .btn-sm,
 #studio .tab-btn,
@@ -108,8 +108,12 @@ Help (?)
 </button>
 </div>
 <div style="display:none; align-items:center; gap:8px;" id="header-db-actions">
-<button class="btn btn-secondary btn-sm" id="btn-open-db-file" type="button">
+<button class="btn btn-primary btn-sm" id="btn-open-db-folder" type="button">
 <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+Select Game Folder
+</button>
+<button class="btn btn-secondary btn-sm" id="btn-open-db-file" type="button">
+<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
 Open JSON File(s)
 </button>
 <button class="btn btn-secondary btn-sm" id="btn-clear-db-header" type="button" title="Clear all loaded database files">
@@ -143,7 +147,7 @@ Runs locally in your browser.
 <input type="file" id="file-input" multiple style="display:none;">
 <div style="display:flex; gap:10px; margin-top:4px; flex-wrap:wrap; justify-content:center;">
 <button class="btn btn-primary" type="button" id="btn-select-save-file">Open save file</button>
-<button class="btn btn-secondary" type="button" id="btn-quick-open-db">Open database JSON</button>
+<button class="btn btn-secondary" type="button" id="btn-select-game-folder-welcome">Select Game Folder</button>
 </div>
 <div class="studio-codec-bar" aria-label="Supported formats">
 <span class="studio-codec-tag">.rmmzsave</span>
@@ -307,17 +311,22 @@ Max All Party &amp; Inventory
 <div style="background:var(--bg-card); border:1px solid var(--border-color); border-radius:var(--radius-lg); padding:24px;">
 <h3 style="font-size:1rem; color:var(--text-primary); margin-bottom:6px; font-weight:600;">Load Game Reference Data (Optional)</h3>
 <p style="color:var(--text-secondary); font-size:0.84rem; margin-bottom:16px;">
-Drop <code>Items.json</code>, <code>Weapons.json</code>, <code>Armors.json</code>, or <code>System.json</code> to resolve raw IDs into readable names across all tabs.
+Drop your game folder (or <code>Items.json</code>, <code>Weapons.json</code>, <code>Armors.json</code>, <code>Skills.json</code>, <code>System.json</code>, <code>IconSet.png</code>) to resolve raw IDs into readable names and icons across all tabs.
 </p>
 <div class="data-dropzone" id="data-dropzone">
 <div style="color:var(--accent-sand); margin-bottom:8px;" aria-hidden="true">
 <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
 </div>
-<div style="font-weight:600; color:var(--text-primary); font-size:0.88rem;">Drop JSON reference files here or click to browse</div>
-<input type="file" id="data-file-input" multiple accept=".json" style="display:none;">
+<div style="font-weight:600; color:var(--text-primary); font-size:0.88rem;">Drop game folder or JSON/IconSet files here, or click to browse</div>
+<input type="file" id="data-file-input" multiple accept=".json,.png" style="display:none;">
 </div>
 <div style="margin-top:14px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
-<span style="font-size:0.78rem; color:var(--text-secondary);">Japanese RPG files auto-decode stats &amp; tags offline.</span>
+<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+<button class="btn btn-primary btn-sm" id="btn-select-game-folder" type="button">Select Game Folder</button>
+<select id="datafiles-profile-select" aria-label="Cached Game Profile" style="display:none; height:30px; max-width:240px; padding:4px 8px; background:var(--bg-input); border:1px solid var(--border-color); border-radius:var(--radius-sm); color:var(--text-primary); font-size:0.8rem;"></select>
+<button class="btn btn-secondary btn-sm" id="btn-delete-profile" type="button" style="display:none;">Delete Profile</button>
+<button class="btn btn-secondary btn-sm" id="btn-clear-all-ref" type="button">Clear All Data</button>
+</div>
 <button class="btn btn-secondary btn-sm" id="btn-translate-jp" type="button" style="display:none;">Translate JP (Browser AI)</button>
 </div>
 <div id="datafiles-status-list" style="margin-top:12px; display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:10px;"></div>
@@ -345,17 +354,21 @@ Drop <code>Items.json</code>, <code>Weapons.json</code>, <code>Armors.json</code
 </div>
 </div>
 <div id="db-modder-screen">
-<div class="db-drop-banner" id="db-drop-banner">
-<div style="display:flex; align-items:center; gap:14px;">
+<div class="db-drop-banner" id="db-drop-banner" style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;">
+<div style="display:flex; align-items:center; gap:14px; flex:1 1 320px; min-width:0;">
 <div style="color:var(--accent-sand); display:flex; align-items:center;" aria-hidden="true">
 <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
 </div>
 <div>
-<div style="font-weight:600; font-size:0.92rem; color:var(--text-primary);">Drop Database JSON files here or click to browse (Multi-file supported)</div>
+<div style="font-weight:600; font-size:0.92rem; color:var(--text-primary);">Drop your game folder or Database JSON files here</div>
 <div style="font-size:0.78rem; color:var(--text-secondary);">
-Locate files in your game's <code>data/</code> or <code>www/data/</code> folder (<code>Weapons.json</code>, <code>Armors.json</code>, <code>Items.json</code>, <code>Skills.json</code>, <code>Enemies.json</code>, <code>Classes.json</code>, <code>Actors.json</code>, <code>States.json</code>, <code>System.json</code>) and drop them together.
+Loads <code>Weapons.json</code>, <code>Armors.json</code>, <code>Items.json</code>, <code>Skills.json</code>, <code>Enemies.json</code>, <code>Classes.json</code>, <code>Actors.json</code>, <code>States.json</code>, and <code>System.json</code> from <code>data/</code> or <code>www/data/</code>.
 </div>
 </div>
+</div>
+<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+<button class="btn btn-primary btn-sm" id="btn-db-banner-folder" type="button">Select Game Folder</button>
+<button class="btn btn-secondary btn-sm" id="btn-db-banner-files" type="button">Open JSON File(s)</button>
 </div>
 <input type="file" id="db-multi-file-input" multiple accept=".json" style="display:none;">
 </div>
@@ -3789,7 +3802,10 @@ variables: {}, switches: {},
 meta: { items: {}, weapons: {}, armors: {}, skills: {}, states: {} },
 rawArrays: { items: null, weapons: null, armors: null, skills: null, states: null },
 noteTagSchemas: { weapons: [], armors: [] },
-aiTrans: {}
+aiTrans: {},
+iconSetUrl: '',
+versionId: '',
+gameTitle: ''
 };
 let compareBaseline = null;
 let flatEntries = [];
@@ -4048,10 +4064,6 @@ if (typeof btnMoreActions.focus === 'function') btnMoreActions.focus();
 }
 const btnSelectSave = document.getElementById('btn-select-save-file');
 if (btnSelectSave) btnSelectSave.onclick = () => fileInput.click();
-document.getElementById('btn-quick-open-db').onclick = () => {
-switchAppMode('database');
-document.getElementById('btn-open-db-file').click();
-};
 function debounceInput(fn, delay = 250) {
 let timer = null;
 return function(e) {
@@ -4215,6 +4227,464 @@ focusEl: btnHelpClose || btnHelpCloseTop
 if (btnOpenHelp) btnOpenHelp.onclick = openHelpModal;
 if (btnHelpClose) btnHelpClose.onclick = closeHelpModal;
 if (btnHelpCloseTop) btnHelpCloseTop.onclick = closeHelpModal;
+const GD_DB_NAME = 'SaveEditOfflineDB';
+const GD_STORE_NAME = 'gameDataCache';
+const GD_CACHE_KEY = 'latest';
+const GD_INDEX_KEY = 'profiles_index';
+let gdSaveTimer = null;
+const RELEVANT_FOLDER_FILES = new Set([
+'items.json', 'weapons.json', 'armors.json', 'skills.json',
+'enemies.json', 'classes.json', 'actors.json',
+'states.json', 'system.json', 'iconset.png'
+]);
+function openGameDataDb() {
+if (typeof indexedDB === 'undefined') return Promise.resolve(null);
+return new Promise((resolve) => {
+try {
+const req = indexedDB.open(GD_DB_NAME, 1);
+req.onupgradeneeded = () => {
+const db = req.result;
+if (!db.objectStoreNames.contains(GD_STORE_NAME)) {
+db.createObjectStore(GD_STORE_NAME);
+}
+};
+req.onsuccess = () => resolve(req.result);
+req.onerror = () => resolve(null);
+} catch (e) {
+resolve(null);
+}
+});
+}
+function applyIconSetUrl(dataUrl) {
+gameData.iconSetUrl = dataUrl || '';
+if (typeof document === 'undefined' || !document.documentElement) return;
+if (gameData.iconSetUrl) {
+document.documentElement.style.setProperty('--rpg-iconset', `url("${gameData.iconSetUrl}")`);
+} else {
+document.documentElement.style.removeProperty('--rpg-iconset');
+}
+}
+function getIconHtml(iconIndex, size = 24) {
+const idx = Number(iconIndex) || 0;
+if (!gameData.iconSetUrl || idx <= 0) return '';
+const col = idx % 16;
+const row = Math.floor(idx / 16);
+const scale = size / 32;
+const bgW = Math.round(512 * scale);
+const posX = -Math.round(col * size);
+const posY = -Math.round(row * size);
+return `<span class="rpg-icon" aria-hidden="true" style="display:inline-block; flex:0 0 auto; width:${size}px; height:${size}px; background-image:var(--rpg-iconset); background-size:${bgW}px auto; background-position:${posX}px ${posY}px; background-repeat:no-repeat; image-rendering:pixelated; vertical-align:middle; border-radius:3px;"></span>`;
+}
+function loadIconSetFile(file) {
+if (!file) return;
+if (file.size > 25 * 1024 * 1024) {
+showToast('IconSet.png exceeds the 25MB safety limit.', 'danger');
+return;
+}
+const reader = new FileReader();
+reader.onload = () => {
+const result = typeof reader.result === 'string' ? reader.result : '';
+if (!result.startsWith('data:image/')) return;
+applyIconSetUrl(result);
+scheduleSaveGameDataCache();
+if (currentFile && currentFile.parsedRoot) setupVisualEditor();
+renderDataFilesStatus();
+showToast(`Loaded icons from ${file.name}`, 'success');
+};
+reader.readAsDataURL(file);
+}
+function extractSaveVersionId(root) {
+if (!root || typeof root !== 'object') return '';
+if (Array.isArray(root)) {
+const sys = root.find(x => x && typeof x === 'object' && x['@version_id'] !== undefined);
+return sys ? String(sys['@version_id']) : '';
+}
+if (root.system && typeof root.system === 'object') {
+const vid = root.system._versionId !== undefined ? root.system._versionId : root.system['@version_id'];
+if (vid !== undefined && vid !== null && vid !== '') return String(vid);
+}
+return '';
+}
+function getActiveProfileKey() {
+if (gameData.versionId) return 'profile_' + gameData.versionId;
+if (currentFile && currentFile.parsedRoot) {
+const svid = extractSaveVersionId(currentFile.parsedRoot);
+if (svid) return 'profile_' + svid;
+}
+return 'default';
+}
+function hasAnyLoadedGameData() {
+if (gameData.iconSetUrl) return true;
+const keys = ['items', 'weapons', 'armors', 'skills', 'states', 'variables', 'switches', 'elements', 'aiTrans'];
+return keys.some(k => gameData[k] && Object.keys(gameData[k]).length > 0);
+}
+function clearAllGameData(refreshUi = true) {
+['items', 'itemTypes', 'weapons', 'armors', 'skills', 'states', 'elements', 'equipTypes', 'skillTypes', 'weaponTypes', 'armorTypes', 'variables', 'switches', 'aiTrans'].forEach(k => {
+if (gameData[k]) gameData[k] = {};
+});
+['items', 'weapons', 'armors', 'skills', 'states'].forEach(k => {
+if (gameData.meta && gameData.meta[k]) gameData.meta[k] = {};
+if (gameData.rawArrays && k in gameData.rawArrays) gameData.rawArrays[k] = null;
+});
+if (gameData.noteTagSchemas) {
+gameData.noteTagSchemas.weapons = [];
+gameData.noteTagSchemas.armors = [];
+}
+gameData.versionId = '';
+gameData.gameTitle = '';
+applyIconSetUrl('');
+if (refreshUi) {
+renderDataFilesStatus();
+updateDbRefStatus();
+if (currentFile && currentFile.parsedRoot) setupVisualEditor();
+}
+}
+function idbGet(db, key) {
+return new Promise((resolve) => {
+try {
+const req = db.transaction(GD_STORE_NAME, 'readonly').objectStore(GD_STORE_NAME).get(key);
+req.onsuccess = () => resolve(req.result || null);
+req.onerror = () => resolve(null);
+} catch (e) { resolve(null); }
+});
+}
+function idbPut(db, key, val) {
+return new Promise((resolve) => {
+try {
+const tx = db.transaction(GD_STORE_NAME, 'readwrite');
+tx.objectStore(GD_STORE_NAME).put(val, key);
+tx.oncomplete = () => resolve(true);
+tx.onerror = () => resolve(false);
+} catch (e) { resolve(false); }
+});
+}
+function idbDelete(db, key) {
+return new Promise((resolve) => {
+try {
+const tx = db.transaction(GD_STORE_NAME, 'readwrite');
+tx.objectStore(GD_STORE_NAME).delete(key);
+tx.oncomplete = () => resolve(true);
+tx.onerror = () => resolve(false);
+} catch (e) { resolve(false); }
+});
+}
+function applyCachedPayload(data) {
+if (!data || typeof data !== 'object') return false;
+let restoredCount = 0;
+gameData.versionId = data.versionId ? String(data.versionId) : '';
+gameData.gameTitle = data.gameTitle ? String(data.gameTitle) : '';
+if (data.systemData && typeof data.systemData === 'object') {
+['variables', 'switches', 'elements', 'equipTypes', 'skillTypes', 'weaponTypes', 'armorTypes'].forEach(k => {
+if (data.systemData[k] && Object.keys(data.systemData[k]).length > 0) {
+gameData[k] = data.systemData[k];
+restoredCount++;
+}
+});
+}
+if (data.aiTrans && Object.keys(data.aiTrans).length > 0) {
+gameData.aiTrans = data.aiTrans;
+}
+if (data.rawArrays && typeof data.rawArrays === 'object') {
+['states', 'skills', 'items', 'weapons', 'armors'].forEach(cat => {
+if (Array.isArray(data.rawArrays[cat])) {
+syncGameDataFromArray(cat, data.rawArrays[cat]);
+restoredCount++;
+}
+});
+}
+if (data.iconSetUrl) {
+applyIconSetUrl(data.iconSetUrl);
+restoredCount++;
+}
+if (restoredCount > 0) {
+refreshLoadedGameDataMeta();
+renderDataFilesStatus();
+updateDbRefStatus();
+if (currentFile && currentFile.parsedRoot) setupVisualEditor();
+}
+return restoredCount > 0;
+}
+async function saveGameDataCache() {
+const db = await openGameDataDb();
+if (!db) return;
+const key = getActiveProfileKey();
+const index = (await idbGet(db, GD_INDEX_KEY)) || { activeKey: key, profiles: {} };
+if (!hasAnyLoadedGameData()) {
+delete index.profiles[key];
+if (index.activeKey === key) index.activeKey = Object.keys(index.profiles)[0] || '';
+await idbDelete(db, key);
+await idbPut(db, GD_INDEX_KEY, index);
+renderDataFilesProfiles(index);
+return;
+}
+const payload = {
+versionId: gameData.versionId || '',
+gameTitle: gameData.gameTitle || '',
+rawArrays: {
+items: gameData.rawArrays.items || null,
+weapons: gameData.rawArrays.weapons || null,
+armors: gameData.rawArrays.armors || null,
+skills: gameData.rawArrays.skills || null,
+states: gameData.rawArrays.states || null
+},
+systemData: {
+variables: gameData.variables || {},
+switches: gameData.switches || {},
+elements: gameData.elements || {},
+equipTypes: gameData.equipTypes || {},
+skillTypes: gameData.skillTypes || {},
+weaponTypes: gameData.weaponTypes || {},
+armorTypes: gameData.armorTypes || {}
+},
+aiTrans: gameData.aiTrans || {},
+iconSetUrl: gameData.iconSetUrl || '',
+savedAt: Date.now()
+};
+const itemCount = Object.keys(gameData.items || {}).length + Object.keys(gameData.weapons || {}).length + Object.keys(gameData.armors || {}).length;
+const fallbackTitle = key === 'default' ? 'Default / Unidentified' : `Game #${key.replace('profile_', '').slice(0, 6)}`;
+index.activeKey = key;
+index.profiles[key] = {
+key,
+title: gameData.gameTitle || fallbackTitle,
+versionId: gameData.versionId || '',
+itemCount,
+updatedAt: Date.now()
+};
+await idbPut(db, key, payload);
+await idbPut(db, GD_INDEX_KEY, index);
+renderDataFilesProfiles(index);
+}
+function scheduleSaveGameDataCache() {
+if (typeof indexedDB === 'undefined') return;
+if (gdSaveTimer) clearTimeout(gdSaveTimer);
+gdSaveTimer = setTimeout(() => {
+gdSaveTimer = null;
+saveGameDataCache();
+}, 150);
+}
+async function restoreGameDataCache(targetKey = null) {
+const db = await openGameDataDb();
+if (!db) return false;
+const index = await idbGet(db, GD_INDEX_KEY);
+let key = targetKey || (index && index.activeKey) || '';
+let data = key ? await idbGet(db, key) : null;
+if (!data && !targetKey) {
+data = await idbGet(db, GD_CACHE_KEY);
+}
+const ok = applyCachedPayload(data);
+renderDataFilesProfiles(index);
+return ok;
+}
+async function reconcileGameProfileForSave(root, engine) {
+if (engine === 'renpy' || engine === 'wolf') return;
+const saveVid = extractSaveVersionId(root);
+if (!saveVid) return;
+if (gameData.versionId === saveVid) return;
+const db = await openGameDataDb();
+const targetKey = 'profile_' + saveVid;
+const cached = db ? await idbGet(db, targetKey) : null;
+if (cached) {
+clearAllGameData(false);
+applyCachedPayload(cached);
+const index = await idbGet(db, GD_INDEX_KEY);
+if (index) {
+index.activeKey = targetKey;
+await idbPut(db, GD_INDEX_KEY, index);
+renderDataFilesProfiles(index);
+}
+showToast(`Loaded cached game data (${cached.gameTitle || 'Game #' + saveVid.slice(0, 6)}).`, 'info');
+return;
+}
+const hadOldData = hasAnyLoadedGameData();
+if (hadOldData) {
+clearAllGameData(true);
+showToast('Switched to a different game save — cleared previous game data.', 'info');
+}
+gameData.versionId = saveVid;
+}
+async function renderDataFilesProfiles(cachedIndex = null) {
+if (typeof document === 'undefined') return;
+const sel = document.getElementById('datafiles-profile-select');
+const delBtn = document.getElementById('btn-delete-profile');
+if (!sel) return;
+let index = cachedIndex;
+if (!index) {
+const db = await openGameDataDb();
+index = db ? await idbGet(db, GD_INDEX_KEY) : null;
+}
+const profiles = index && index.profiles ? Object.values(index.profiles) : [];
+if (profiles.length === 0) {
+sel.style.display = 'none';
+if (delBtn) delBtn.style.display = 'none';
+return;
+}
+profiles.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+const activeKey = getActiveProfileKey();
+sel.style.display = 'inline-block';
+if (delBtn) delBtn.style.display = 'inline-block';
+sel.innerHTML = profiles.map(p => `<option value="${escapeHtml(p.key)}"${p.key === activeKey ? ' selected' : ''}>${escapeHtml(p.title)} (${p.itemCount || 0} items)</option>`).join('');
+}
+async function switchGameProfile(key) {
+if (!key) return;
+clearAllGameData(false);
+const ok = await restoreGameDataCache(key);
+const db = await openGameDataDb();
+if (db) {
+const index = await idbGet(db, GD_INDEX_KEY);
+if (index) {
+index.activeKey = key;
+await idbPut(db, GD_INDEX_KEY, index);
+renderDataFilesProfiles(index);
+}
+}
+if (ok) showToast('Switched cached game profile.', 'success');
+}
+async function deleteGameProfile(key) {
+if (!key) return;
+const db = await openGameDataDb();
+if (db) {
+const index = (await idbGet(db, GD_INDEX_KEY)) || { activeKey: '', profiles: {} };
+delete index.profiles[key];
+if (index.activeKey === key) index.activeKey = Object.keys(index.profiles)[0] || '';
+await idbDelete(db, key);
+await idbPut(db, GD_INDEX_KEY, index);
+renderDataFilesProfiles(index);
+}
+if (getActiveProfileKey() === key) clearAllGameData(true);
+showToast('Deleted cached game profile.', 'info');
+}
+function hasDirectoryDrop(dataTransfer) {
+if (!dataTransfer || !dataTransfer.items) return false;
+for (let i = 0; i < dataTransfer.items.length; i++) {
+const item = dataTransfer.items[i];
+if (item && typeof item.webkitGetAsEntry === 'function') {
+const entry = item.webkitGetAsEntry();
+if (entry && entry.isDirectory) return true;
+}
+}
+return false;
+}
+function readAllDirectoryEntries(dirReader) {
+return new Promise((resolve) => {
+const all = [];
+const readNext = () => {
+dirReader.readEntries((entries) => {
+if (!entries || entries.length === 0) resolve(all);
+else {
+all.push(...entries);
+readNext();
+}
+}, () => resolve(all));
+};
+readNext();
+});
+}
+async function collectFilesFromEntry(entry, depth = 0) {
+if (!entry || depth > 5) return [];
+if (entry.isFile) {
+return new Promise((resolve) => {
+entry.file((file) => {
+const lower = (file.name || '').toLowerCase();
+if (depth === 0 || RELEVANT_FOLDER_FILES.has(lower)) resolve([file]);
+else resolve([]);
+}, () => resolve([]));
+});
+}
+if (entry.isDirectory) {
+const lowerName = (entry.name || '').toLowerCase();
+if (lowerName === 'node_modules' || lowerName === '.git' || lowerName === 'audio' || lowerName === 'movies') {
+return [];
+}
+const entries = await readAllDirectoryEntries(entry.createReader());
+const nested = await Promise.all(entries.map(ent => collectFilesFromEntry(ent, depth + 1)));
+return nested.flat();
+}
+return [];
+}
+async function extractFilesFromDropEvent(dataTransfer) {
+if (!dataTransfer || !dataTransfer.items) return Array.from(dataTransfer && dataTransfer.files ? dataTransfer.files : []);
+const entries = [];
+for (let i = 0; i < dataTransfer.items.length; i++) {
+const item = dataTransfer.items[i];
+if (item && typeof item.webkitGetAsEntry === 'function') {
+const ent = item.webkitGetAsEntry();
+if (ent) entries.push(ent);
+}
+}
+if (entries.length === 0) return Array.from(dataTransfer.files || []);
+const collected = await Promise.all(entries.map(ent => collectFilesFromEntry(ent, 0)));
+return collected.flat();
+}
+function filterFolderFiles(fileList) {
+return Array.from(fileList || []).filter(f => RELEVANT_FOLDER_FILES.has((f.name || '').toLowerCase()));
+}
+function pickGameFolder(onFiles) {
+if (typeof document === 'undefined') return;
+let dirInput = document.getElementById('hidden-folder-picker');
+if (!dirInput) {
+dirInput = document.createElement('input');
+dirInput.type = 'file';
+dirInput.id = 'hidden-folder-picker';
+dirInput.multiple = true;
+dirInput.setAttribute('webkitdirectory', '');
+dirInput.setAttribute('directory', '');
+dirInput.style.display = 'none';
+document.body.appendChild(dirInput);
+}
+dirInput.onchange = (e) => {
+const matched = filterFolderFiles(e.target.files);
+dirInput.value = '';
+if (matched.length === 0) {
+showToast('No RPG Maker data JSONs or IconSet.png found in that folder.', 'warn');
+return;
+}
+onFiles(matched);
+};
+dirInput.click();
+}
+function pickRefFiles(onFiles) {
+if (typeof document === 'undefined') return;
+let fileInputEl = document.getElementById('hidden-ref-file-picker');
+if (!fileInputEl) {
+fileInputEl = document.createElement('input');
+fileInputEl.type = 'file';
+fileInputEl.id = 'hidden-ref-file-picker';
+fileInputEl.multiple = true;
+fileInputEl.accept = '.json,.png';
+fileInputEl.style.display = 'none';
+document.body.appendChild(fileInputEl);
+}
+fileInputEl.onchange = (e) => {
+const files = Array.from(e.target.files || []);
+fileInputEl.value = '';
+if (files.length > 0) onFiles(files);
+};
+fileInputEl.click();
+}
+function isRpgMakerSaveEngine() {
+const eng = currentFile && currentFile.engine;
+return eng !== 'renpy' && eng !== 'wolf';
+}
+function buildMissingDbBannerHtml(fileLabel, descText) {
+return `
+<div class="missing-db-prompt" style="grid-column:1 / -1; background:var(--bg-header); border:1px dashed var(--accent-amber); border-radius:var(--radius-md); padding:10px 14px; display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:6px;">
+<div style="font-size:0.82rem; color:var(--text-secondary);">
+<strong style="color:var(--accent-amber);">Raw IDs only:</strong> Load <code style="color:var(--text-primary);">${escapeHtml(fileLabel)}</code> (or drop your game folder) ${escapeHtml(descText)}
+</div>
+<div style="display:flex; gap:8px; flex-wrap:wrap;">
+<button type="button" class="btn btn-primary btn-sm btn-prompt-folder">Select Game Folder</button>
+<button type="button" class="btn btn-secondary btn-sm btn-prompt-files">Load ${escapeHtml(fileLabel)}</button>
+</div>
+</div>
+`;
+}
+function bindMissingDbPromptEvents(rootEl) {
+if (!rootEl) return;
+const folderBtn = rootEl.querySelector('.btn-prompt-folder');
+const filesBtn = rootEl.querySelector('.btn-prompt-files');
+if (folderBtn) folderBtn.onclick = () => pickGameFolder(handleDataFiles);
+if (filesBtn) filesBtn.onclick = () => pickRefFiles(handleDataFiles);
+}
 const dropzone = document.getElementById('dropzone');
 const fileInput = document.getElementById('file-input');
 const dbDropBanner = document.getElementById('db-drop-banner');
@@ -4226,7 +4696,9 @@ dropzone.ondrop = (e) => {
 e.preventDefault();
 e.stopPropagation();
 dropzone.classList.remove('drag-over');
-if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+if (hasDirectoryDrop(e.dataTransfer)) {
+extractFilesFromDropEvent(e.dataTransfer).then(handleIncomingFiles);
+} else if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
 handleIncomingFiles(e.dataTransfer.files);
 }
 };
@@ -4236,6 +4708,10 @@ handleIncomingFiles(e.target.files);
 fileInput.value = '';
 }
 };
+const btnSelectWelcomeFolder = document.getElementById('btn-select-game-folder-welcome');
+if (btnSelectWelcomeFolder) {
+btnSelectWelcomeFolder.onclick = () => pickGameFolder(handleIncomingFiles);
+}
 if (dbDropBanner && dbMultiFileInput) {
 dbDropBanner.onclick = (e) => {
 if (e.target.tagName !== 'BUTTON' && e.target.tagName !== 'INPUT') dbMultiFileInput.click();
@@ -4244,7 +4720,9 @@ dbDropBanner.ondrop = (e) => {
 e.preventDefault();
 e.stopPropagation();
 dbDropBanner.classList.remove('drag-over');
-if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+if (hasDirectoryDrop(e.dataTransfer)) {
+extractFilesFromDropEvent(e.dataTransfer).then(handleIncomingFiles);
+} else if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
 handleIncomingFiles(e.dataTransfer.files);
 }
 };
@@ -4273,7 +4751,9 @@ e.preventDefault();
 if (dbDropBanner) dbDropBanner.classList.remove('drag-over');
 const dbDetailDrop = document.getElementById('db-detail-empty-dropzone');
 if (dbDetailDrop) dbDetailDrop.classList.remove('drag-over');
-if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+if (hasDirectoryDrop(e.dataTransfer)) {
+extractFilesFromDropEvent(e.dataTransfer).then(handleIncomingFiles);
+} else if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
 handleIncomingFiles(e.dataTransfer.files);
 }
 });
@@ -4283,9 +4763,13 @@ handleIncomingFiles([file]);
 function handleIncomingFiles(fileList) {
 const files = Array.from(fileList || []);
 if (files.length === 0) return;
-const saveFile = files.find(f => !f.name.toLowerCase().endsWith('.json'));
-const jsonFiles = files.filter(f => f.name.toLowerCase().endsWith('.json'));
+const isJson = (f) => f.name.toLowerCase().endsWith('.json');
+const isPng = (f) => f.name.toLowerCase().endsWith('.png');
+const saveFile = files.find(f => !isJson(f) && !isPng(f));
+const jsonFiles = files.filter(isJson);
+const iconFile = files.find(f => f.name.toLowerCase() === 'iconset.png') || files.find(isPng);
 if (saveFile) loadSaveFile(saveFile);
+if (iconFile) loadIconSetFile(iconFile);
 if (jsonFiles.length > 0) {
 jsonFiles.forEach((f, idx) => loadDatabaseFile(f, null, !saveFile && idx === 0));
 }
@@ -4366,6 +4850,14 @@ arr.forEach((n, i) => { if (i > 0 && n) target[i] = n; });
 return true;
 };
 let touched = false;
+if (json.versionId !== undefined && json.versionId !== null && json.versionId !== '') {
+gameData.versionId = String(json.versionId);
+touched = true;
+}
+if (typeof json.gameTitle === 'string' && json.gameTitle.trim()) {
+gameData.gameTitle = json.gameTitle.trim();
+touched = true;
+}
 if (Array.isArray(json.variables)) {
 gameData.variables = {};
 json.variables.forEach((n, i) => { if (n) gameData.variables[i] = n; });
@@ -4402,6 +4894,7 @@ return applyTranslationMapJson(fileName, json);
 }
 if (applySystemJsonData(json)) {
 refreshLoadedGameDataMeta();
+scheduleSaveGameDataCache();
 if (currentFile.parsedRoot) setupVisualEditor();
 renderDataFilesStatus();
 updateDbRefStatus();
@@ -4422,6 +4915,7 @@ if (!Array.isArray(json)) throw new Error('Database file (.json) must be a valid
 if (isStatesJson(fileName, json)) {
 syncGameDataFromArray('states', json);
 refreshLoadedGameDataMeta();
+scheduleSaveGameDataCache();
 const count = Object.keys(gameData.states).length;
 if (currentFile.parsedRoot) setupVisualEditor();
 renderDataFilesStatus();
@@ -4446,19 +4940,21 @@ const hasRiskyFormula = validItems.some(x => x.damage && isDangerousFormula(x.da
 if (gameData[cat]) {
 syncGameDataFromArray(cat, json);
 if (cat === 'skills') refreshLoadedGameDataMeta();
+scheduleSaveGameDataCache();
 }
 if (cat === 'weapons' || cat === 'armors') {
 scanNoteTagSchemas(cat, json);
 }
 if (currentFile.parsedRoot) setupVisualEditor();
 renderDataFilesStatus();
+const firstActive = validItems.find(x => !isDummyDbName(x.name)) || validItems[0];
 dbStore[cat] = {
 category: cat,
 fileName: fileName,
 fileHandle: handle,
 items: json,
 origItemsJson: JSON.stringify(json),
-selectedId: validItems.length > 0 ? validItems[0].id : null,
+selectedId: firstActive ? firstActive.id : null,
 modifiedIds: new Set()
 };
 if (autoSwitch || !dbStore[currentDb.category] || currentDb.category === cat) {
@@ -4536,6 +5032,7 @@ if (gameData.noteTagSchemas && (cat === 'weapons' || cat === 'armors')) {
 gameData.noteTagSchemas[cat] = [];
 }
 if (cat === 'skills') refreshLoadedGameDataMeta();
+scheduleSaveGameDataCache();
 syncCurrentDbFromStore(cat);
 updateDbCategoryButtons(cat);
 updateDbSlotBadges();
@@ -4566,6 +5063,7 @@ gameData.noteTagSchemas[c] = [];
 }
 });
 syncCurrentDbFromStore(currentDb.category);
+scheduleSaveGameDataCache();
 updateDbCategoryButtons(currentDb.category);
 updateDbSlotBadges();
 renderDbBulkActions();
@@ -5090,8 +5588,10 @@ const spNames = { 0: 'Aggro Rate', 1: 'Guard Effect', 2: 'Recovery Rate', 3: 'Ph
 const exNames = ['Hit Rate', 'Evasion', 'Crit Rate', 'Crit Evasion', 'Magic Evasion', 'Magic Reflect', 'Counter Attack', 'HP Regen', 'MP Regen', 'TP Regen'];
 const partyNames = ['Half Encounter', 'No Encounter', 'No Surprise', 'Preemptive Up', 'Gold x2', 'Drop x2'];
 if (!t || typeof t !== 'object') return { label: 'Unknown Trait', unit: '', isPct: false, editable: false };
+const getMappedLabel = (dict, prefix, id) => (dict && dict[id]) ? `${dict[id]} (#${id})` : `${prefix} #${id}`;
 switch (t.code) {
 case 11: return { label: `Element Rate: ${getElementLabel(t.dataId)}`, unit: '%', isPct: true, editable: true };
+case 12: return { label: `Debuff Rate: ${pNames[t.dataId] || '#' + t.dataId}`, unit: '%', isPct: true, editable: true };
 case 13: return { label: `State Resist: ${getStateLabel(t.dataId)}`, unit: '%', isPct: true, editable: true };
 case 14: return { label: `State Immunity: ${getStateLabel(t.dataId)}`, unit: '', isPct: false, editable: false };
 case 21: return { label: `Param Rate: ${pNames[t.dataId] || '#' + t.dataId}`, unit: '%', isPct: true, editable: true };
@@ -5099,11 +5599,15 @@ case 22: return { label: `${exNames[t.dataId] || 'Ex-Param #' + t.dataId}`, unit
 case 23: return { label: `${spNames[t.dataId] || 'Sp-Param #' + t.dataId}`, unit: '%', isPct: true, editable: true };
 case 31: return { label: `Attack Element: ${getElementLabel(t.dataId)}`, unit: '', isPct: false, editable: false };
 case 32: return { label: `Attack State: ${getStateLabel(t.dataId)}`, unit: '%', isPct: true, editable: true };
+case 33: return { label: 'Attack Speed', unit: '', isPct: false, editable: true };
 case 34: return { label: 'Attack Times+', unit: 'hits', isPct: false, editable: true };
-case 43: {
-const sk = (gameData.skills && gameData.skills[t.dataId]) ? `${gameData.skills[t.dataId]} (#${t.dataId})` : `Skill #${t.dataId}`;
-return { label: `Add Skill: ${sk}`, unit: '', isPct: false, editable: false };
-}
+case 35: return { label: `Attack Skill: ${getMappedLabel(gameData.skills, 'Skill', t.dataId)}`, unit: '', isPct: false, editable: false };
+case 41: return { label: `Add Skill Type: ${getMappedLabel(gameData.skillTypes, 'Skill Type', t.dataId)}`, unit: '', isPct: false, editable: false };
+case 42: return { label: `Seal Skill Type: ${getMappedLabel(gameData.skillTypes, 'Skill Type', t.dataId)}`, unit: '', isPct: false, editable: false };
+case 43: return { label: `Add Skill: ${getMappedLabel(gameData.skills, 'Skill', t.dataId)}`, unit: '', isPct: false, editable: false };
+case 44: return { label: `Seal Skill: ${getMappedLabel(gameData.skills, 'Skill', t.dataId)}`, unit: '', isPct: false, editable: false };
+case 51: return { label: `Equip Weapon: ${getMappedLabel(gameData.weaponTypes, 'Weapon Type', t.dataId)}`, unit: '', isPct: false, editable: false };
+case 52: return { label: `Equip Armor: ${getMappedLabel(gameData.armorTypes, 'Armor Type', t.dataId)}`, unit: '', isPct: false, editable: false };
 case 53: return { label: `Lock Equip: ${getEquipTypeLabel(t.dataId)}`, unit: '', isPct: false, editable: false };
 case 54: return { label: `Seal Equip: ${getEquipTypeLabel(t.dataId)}`, unit: '', isPct: false, editable: false };
 case 55: return { label: t.dataId === 1 ? 'Slot Type: Dual Wield' : `Slot Type #${t.dataId}`, unit: '', isPct: false, editable: false };
@@ -5111,6 +5615,10 @@ case 61: return { label: 'Action Times+', unit: '%', isPct: true, editable: true
 case 62: {
 const flags = ['Auto Battle', 'Guard', 'Substitute', 'Preserve TP'];
 return { label: `Special Flag: ${flags[t.dataId] || '#' + t.dataId}`, unit: '', isPct: false, editable: false };
+}
+case 63: {
+const collapseNames = ['Normal', 'Boss', 'Instant', 'No Disappear'];
+return { label: `Collapse Effect: ${collapseNames[t.dataId] || '#' + t.dataId}`, unit: '', isPct: false, editable: false };
 }
 case 64: return { label: `Party Ability: ${partyNames[t.dataId] || '#' + t.dataId}`, unit: '', isPct: false, editable: false };
 default: return { label: `Trait Code ${t.code} (ID #${t.dataId})`, unit: '', isPct: false, editable: true };
@@ -5125,33 +5633,26 @@ const showingLabel = document.getElementById('db-list-showing-label');
 if (!container) return;
 container.innerHTML = '';
 const validItems = currentDb.items.filter(x => x && x.id);
-document.getElementById('db-label-count').textContent = `${validItems.length} ITEMS`;
+const displayItems = validItems.filter(x => !isDummyDbName(x.name) || currentDb.modifiedIds.has(x.id));
+document.getElementById('db-label-count').textContent = `${displayItems.length} ITEMS`;
 if (validItems.length === 0) {
 if (showingLabel) showingLabel.textContent = 'Not loaded';
 const safeDbFileName = escapeHtml(currentDb.fileName);
 const openDbPicker = () => (dbMultiFileInput ? dbMultiFileInput.click() : fileInput.click());
 container.innerHTML = `
-<div id="db-list-empty-dropzone" style="padding:36px 20px; text-align:center; color:var(--text-secondary); cursor:pointer; flex:1 1 auto; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+<div id="db-list-empty-dropzone" style="padding:36px 20px; text-align:center; color:var(--text-secondary); flex:1 1 auto; display:flex; flex-direction:column; align-items:center; justify-content:center;">
 <div style="font-weight:600; color:var(--text-primary); margin-bottom:6px; font-size:0.88rem;">${safeDbFileName} is not loaded</div>
-<div style="font-size:0.78rem; margin-bottom:14px; line-height:1.5;">Drop <b>${safeDbFileName}</b> from your game's <code>data/</code> folder or click to select.</div>
-<button class="btn btn-secondary btn-sm" id="btn-empty-load-cat" type="button">Select ${safeDbFileName}</button>
+<div style="font-size:0.78rem; line-height:1.5;">Use <b>Select Game Folder</b> or <b>Open JSON File(s)</b> above, or drop files here.</div>
 </div>
 `;
-const dbListDrop = document.getElementById('db-list-empty-dropzone');
-if (dbListDrop) {
-dbListDrop.onclick = (e) => {
-if (!e || !e.target || e.target.tagName !== 'BUTTON') openDbPicker();
-};
-}
 if (detailContainer) {
 detailContainer.innerHTML = `
 <div class="studio-dropzone" id="db-detail-empty-dropzone">
 <div style="font-size:1.05rem; font-weight:600; color:var(--text-primary);">No ${safeDbFileName} File Loaded</div>
 <div style="font-size:0.84rem; margin-top:2px; color:var(--text-secondary); line-height:1.6;">
-Drop <code>Weapons.json</code>, <code>Armors.json</code>, <code>Items.json</code>, and <code>Skills.json</code><br>
-from your game's <code>data/</code> folder all at once, or click anywhere here.
+Drop your game folder or <code>Weapons.json</code>, <code>Armors.json</code>, <code>Items.json</code>, <code>Skills.json</code> here,<br>
+or use <b>Select Game Folder</b> / <b>Open JSON File(s)</b> above.
 </div>
-<button class="btn btn-primary" style="margin-top:8px;" id="btn-detail-empty-browse" type="button">Browse JSON File(s)</button>
 </div>
 `;
 const dbDetailDrop = document.getElementById('db-detail-empty-dropzone');
@@ -5165,16 +5666,14 @@ dbDetailDrop.ondrop = (e) => {
 e.preventDefault();
 e.stopPropagation();
 dbDetailDrop.classList.remove('drag-over');
-if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+if (hasDirectoryDrop(e.dataTransfer)) {
+extractFilesFromDropEvent(e.dataTransfer).then(handleIncomingFiles);
+} else if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
 handleIncomingFiles(e.dataTransfer.files);
 }
 };
 }
-const b2 = document.getElementById('btn-detail-empty-browse');
-if (b2) b2.onclick = openDbPicker;
 }
-const b1 = document.getElementById('btn-empty-load-cat');
-if (b1) b1.onclick = openDbPicker;
 return;
 }
 const q = (document.getElementById('db-search-input').value || '').trim().toLowerCase();
@@ -5189,7 +5688,8 @@ let matchedCount = 0;
 let renderedCount = 0;
 const cleanQ = q.replace(/^#/, '');
 const batch = createBatchContainer(container);
-validItems.forEach(item => {
+const listSource = cleanQ ? validItems : displayItems;
+listSource.forEach(item => {
 const name = item.name || '(Unnamed)';
 const idStr = String(item.id);
 const desc = item.description || '';
@@ -5243,7 +5743,7 @@ renderDbMasterList(true);
 container.appendChild(moreBtn);
 }
 if (showingLabel) showingLabel.textContent = `Showing ${renderedCount} / ${matchedCount}`;
-const selectedObj = validItems.find(x => x.id === currentDb.selectedId) || validItems[0];
+const selectedObj = displayItems.find(x => x.id === currentDb.selectedId) || validItems.find(x => x.id === currentDb.selectedId) || displayItems[0] || validItems[0];
 if (selectedObj) {
 currentDb.selectedId = selectedObj.id;
 if (skipDetailRender !== true) renderDbDetail(selectedObj);
@@ -6180,7 +6680,7 @@ else setTimeout(runDownload, idx * 250);
 showToast(`Downloaded ${targetCats.length} database file(s).`, 'success');
 };
 }
-document.getElementById('btn-open-db-file').onclick = async () => {
+const openDbJsonPicker = async () => {
 try {
 if (window.showOpenFilePicker) {
 const handles = await window.showOpenFilePicker({
@@ -6199,6 +6699,13 @@ if (e && e.name === 'AbortError') return;
 if (dbMultiFileInput) dbMultiFileInput.click();
 else fileInput.click();
 };
+document.getElementById('btn-open-db-file').onclick = openDbJsonPicker;
+const btnOpenDbFolder = document.getElementById('btn-open-db-folder');
+if (btnOpenDbFolder) btnOpenDbFolder.onclick = () => pickGameFolder(handleIncomingFiles);
+const btnDbBannerFolder = document.getElementById('btn-db-banner-folder');
+if (btnDbBannerFolder) btnDbBannerFolder.onclick = () => pickGameFolder(handleIncomingFiles);
+const btnDbBannerFiles = document.getElementById('btn-db-banner-files');
+if (btnDbBannerFiles) btnDbBannerFiles.onclick = openDbJsonPicker;
 function getGameAdapters(root, engine) {
 let partyObj = null, actorsObj = null, varsObj = null, swObj = null, sysObj = null, playerObj = null;
 if (engine === 'lsd' && root && typeof root === 'object') {
@@ -6408,6 +6915,7 @@ parsedRoot: parsed.root, originalRoot: origParsed.root,
 engine: parsed.engine, meta: parsed.meta || {}
 };
 clearSaveErrorBanner();
+await reconcileGameProfileForSave(parsed.root, parsed.engine);
 compareBaseline = null;
 varsRenderLimit = 250;
 renpyVarsRenderLimit = 250;
@@ -6516,12 +7024,15 @@ const cats = [
 { key: 'elements', label: 'Elements (System.json)' },
 { key: 'variables', label: 'Variables (System.json)' },
 { key: 'switches', label: 'Switches (System.json)' },
-{ key: 'aiTrans', label: 'Translation Map (MTool .json)' }
+{ key: 'aiTrans', label: 'Translation Map (MTool .json)' },
+{ key: 'iconSet', label: 'IconSet.png (Icons)' }
 ];
 list.innerHTML = cats.map(({ key, label }) => {
-const count = Object.keys(gameData[key] || {}).length;
+const isIconSet = key === 'iconSet';
+const count = isIconSet ? (gameData.iconSetUrl ? 1 : 0) : Object.keys(gameData[key] || {}).length;
+const statusText = isIconSet ? 'Loaded' : `${count} names`;
 const statusHtml = count > 0
-? `<span style="color:var(--accent-sage-bright); font-family:var(--font-mono); font-size:0.78rem;">${count} names</span>`
+? `<span style="color:var(--accent-sage-bright); font-family:var(--font-mono); font-size:0.78rem;">${statusText}</span>`
 : `<span style="color:var(--text-secondary); font-size:0.78rem;">Not loaded</span>`;
 const clearBtn = count > 0
 ? `<button type="button" class="btn btn-secondary btn-sm btn-clear-ref" data-ref="${key}" style="padding:3px 8px; font-size:0.78rem;">Clear</button>`
@@ -6539,7 +7050,16 @@ ${clearBtn}
 list.querySelectorAll('.btn-clear-ref').forEach(btn => {
 btn.onclick = () => {
 const key = btn.getAttribute('data-ref');
-if (!key || !gameData[key]) return;
+if (!key) return;
+if (key === 'iconSet') {
+applyIconSetUrl('');
+scheduleSaveGameDataCache();
+renderDataFilesStatus();
+if (currentFile && currentFile.parsedRoot) setupVisualEditor();
+showToast('Cleared IconSet.png icons.', 'info');
+return;
+}
+if (!gameData[key]) return;
 gameData[key] = {};
 if (key === 'items') gameData.itemTypes = {};
 if (key === 'elements') {
@@ -6553,6 +7073,7 @@ if (gameData.rawArrays && key in gameData.rawArrays) gameData.rawArrays[key] = n
 if (key === 'aiTrans' || key === 'states' || key === 'elements' || key === 'skills') {
 refreshLoadedGameDataMeta();
 }
+scheduleSaveGameDataCache();
 renderDataFilesStatus();
 updateDbRefStatus();
 if (currentFile && currentFile.parsedRoot) setupVisualEditor();
@@ -8017,10 +8538,17 @@ skillsAttached = true;
 skillsArr = rawSkills['@a'];
 skillsAttached = true;
 }
+const hasSkillsDb = Object.keys(gameData.skills || {}).length > 0;
 const badgesHtml = skillsArr.map((sid, idx) => {
 const sName = (gameData.skills && gameData.skills[sid]) ? `#${sid} ${gameData.skills[sid]}` : `Skill #${sid}`;
-return `<span class="meta-pill" style="display:inline-flex; align-items:center; gap:6px; padding:4px 8px;">${escapeHtml(sName)} <button type="button" class="btn-del-skill" data-idx="${idx}" style="background:none; border:none; color:var(--text-secondary); cursor:pointer; font-weight:700;">&times;</button></span>`;
+const sMeta = gameData.meta && gameData.meta.skills ? gameData.meta.skills[sid] : null;
+const sIcon = (sMeta && sMeta.iconIndex) ? getIconHtml(sMeta.iconIndex, 18) : '';
+const sTitle = sMeta ? [sMeta.badgeText, sMeta.cleanDesc].filter(Boolean).join(' — ') : '';
+return `<span class="meta-pill" style="display:inline-flex; align-items:center; gap:6px; padding:4px 8px;"${sTitle ? ` title="${escapeHtml(sTitle)}"` : ''}>${sIcon}${escapeHtml(sName)} <button type="button" class="btn-del-skill" data-idx="${idx}" style="background:none; border:none; color:var(--text-secondary); cursor:pointer; font-weight:700;">&times;</button></span>`;
 }).join('');
+const missingSkillsHtml = (!hasSkillsDb && isRpgMakerSaveEngine())
+? buildMissingDbBannerHtml('Skills.json', 'to see skill names, icons & MP/TP costs.')
+: '';
 panel.innerHTML = `
 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
 <span style="font-size:0.82rem; font-weight:600; color:var(--accent-sand); text-transform:uppercase;">Learned Skills (${skillsArr.length})</span>
@@ -8030,8 +8558,10 @@ panel.innerHTML = `
 <button type="button" class="btn btn-primary btn-sm" id="btn-char-add-skill">+ Learn Skill</button>
 </div>
 </div>
+${missingSkillsHtml}
 <div style="display:flex; flex-wrap:wrap; gap:6px;">${badgesHtml || '<span style="font-size:0.8rem; color:var(--text-secondary);">No skills learned yet.</span>'}</div>
 `;
+if (missingSkillsHtml) bindMissingDbPromptEvents(panel);
 const skillPicker = document.getElementById('char-skill-picker');
 populateEntityPicker(skillPicker, gameData.skills, null, gameData.meta ? gameData.meta.skills : null);
 const btnAddSkill = document.getElementById('btn-char-add-skill');
@@ -8078,7 +8608,8 @@ renderCharacterSkills(actor);
 function isDummyDbName(name) {
 if (!name) return true;
 const t = String(name).trim();
-return t === '' || /^[-=_*#■◆▼▲]+/.test(t);
+if (t === '' || /^[-=_*#■◆▼▲・─━]+/.test(t)) return true;
+return /^(?:\(unnamed\)|unnamed|dummy|unused|blank|empty|reserved|none|n\/a|ダミー|未使用|予備|空き|なし)$/i.test(t);
 }
 function cleanRpgText(str) {
 return String(str || '')
@@ -8530,7 +9061,8 @@ badgeParts.push(asciiEffect);
 }
 const badgeText = badgeParts.join(' · ');
 const searchBlob = [entry.id, name, cleanDesc, enNameHint, badgeText, aiName, aiDesc].join(' ').toLowerCase();
-return { badgeParts, badgeText, cleanDesc, enNameHint, searchBlob, maxItem, isDummy };
+const iconIndex = Number(entry.iconIndex) || 0;
+return { badgeParts, badgeText, cleanDesc, enNameHint, searchBlob, maxItem, isDummy, iconIndex };
 }
 function syncGameDataFromArray(cat, jsonArr) {
 if (!gameData[cat] || !Array.isArray(jsonArr)) return;
@@ -8598,17 +9130,6 @@ showToast(`Decoded ${candidates.size} Japanese text entries (Glossary + On-Devic
 } catch (e) {}
 }
 }
-function renderBagCardMetaHtml(meta) {
-if (!meta || (!meta.badgeText && !meta.cleanDesc)) return '';
-const color = meta.isDummy ? 'var(--accent-amber)' : 'var(--accent-sage-bright)';
-const badge = meta.badgeText
-? `<div style="font-size:0.78rem; color:${color}; font-family:var(--font-mono); font-weight:600; line-height:1.35;">${escapeHtml(meta.badgeText)}</div>`
-: '';
-const descPreview = meta.cleanDesc
-? `<div style="font-size:0.78rem; color:var(--text-secondary); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(meta.cleanDesc)}">${escapeHtml(meta.cleanDesc)}</div>`
-: '';
-return badge + descPreview;
-}
 function populateEntityPicker(selectEl, dictObj, typeMap = null, metaMap = null) {
 if (!selectEl) return;
 const ids = Object.keys(dictObj || {}).filter(id => !isDummyDbName(dictObj[id]));
@@ -8619,9 +9140,7 @@ return;
 selectEl.style.display = 'inline-block';
 selectEl.innerHTML = '<option value="">Select from DB...</option>' + ids.map(id => {
 const tag = (typeMap && typeMap[id] === 2) ? ' [Key]' : '';
-const meta = metaMap && metaMap[id] ? metaMap[id] : null;
-const hint = (meta && meta.badgeText) ? ' — ' + meta.badgeText.slice(0, 42) : '';
-return `<option value="${escapeHtml(id)}">#${escapeHtml(id)} ${escapeHtml(dictObj[id])}${tag}${escapeHtml(hint)}</option>`;
+return `<option value="${escapeHtml(id)}">#${escapeHtml(id)} ${escapeHtml(dictObj[id])}${tag}</option>`;
 }).join('');
 }
 function appendBagStringCard(container, bagObj, id, rawText, modLabelPrefix) {
@@ -8648,14 +9167,15 @@ function appendBagEntityCard(container, bagObj, id, count, name, meta, modLabelP
 const maxCap = (meta && meta.maxItem) ? meta.maxItem : 99;
 const numCount = Number(count);
 const safeCount = Number.isFinite(numCount) ? numCount : 0;
+const iconHtml = (meta && meta.iconIndex) ? getIconHtml(meta.iconIndex, 24) : '';
+const titleText = (meta && meta.cleanDesc) ? `${name} — ${meta.cleanDesc}` : name;
 const card = document.createElement('div');
 card.className = 'item-card';
 card.innerHTML = `
-<div style="display:flex; justify-content:space-between; align-items:center;">
-<span style="font-weight:600; font-size:0.86rem; color:var(--text-primary);" title="${escapeHtml(name)}">${escapeHtml(name)}</span>
-<span style="font-size:0.78rem; color:var(--text-secondary); font-family:var(--font-mono);">#${escapeHtml(id)}</span>
+<div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+<span style="display:inline-flex; align-items:center; gap:6px; min-width:0; font-weight:600; font-size:0.86rem; color:var(--text-primary);" title="${escapeHtml(titleText)}">${iconHtml}<span style="overflow:hidden; text-overflow:ellipsis;">${escapeHtml(name)}</span></span>
+<span style="font-size:0.78rem; color:var(--text-secondary); font-family:var(--font-mono); flex:0 0 auto;">#${escapeHtml(id)}</span>
 </div>
-${renderBagCardMetaHtml(meta)}
 <div style="display:flex; align-items:center; gap:4px;">
 <button class="btn btn-secondary btn-sm btn-sub" type="button">-</button>
 <input type="number" class="stat-input" value="${escapeHtml(safeCount)}" style="text-align:center; padding:4px;">
@@ -8772,6 +9292,13 @@ renderBagTab(partyObj, cfg);
 markSaveModified('Add ' + cfg.labelSingular + ' #' + id);
 showToast('Added ' + cfg.labelSingular + ' #' + id + (qtyInput ? ' (x' + val + ').' : '.'), 'success');
 };
+if (Object.keys(dict).length === 0 && isRpgMakerSaveEngine()) {
+const promptWrap = document.createElement('div');
+promptWrap.style.gridColumn = '1 / -1';
+promptWrap.innerHTML = buildMissingDbBannerHtml(cfg.fileLabel, 'to see names, icons & effects.');
+container.appendChild(promptWrap);
+bindMissingDbPromptEvents(promptWrap);
+}
 const q = (document.getElementById(cfg.searchId).value || '').trim().toLowerCase();
 const ownedEl = document.getElementById(cfg.ownedOnlyId);
 const ownedOnly = ownedEl ? ownedEl.checked : false;
@@ -9252,6 +9779,10 @@ const dataDropzone = document.getElementById('data-dropzone');
 const dataFileInput = document.getElementById('data-file-input');
 function handleDataFiles(files) {
 Array.from(files).forEach(file => {
+if (file && file.name && file.name.toLowerCase().endsWith('.png')) {
+loadIconSetFile(file);
+return;
+}
 if (file && file.size > 50 * 1024 * 1024) {
 showToast('File exceeds the 50MB safety limit.', 'danger');
 return;
@@ -9283,6 +9814,7 @@ return;
 showToast(`Skipped ${file.name}: Unsupported reference data file.`, 'warn');
 return;
 }
+scheduleSaveGameDataCache();
 setupVisualEditor();
 renderDataFilesStatus();
 updateDbRefStatus();
@@ -9313,8 +9845,26 @@ dataDropzone.ondrop = (e) => {
 e.preventDefault();
 e.stopPropagation();
 dataDropzone.classList.remove('drag-over');
-if (e.dataTransfer && e.dataTransfer.files) handleDataFiles(e.dataTransfer.files);
+if (hasDirectoryDrop(e.dataTransfer)) {
+extractFilesFromDropEvent(e.dataTransfer).then(handleDataFiles);
+} else if (e.dataTransfer && e.dataTransfer.files) {
+handleDataFiles(e.dataTransfer.files);
+}
 };
+const btnSelectFolder = document.getElementById('btn-select-game-folder');
+if (btnSelectFolder) btnSelectFolder.onclick = () => pickGameFolder(handleDataFiles);
+const profSel = document.getElementById('datafiles-profile-select');
+if (profSel) profSel.onchange = () => switchGameProfile(profSel.value);
+const btnDelProf = document.getElementById('btn-delete-profile');
+if (btnDelProf && profSel) btnDelProf.onclick = () => deleteGameProfile(profSel.value);
+const btnClearAllRef = document.getElementById('btn-clear-all-ref');
+if (btnClearAllRef) {
+btnClearAllRef.onclick = () => {
+clearAllGameData(true);
+scheduleSaveGameDataCache();
+showToast('Cleared all reference game data.', 'info');
+};
+}
 dataFileInput.onchange = (e) => {
 if (e.target.files) {
 handleDataFiles(e.target.files);
@@ -9697,6 +10247,7 @@ showToast('Installed for offline use.', 'success');
 deferredInstallPrompt = null;
 };
 }
+restoreGameDataCache();
 if (
 typeof navigator !== 'undefined' &&
 navigator.serviceWorker &&

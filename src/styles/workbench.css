@@ -496,7 +496,7 @@
     #studio .studio-header { padding: 10px 12px; gap: 8px; }
     #studio .studio-container { padding: 12px; }
     #studio .studio-dropzone { padding: 18px 14px; gap: 10px; }
-    #studio .mode-btn, #studio .studio-header .btn, #studio #btn-select-save-file, #studio #btn-quick-open-db {
+    #studio .mode-btn, #studio .studio-header .btn, #studio #btn-select-save-file, #studio #btn-select-game-folder-welcome {
       padding: 0 12px; font-size: 14px;
     }
     .loaded-file-bar, .quick-actions-bar { padding: 10px 12px; gap: 10px; }

@@ -3,17 +3,21 @@
   <!-- ========================================================= -->
   <div id="db-modder-screen">
     <!-- Top Multi-File Drop Guide -->
-    <div class="db-drop-banner" id="db-drop-banner">
-      <div style="display:flex; align-items:center; gap:14px;">
+    <div class="db-drop-banner" id="db-drop-banner" style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;">
+      <div style="display:flex; align-items:center; gap:14px; flex:1 1 320px; min-width:0;">
         <div style="color:var(--accent-sand); display:flex; align-items:center;" aria-hidden="true">
           <svg class="ico ico-lg" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
         </div>
         <div>
-          <div style="font-weight:600; font-size:0.92rem; color:var(--text-primary);">Drop Database JSON files here or click to browse (Multi-file supported)</div>
+          <div style="font-weight:600; font-size:0.92rem; color:var(--text-primary);">Drop your game folder or Database JSON files here</div>
           <div style="font-size:0.78rem; color:var(--text-secondary);">
-            Locate files in your game's <code>data/</code> or <code>www/data/</code> folder (<code>Weapons.json</code>, <code>Armors.json</code>, <code>Items.json</code>, <code>Skills.json</code>, <code>Enemies.json</code>, <code>Classes.json</code>, <code>Actors.json</code>, <code>States.json</code>, <code>System.json</code>) and drop them together.
+            Loads <code>Weapons.json</code>, <code>Armors.json</code>, <code>Items.json</code>, <code>Skills.json</code>, <code>Enemies.json</code>, <code>Classes.json</code>, <code>Actors.json</code>, <code>States.json</code>, and <code>System.json</code> from <code>data/</code> or <code>www/data/</code>.
           </div>
         </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" id="btn-db-banner-folder" type="button">Select Game Folder</button>
+        <button class="btn btn-secondary btn-sm" id="btn-db-banner-files" type="button">Open JSON File(s)</button>
       </div>
       <input type="file" id="db-multi-file-input" multiple accept=".json" style="display:none;">
     </div>

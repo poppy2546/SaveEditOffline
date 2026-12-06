@@ -66,6 +66,7 @@
           engine: parsed.engine, meta: parsed.meta || {}
         };
         clearSaveErrorBanner();
+        await reconcileGameProfileForSave(parsed.root, parsed.engine);
 
         compareBaseline = null;
         varsRenderLimit = 250;
@@ -186,12 +187,15 @@
       { key: 'elements', label: 'Elements (System.json)' },
       { key: 'variables', label: 'Variables (System.json)' },
       { key: 'switches', label: 'Switches (System.json)' },
-      { key: 'aiTrans', label: 'Translation Map (MTool .json)' }
+      { key: 'aiTrans', label: 'Translation Map (MTool .json)' },
+      { key: 'iconSet', label: 'IconSet.png (Icons)' }
     ];
     list.innerHTML = cats.map(({ key, label }) => {
-      const count = Object.keys(gameData[key] || {}).length;
+      const isIconSet = key === 'iconSet';
+      const count = isIconSet ? (gameData.iconSetUrl ? 1 : 0) : Object.keys(gameData[key] || {}).length;
+      const statusText = isIconSet ? 'Loaded' : `${count} names`;
       const statusHtml = count > 0
-        ? `<span style="color:var(--accent-sage-bright); font-family:var(--font-mono); font-size:0.78rem;">${count} names</span>`
+        ? `<span style="color:var(--accent-sage-bright); font-family:var(--font-mono); font-size:0.78rem;">${statusText}</span>`
         : `<span style="color:var(--text-secondary); font-size:0.78rem;">Not loaded</span>`;
       const clearBtn = count > 0
         ? `<button type="button" class="btn btn-secondary btn-sm btn-clear-ref" data-ref="${key}" style="padding:3px 8px; font-size:0.78rem;">Clear</button>`
@@ -209,7 +213,16 @@
     list.querySelectorAll('.btn-clear-ref').forEach(btn => {
       btn.onclick = () => {
         const key = btn.getAttribute('data-ref');
-        if (!key || !gameData[key]) return;
+        if (!key) return;
+        if (key === 'iconSet') {
+          applyIconSetUrl('');
+          scheduleSaveGameDataCache();
+          renderDataFilesStatus();
+          if (currentFile && currentFile.parsedRoot) setupVisualEditor();
+          showToast('Cleared IconSet.png icons.', 'info');
+          return;
+        }
+        if (!gameData[key]) return;
         gameData[key] = {};
         if (key === 'items') gameData.itemTypes = {};
         if (key === 'elements') {
@@ -223,6 +236,7 @@
         if (key === 'aiTrans' || key === 'states' || key === 'elements' || key === 'skills') {
           refreshLoadedGameDataMeta();
         }
+        scheduleSaveGameDataCache();
         renderDataFilesStatus();
         updateDbRefStatus();
         if (currentFile && currentFile.parsedRoot) setupVisualEditor();

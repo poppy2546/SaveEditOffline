@@ -1,7 +1,8 @@
   function isDummyDbName(name) {
     if (!name) return true;
     const t = String(name).trim();
-    return t === '' || /^[-=_*#■◆▼▲]+/.test(t);
+    if (t === '' || /^[-=_*#■◆▼▲・─━]+/.test(t)) return true;
+    return /^(?:\(unnamed\)|unnamed|dummy|unused|blank|empty|reserved|none|n\/a|ダミー|未使用|予備|空き|なし)$/i.test(t);
   }
 
   function cleanRpgText(str) {
@@ -473,7 +474,8 @@
     const badgeText = badgeParts.join(' · ');
     const searchBlob = [entry.id, name, cleanDesc, enNameHint, badgeText, aiName, aiDesc].join(' ').toLowerCase();
 
-    return { badgeParts, badgeText, cleanDesc, enNameHint, searchBlob, maxItem, isDummy };
+    const iconIndex = Number(entry.iconIndex) || 0;
+    return { badgeParts, badgeText, cleanDesc, enNameHint, searchBlob, maxItem, isDummy, iconIndex };
   }
 
   function syncGameDataFromArray(cat, jsonArr) {

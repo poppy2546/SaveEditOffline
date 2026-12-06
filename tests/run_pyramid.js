@@ -38,6 +38,7 @@ async function run() {
     const dbLoaderBulkTests = require(path.join(__dirname, 'unit/db_loader_bulk.test.js'));
     const saveHelpersTests = require(path.join(__dirname, 'unit/save_helpers.test.js'));
     const fileRouterTests = require(path.join(__dirname, 'unit/file_router.test.js'));
+    const gamedataStorageTests = require(path.join(__dirname, 'unit/gamedata_storage.test.js'));
     const savePresetsExportTests = require(path.join(__dirname, 'unit/save_presets_export.test.js'));
     const saveCharactersTests = require(path.join(__dirname, 'unit/save_characters.test.js'));
     const dbEditorTests = require(path.join(__dirname, 'unit/db_editor.test.js'));
@@ -50,6 +51,7 @@ async function run() {
     await dbLoaderBulkTests(it);
     await saveHelpersTests(it);
     await fileRouterTests(it);
+    await gamedataStorageTests(it);
     await savePresetsExportTests(it);
     await saveCharactersTests(it);
     await dbEditorTests(it);

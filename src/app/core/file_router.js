@@ -13,7 +13,9 @@
     e.preventDefault();
     e.stopPropagation();
     dropzone.classList.remove('drag-over');
-    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+    if (hasDirectoryDrop(e.dataTransfer)) {
+      extractFilesFromDropEvent(e.dataTransfer).then(handleIncomingFiles);
+    } else if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
       handleIncomingFiles(e.dataTransfer.files);
     }
   };
@@ -24,6 +26,11 @@
     }
   };
 
+  const btnSelectWelcomeFolder = document.getElementById('btn-select-game-folder-welcome');
+  if (btnSelectWelcomeFolder) {
+    btnSelectWelcomeFolder.onclick = () => pickGameFolder(handleIncomingFiles);
+  }
+
   if (dbDropBanner && dbMultiFileInput) {
     dbDropBanner.onclick = (e) => {
       if (e.target.tagName !== 'BUTTON' && e.target.tagName !== 'INPUT') dbMultiFileInput.click();
@@ -32,7 +39,9 @@
       e.preventDefault();
       e.stopPropagation();
       dbDropBanner.classList.remove('drag-over');
-      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      if (hasDirectoryDrop(e.dataTransfer)) {
+        extractFilesFromDropEvent(e.dataTransfer).then(handleIncomingFiles);
+      } else if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
         handleIncomingFiles(e.dataTransfer.files);
       }
     };
@@ -62,7 +71,9 @@
     if (dbDropBanner) dbDropBanner.classList.remove('drag-over');
     const dbDetailDrop = document.getElementById('db-detail-empty-dropzone');
     if (dbDetailDrop) dbDetailDrop.classList.remove('drag-over');
-    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+    if (hasDirectoryDrop(e.dataTransfer)) {
+      extractFilesFromDropEvent(e.dataTransfer).then(handleIncomingFiles);
+    } else if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
       handleIncomingFiles(e.dataTransfer.files);
     }
   });
@@ -75,9 +86,13 @@
     const files = Array.from(fileList || []);
     if (files.length === 0) return;
 
-    const saveFile = files.find(f => !f.name.toLowerCase().endsWith('.json'));
-    const jsonFiles = files.filter(f => f.name.toLowerCase().endsWith('.json'));
+    const isJson = (f) => f.name.toLowerCase().endsWith('.json');
+    const isPng = (f) => f.name.toLowerCase().endsWith('.png');
+    const saveFile = files.find(f => !isJson(f) && !isPng(f));
+    const jsonFiles = files.filter(isJson);
+    const iconFile = files.find(f => f.name.toLowerCase() === 'iconset.png') || files.find(isPng);
     if (saveFile) loadSaveFile(saveFile);
+    if (iconFile) loadIconSetFile(iconFile);
     if (jsonFiles.length > 0) {
       jsonFiles.forEach((f, idx) => loadDatabaseFile(f, null, !saveFile && idx === 0));
     }

@@ -92,7 +92,10 @@
     meta: { items: {}, weapons: {}, armors: {}, skills: {}, states: {} },
     rawArrays: { items: null, weapons: null, armors: null, skills: null, states: null },
     noteTagSchemas: { weapons: [], armors: [] },
-    aiTrans: {}
+    aiTrans: {},
+    iconSetUrl: '',
+    versionId: '',
+    gameTitle: ''
   };
   let compareBaseline = null;
   let flatEntries = [];

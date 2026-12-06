@@ -455,13 +455,11 @@ module.exports = async function runDomMockIntegrationTests(it) {
     elementsById['data-file-input'].onchange({
       target: { files: [{ name: 'Armors.json', _text: jpArmorsJson }] }
     });
-    assert.ok(elementsById['armors-cards-container'].children[0].innerHTML.includes('EVA +5%'), 'Armor card must decode traits code 22 EVA +5%');
-    assert.ok(elementsById['armors-cards-container'].children[0].innerHTML.includes('Gold x2'), 'Armor card must decode traits code 64 Gold x2');
-    assert.ok(elementsById['inventory-picker-select'].innerHTML.includes('All Enemies'), 'Picker must decode scope: 2 to All Enemies');
-    assert.ok(elementsById['inventory-picker-select'].innerHTML.includes('Motivation +1'), 'Picker must include decoded English gloss');
-    assert.ok(elementsById['inventory-picker-select'].innerHTML.includes('Max:1'), 'Picker must include Max:1 tag');
-    assert.ok(elementsById['inventory-picker-select'].innerHTML.includes('Corruption'), 'Picker must decode 堕落度 to Corruption');
-    assert.ok(elementsById['inventory-picker-select'].innerHTML.includes('SP +20'), 'Picker must decode <STS Get Sp: 20> to SP +20');
+    assert.ok(!elementsById['armors-cards-container'].children[0].innerHTML.includes('EVA +5%'), 'Armor card must not render cluttered trait badges');
+    assert.ok(!elementsById['armors-cards-container'].children[0].innerHTML.includes('Gold x2'), 'Armor card must not render cluttered party trait badges');
+    assert.ok(!elementsById['inventory-picker-select'].innerHTML.includes('All Enemies'), 'Picker must show clean item name without scope clutter');
+    assert.ok(!elementsById['inventory-picker-select'].innerHTML.includes('Max:1'), 'Picker must show clean item name without Max tag clutter');
+    assert.ok(!elementsById['inventory-picker-select'].innerHTML.includes('SP +20'), 'Picker must show clean item name without SP badge clutter');
 
     elementsById['btn-items-unlock-safe'].click();
 
@@ -477,17 +475,17 @@ module.exports = async function runDomMockIntegrationTests(it) {
     elementsById['inventory-search'].value = 'mystic elixir';
     elementsById['inventory-search'].oninput();
     assert.strictEqual(elementsById['inventory-cards-container'].children.length, 1, 'Searching "mystic elixir" from MTool translation.json must match 謎の秘薬');
-    assert.ok(elementsById['inventory-cards-container'].children[0].innerHTML.includes('Restores all vitality'));
+    assert.ok(elementsById['inventory-cards-container'].children[0].innerHTML.includes('謎の秘薬'));
 
     elementsById['inventory-search'].value = 'motivation';
     elementsById['inventory-search'].oninput();
     assert.strictEqual(elementsById['inventory-cards-container'].children.length, 1, 'Searching "motivation" must match 晴れの日の花瓶');
-    assert.ok(elementsById['inventory-cards-container'].children[0].innerHTML.includes('Motivation +1'));
+    assert.ok(elementsById['inventory-cards-container'].children[0].innerHTML.includes('晴れの日の花瓶'));
 
     elementsById['inventory-search'].value = 'corruption';
     elementsById['inventory-search'].oninput();
     assert.strictEqual(elementsById['inventory-cards-container'].children.length, 1, 'Searching "corruption" must match 媚薬');
-    assert.ok(elementsById['inventory-cards-container'].children[0].innerHTML.includes('30 Up'));
+    assert.ok(elementsById['inventory-cards-container'].children[0].innerHTML.includes('媚薬'));
 
     await elementsById['btn-translate-jp'].onclick();
     assert.ok(elementsById['toast'].textContent.includes('Decoded'), 'Offline Translate JP button must report decoded count');

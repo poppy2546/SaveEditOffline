@@ -83,6 +83,14 @@
       return true;
     };
     let touched = false;
+    if (json.versionId !== undefined && json.versionId !== null && json.versionId !== '') {
+      gameData.versionId = String(json.versionId);
+      touched = true;
+    }
+    if (typeof json.gameTitle === 'string' && json.gameTitle.trim()) {
+      gameData.gameTitle = json.gameTitle.trim();
+      touched = true;
+    }
     if (Array.isArray(json.variables)) {
       gameData.variables = {};
       json.variables.forEach((n, i) => { if (n) gameData.variables[i] = n; });
@@ -123,6 +131,7 @@
       }
       if (applySystemJsonData(json)) {
         refreshLoadedGameDataMeta();
+        scheduleSaveGameDataCache();
         if (currentFile.parsedRoot) setupVisualEditor();
         renderDataFilesStatus();
         updateDbRefStatus();
@@ -145,6 +154,7 @@
     if (isStatesJson(fileName, json)) {
       syncGameDataFromArray('states', json);
       refreshLoadedGameDataMeta();
+      scheduleSaveGameDataCache();
       const count = Object.keys(gameData.states).length;
       if (currentFile.parsedRoot) setupVisualEditor();
       renderDataFilesStatus();
@@ -171,6 +181,7 @@
     if (gameData[cat]) {
       syncGameDataFromArray(cat, json);
       if (cat === 'skills') refreshLoadedGameDataMeta();
+      scheduleSaveGameDataCache();
     }
     if (cat === 'weapons' || cat === 'armors') {
       scanNoteTagSchemas(cat, json);
@@ -178,13 +189,14 @@
     if (currentFile.parsedRoot) setupVisualEditor();
     renderDataFilesStatus();
 
+    const firstActive = validItems.find(x => !isDummyDbName(x.name)) || validItems[0];
     dbStore[cat] = {
       category: cat,
       fileName: fileName,
       fileHandle: handle,
       items: json,
       origItemsJson: JSON.stringify(json),
-      selectedId: validItems.length > 0 ? validItems[0].id : null,
+      selectedId: firstActive ? firstActive.id : null,
       modifiedIds: new Set()
     };
 
@@ -266,6 +278,7 @@
       gameData.noteTagSchemas[cat] = [];
     }
     if (cat === 'skills') refreshLoadedGameDataMeta();
+    scheduleSaveGameDataCache();
     syncCurrentDbFromStore(cat);
     updateDbCategoryButtons(cat);
     updateDbSlotBadges();
@@ -299,6 +312,7 @@
       }
     });
     syncCurrentDbFromStore(currentDb.category);
+    scheduleSaveGameDataCache();
     updateDbCategoryButtons(currentDb.category);
     updateDbSlotBadges();
     renderDbBulkActions();

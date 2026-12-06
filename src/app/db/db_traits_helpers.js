@@ -117,8 +117,10 @@
     const exNames = ['Hit Rate', 'Evasion', 'Crit Rate', 'Crit Evasion', 'Magic Evasion', 'Magic Reflect', 'Counter Attack', 'HP Regen', 'MP Regen', 'TP Regen'];
     const partyNames = ['Half Encounter', 'No Encounter', 'No Surprise', 'Preemptive Up', 'Gold x2', 'Drop x2'];
     if (!t || typeof t !== 'object') return { label: 'Unknown Trait', unit: '', isPct: false, editable: false };
+    const getMappedLabel = (dict, prefix, id) => (dict && dict[id]) ? `${dict[id]} (#${id})` : `${prefix} #${id}`;
     switch (t.code) {
       case 11: return { label: `Element Rate: ${getElementLabel(t.dataId)}`, unit: '%', isPct: true, editable: true };
+      case 12: return { label: `Debuff Rate: ${pNames[t.dataId] || '#' + t.dataId}`, unit: '%', isPct: true, editable: true };
       case 13: return { label: `State Resist: ${getStateLabel(t.dataId)}`, unit: '%', isPct: true, editable: true };
       case 14: return { label: `State Immunity: ${getStateLabel(t.dataId)}`, unit: '', isPct: false, editable: false };
       case 21: return { label: `Param Rate: ${pNames[t.dataId] || '#' + t.dataId}`, unit: '%', isPct: true, editable: true };
@@ -126,11 +128,15 @@
       case 23: return { label: `${spNames[t.dataId] || 'Sp-Param #' + t.dataId}`, unit: '%', isPct: true, editable: true };
       case 31: return { label: `Attack Element: ${getElementLabel(t.dataId)}`, unit: '', isPct: false, editable: false };
       case 32: return { label: `Attack State: ${getStateLabel(t.dataId)}`, unit: '%', isPct: true, editable: true };
+      case 33: return { label: 'Attack Speed', unit: '', isPct: false, editable: true };
       case 34: return { label: 'Attack Times+', unit: 'hits', isPct: false, editable: true };
-      case 43: {
-        const sk = (gameData.skills && gameData.skills[t.dataId]) ? `${gameData.skills[t.dataId]} (#${t.dataId})` : `Skill #${t.dataId}`;
-        return { label: `Add Skill: ${sk}`, unit: '', isPct: false, editable: false };
-      }
+      case 35: return { label: `Attack Skill: ${getMappedLabel(gameData.skills, 'Skill', t.dataId)}`, unit: '', isPct: false, editable: false };
+      case 41: return { label: `Add Skill Type: ${getMappedLabel(gameData.skillTypes, 'Skill Type', t.dataId)}`, unit: '', isPct: false, editable: false };
+      case 42: return { label: `Seal Skill Type: ${getMappedLabel(gameData.skillTypes, 'Skill Type', t.dataId)}`, unit: '', isPct: false, editable: false };
+      case 43: return { label: `Add Skill: ${getMappedLabel(gameData.skills, 'Skill', t.dataId)}`, unit: '', isPct: false, editable: false };
+      case 44: return { label: `Seal Skill: ${getMappedLabel(gameData.skills, 'Skill', t.dataId)}`, unit: '', isPct: false, editable: false };
+      case 51: return { label: `Equip Weapon: ${getMappedLabel(gameData.weaponTypes, 'Weapon Type', t.dataId)}`, unit: '', isPct: false, editable: false };
+      case 52: return { label: `Equip Armor: ${getMappedLabel(gameData.armorTypes, 'Armor Type', t.dataId)}`, unit: '', isPct: false, editable: false };
       case 53: return { label: `Lock Equip: ${getEquipTypeLabel(t.dataId)}`, unit: '', isPct: false, editable: false };
       case 54: return { label: `Seal Equip: ${getEquipTypeLabel(t.dataId)}`, unit: '', isPct: false, editable: false };
       case 55: return { label: t.dataId === 1 ? 'Slot Type: Dual Wield' : `Slot Type #${t.dataId}`, unit: '', isPct: false, editable: false };
@@ -138,6 +144,10 @@
       case 62: {
         const flags = ['Auto Battle', 'Guard', 'Substitute', 'Preserve TP'];
         return { label: `Special Flag: ${flags[t.dataId] || '#' + t.dataId}`, unit: '', isPct: false, editable: false };
+      }
+      case 63: {
+        const collapseNames = ['Normal', 'Boss', 'Instant', 'No Disappear'];
+        return { label: `Collapse Effect: ${collapseNames[t.dataId] || '#' + t.dataId}`, unit: '', isPct: false, editable: false };
       }
       case 64: return { label: `Party Ability: ${partyNames[t.dataId] || '#' + t.dataId}`, unit: '', isPct: false, editable: false };
       default: return { label: `Trait Code ${t.code} (ID #${t.dataId})`, unit: '', isPct: false, editable: true };

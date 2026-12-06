@@ -9,34 +9,27 @@
     container.innerHTML = '';
 
     const validItems = currentDb.items.filter(x => x && x.id);
-    document.getElementById('db-label-count').textContent = `${validItems.length} ITEMS`;
+    const displayItems = validItems.filter(x => !isDummyDbName(x.name) || currentDb.modifiedIds.has(x.id));
+    document.getElementById('db-label-count').textContent = `${displayItems.length} ITEMS`;
 
     if (validItems.length === 0) {
       if (showingLabel) showingLabel.textContent = 'Not loaded';
       const safeDbFileName = escapeHtml(currentDb.fileName);
       const openDbPicker = () => (dbMultiFileInput ? dbMultiFileInput.click() : fileInput.click());
       container.innerHTML = `
-        <div id="db-list-empty-dropzone" style="padding:36px 20px; text-align:center; color:var(--text-secondary); cursor:pointer; flex:1 1 auto; display:flex; flex-direction:column; align-items:center; justify-content:center;">
+        <div id="db-list-empty-dropzone" style="padding:36px 20px; text-align:center; color:var(--text-secondary); flex:1 1 auto; display:flex; flex-direction:column; align-items:center; justify-content:center;">
           <div style="font-weight:600; color:var(--text-primary); margin-bottom:6px; font-size:0.88rem;">${safeDbFileName} is not loaded</div>
-          <div style="font-size:0.78rem; margin-bottom:14px; line-height:1.5;">Drop <b>${safeDbFileName}</b> from your game's <code>data/</code> folder or click to select.</div>
-          <button class="btn btn-secondary btn-sm" id="btn-empty-load-cat" type="button">Select ${safeDbFileName}</button>
+          <div style="font-size:0.78rem; line-height:1.5;">Use <b>Select Game Folder</b> or <b>Open JSON File(s)</b> above, or drop files here.</div>
         </div>
       `;
-      const dbListDrop = document.getElementById('db-list-empty-dropzone');
-      if (dbListDrop) {
-        dbListDrop.onclick = (e) => {
-          if (!e || !e.target || e.target.tagName !== 'BUTTON') openDbPicker();
-        };
-      }
       if (detailContainer) {
         detailContainer.innerHTML = `
           <div class="studio-dropzone" id="db-detail-empty-dropzone">
             <div style="font-size:1.05rem; font-weight:600; color:var(--text-primary);">No ${safeDbFileName} File Loaded</div>
             <div style="font-size:0.84rem; margin-top:2px; color:var(--text-secondary); line-height:1.6;">
-              Drop <code>Weapons.json</code>, <code>Armors.json</code>, <code>Items.json</code>, and <code>Skills.json</code><br>
-              from your game's <code>data/</code> folder all at once, or click anywhere here.
+              Drop your game folder or <code>Weapons.json</code>, <code>Armors.json</code>, <code>Items.json</code>, <code>Skills.json</code> here,<br>
+              or use <b>Select Game Folder</b> / <b>Open JSON File(s)</b> above.
             </div>
-            <button class="btn btn-primary" style="margin-top:8px;" id="btn-detail-empty-browse" type="button">Browse JSON File(s)</button>
           </div>
         `;
         const dbDetailDrop = document.getElementById('db-detail-empty-dropzone');
@@ -50,16 +43,14 @@
             e.preventDefault();
             e.stopPropagation();
             dbDetailDrop.classList.remove('drag-over');
-            if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+            if (hasDirectoryDrop(e.dataTransfer)) {
+              extractFilesFromDropEvent(e.dataTransfer).then(handleIncomingFiles);
+            } else if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
               handleIncomingFiles(e.dataTransfer.files);
             }
           };
         }
-        const b2 = document.getElementById('btn-detail-empty-browse');
-        if (b2) b2.onclick = openDbPicker;
       }
-      const b1 = document.getElementById('btn-empty-load-cat');
-      if (b1) b1.onclick = openDbPicker;
       return;
     }
 
@@ -76,7 +67,8 @@
     let renderedCount = 0;
     const cleanQ = q.replace(/^#/, '');
     const batch = createBatchContainer(container);
-    validItems.forEach(item => {
+    const listSource = cleanQ ? validItems : displayItems;
+    listSource.forEach(item => {
       const name = item.name || '(Unnamed)';
       const idStr = String(item.id);
       const desc = item.description || '';
@@ -137,7 +129,7 @@
 
     if (showingLabel) showingLabel.textContent = `Showing ${renderedCount} / ${matchedCount}`;
 
-    const selectedObj = validItems.find(x => x.id === currentDb.selectedId) || validItems[0];
+    const selectedObj = displayItems.find(x => x.id === currentDb.selectedId) || validItems.find(x => x.id === currentDb.selectedId) || displayItems[0] || validItems[0];
     if (selectedObj) {
       currentDb.selectedId = selectedObj.id;
       if (skipDetailRender !== true) renderDbDetail(selectedObj);

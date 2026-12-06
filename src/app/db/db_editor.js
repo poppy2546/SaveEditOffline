@@ -376,7 +376,7 @@
     };
   }
 
-  document.getElementById('btn-open-db-file').onclick = async () => {
+  const openDbJsonPicker = async () => {
     try {
       if (window.showOpenFilePicker) {
         const handles = await window.showOpenFilePicker({
@@ -395,6 +395,17 @@
     if (dbMultiFileInput) dbMultiFileInput.click();
     else fileInput.click();
   };
+
+  document.getElementById('btn-open-db-file').onclick = openDbJsonPicker;
+
+  const btnOpenDbFolder = document.getElementById('btn-open-db-folder');
+  if (btnOpenDbFolder) btnOpenDbFolder.onclick = () => pickGameFolder(handleIncomingFiles);
+
+  const btnDbBannerFolder = document.getElementById('btn-db-banner-folder');
+  if (btnDbBannerFolder) btnDbBannerFolder.onclick = () => pickGameFolder(handleIncomingFiles);
+
+  const btnDbBannerFiles = document.getElementById('btn-db-banner-files');
+  if (btnDbBannerFiles) btnDbBannerFiles.onclick = openDbJsonPicker;
 
   // -------------------------------------------------------------
   // SAVE EDITOR LOGIC

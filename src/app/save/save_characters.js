@@ -436,10 +436,17 @@
       skillsAttached = true;
     }
 
+    const hasSkillsDb = Object.keys(gameData.skills || {}).length > 0;
     const badgesHtml = skillsArr.map((sid, idx) => {
       const sName = (gameData.skills && gameData.skills[sid]) ? `#${sid} ${gameData.skills[sid]}` : `Skill #${sid}`;
-      return `<span class="meta-pill" style="display:inline-flex; align-items:center; gap:6px; padding:4px 8px;">${escapeHtml(sName)} <button type="button" class="btn-del-skill" data-idx="${idx}" style="background:none; border:none; color:var(--text-secondary); cursor:pointer; font-weight:700;">&times;</button></span>`;
+      const sMeta = gameData.meta && gameData.meta.skills ? gameData.meta.skills[sid] : null;
+      const sIcon = (sMeta && sMeta.iconIndex) ? getIconHtml(sMeta.iconIndex, 18) : '';
+      const sTitle = sMeta ? [sMeta.badgeText, sMeta.cleanDesc].filter(Boolean).join(' — ') : '';
+      return `<span class="meta-pill" style="display:inline-flex; align-items:center; gap:6px; padding:4px 8px;"${sTitle ? ` title="${escapeHtml(sTitle)}"` : ''}>${sIcon}${escapeHtml(sName)} <button type="button" class="btn-del-skill" data-idx="${idx}" style="background:none; border:none; color:var(--text-secondary); cursor:pointer; font-weight:700;">&times;</button></span>`;
     }).join('');
+    const missingSkillsHtml = (!hasSkillsDb && isRpgMakerSaveEngine())
+      ? buildMissingDbBannerHtml('Skills.json', 'to see skill names, icons & MP/TP costs.')
+      : '';
 
     panel.innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
@@ -450,8 +457,10 @@
           <button type="button" class="btn btn-primary btn-sm" id="btn-char-add-skill">+ Learn Skill</button>
         </div>
       </div>
+      ${missingSkillsHtml}
       <div style="display:flex; flex-wrap:wrap; gap:6px;">${badgesHtml || '<span style="font-size:0.8rem; color:var(--text-secondary);">No skills learned yet.</span>'}</div>
     `;
+    if (missingSkillsHtml) bindMissingDbPromptEvents(panel);
 
     const skillPicker = document.getElementById('char-skill-picker');
     populateEntityPicker(skillPicker, gameData.skills, null, gameData.meta ? gameData.meta.skills : null);

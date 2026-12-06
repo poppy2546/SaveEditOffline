@@ -255,10 +255,6 @@
   }
   const btnSelectSave = document.getElementById('btn-select-save-file');
   if (btnSelectSave) btnSelectSave.onclick = () => fileInput.click();
-  document.getElementById('btn-quick-open-db').onclick = () => {
-    switchAppMode('database');
-    document.getElementById('btn-open-db-file').click();
-  };
 
   function debounceInput(fn, delay = 250) {
     let timer = null;

@@ -1,15 +1,3 @@
-  function renderBagCardMetaHtml(meta) {
-    if (!meta || (!meta.badgeText && !meta.cleanDesc)) return '';
-    const color = meta.isDummy ? 'var(--accent-amber)' : 'var(--accent-sage-bright)';
-    const badge = meta.badgeText
-      ? `<div style="font-size:0.78rem; color:${color}; font-family:var(--font-mono); font-weight:600; line-height:1.35;">${escapeHtml(meta.badgeText)}</div>`
-      : '';
-    const descPreview = meta.cleanDesc
-      ? `<div style="font-size:0.78rem; color:var(--text-secondary); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${escapeHtml(meta.cleanDesc)}">${escapeHtml(meta.cleanDesc)}</div>`
-      : '';
-    return badge + descPreview;
-  }
-
   function populateEntityPicker(selectEl, dictObj, typeMap = null, metaMap = null) {
     if (!selectEl) return;
     const ids = Object.keys(dictObj || {}).filter(id => !isDummyDbName(dictObj[id]));
@@ -20,9 +8,7 @@
     selectEl.style.display = 'inline-block';
     selectEl.innerHTML = '<option value="">Select from DB...</option>' + ids.map(id => {
       const tag = (typeMap && typeMap[id] === 2) ? ' [Key]' : '';
-      const meta = metaMap && metaMap[id] ? metaMap[id] : null;
-      const hint = (meta && meta.badgeText) ? ' — ' + meta.badgeText.slice(0, 42) : '';
-      return `<option value="${escapeHtml(id)}">#${escapeHtml(id)} ${escapeHtml(dictObj[id])}${tag}${escapeHtml(hint)}</option>`;
+      return `<option value="${escapeHtml(id)}">#${escapeHtml(id)} ${escapeHtml(dictObj[id])}${tag}</option>`;
     }).join('');
   }
 
@@ -51,14 +37,15 @@
     const maxCap = (meta && meta.maxItem) ? meta.maxItem : 99;
     const numCount = Number(count);
     const safeCount = Number.isFinite(numCount) ? numCount : 0;
+    const iconHtml = (meta && meta.iconIndex) ? getIconHtml(meta.iconIndex, 24) : '';
+    const titleText = (meta && meta.cleanDesc) ? `${name} — ${meta.cleanDesc}` : name;
     const card = document.createElement('div');
     card.className = 'item-card';
     card.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <span style="font-weight:600; font-size:0.86rem; color:var(--text-primary);" title="${escapeHtml(name)}">${escapeHtml(name)}</span>
-        <span style="font-size:0.78rem; color:var(--text-secondary); font-family:var(--font-mono);">#${escapeHtml(id)}</span>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+        <span style="display:inline-flex; align-items:center; gap:6px; min-width:0; font-weight:600; font-size:0.86rem; color:var(--text-primary);" title="${escapeHtml(titleText)}">${iconHtml}<span style="overflow:hidden; text-overflow:ellipsis;">${escapeHtml(name)}</span></span>
+        <span style="font-size:0.78rem; color:var(--text-secondary); font-family:var(--font-mono); flex:0 0 auto;">#${escapeHtml(id)}</span>
       </div>
-      ${renderBagCardMetaHtml(meta)}
       <div style="display:flex; align-items:center; gap:4px;">
         <button class="btn btn-secondary btn-sm btn-sub" type="button">-</button>
         <input type="number" class="stat-input" value="${escapeHtml(safeCount)}" style="text-align:center; padding:4px;">
@@ -181,6 +168,14 @@
       markSaveModified('Add ' + cfg.labelSingular + ' #' + id);
       showToast('Added ' + cfg.labelSingular + ' #' + id + (qtyInput ? ' (x' + val + ').' : '.'), 'success');
     };
+
+    if (Object.keys(dict).length === 0 && isRpgMakerSaveEngine()) {
+      const promptWrap = document.createElement('div');
+      promptWrap.style.gridColumn = '1 / -1';
+      promptWrap.innerHTML = buildMissingDbBannerHtml(cfg.fileLabel, 'to see names, icons & effects.');
+      container.appendChild(promptWrap);
+      bindMissingDbPromptEvents(promptWrap);
+    }
 
     const q = (document.getElementById(cfg.searchId).value || '').trim().toLowerCase();
     const ownedEl = document.getElementById(cfg.ownedOnlyId);

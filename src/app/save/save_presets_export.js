@@ -2,6 +2,10 @@
   const dataFileInput = document.getElementById('data-file-input');
   function handleDataFiles(files) {
     Array.from(files).forEach(file => {
+      if (file && file.name && file.name.toLowerCase().endsWith('.png')) {
+        loadIconSetFile(file);
+        return;
+      }
       if (file && file.size > 50 * 1024 * 1024) {
         showToast('File exceeds the 50MB safety limit.', 'danger');
         return;
@@ -33,6 +37,7 @@
             showToast(`Skipped ${file.name}: Unsupported reference data file.`, 'warn');
             return;
           }
+          scheduleSaveGameDataCache();
           setupVisualEditor();
           renderDataFilesStatus();
           updateDbRefStatus();
@@ -63,8 +68,26 @@
       e.preventDefault();
       e.stopPropagation();
       dataDropzone.classList.remove('drag-over');
-      if (e.dataTransfer && e.dataTransfer.files) handleDataFiles(e.dataTransfer.files);
+      if (hasDirectoryDrop(e.dataTransfer)) {
+        extractFilesFromDropEvent(e.dataTransfer).then(handleDataFiles);
+      } else if (e.dataTransfer && e.dataTransfer.files) {
+        handleDataFiles(e.dataTransfer.files);
+      }
     };
+    const btnSelectFolder = document.getElementById('btn-select-game-folder');
+    if (btnSelectFolder) btnSelectFolder.onclick = () => pickGameFolder(handleDataFiles);
+    const profSel = document.getElementById('datafiles-profile-select');
+    if (profSel) profSel.onchange = () => switchGameProfile(profSel.value);
+    const btnDelProf = document.getElementById('btn-delete-profile');
+    if (btnDelProf && profSel) btnDelProf.onclick = () => deleteGameProfile(profSel.value);
+    const btnClearAllRef = document.getElementById('btn-clear-all-ref');
+    if (btnClearAllRef) {
+      btnClearAllRef.onclick = () => {
+        clearAllGameData(true);
+        scheduleSaveGameDataCache();
+        showToast('Cleared all reference game data.', 'info');
+      };
+    }
     dataFileInput.onchange = (e) => {
       if (e.target.files) {
         handleDataFiles(e.target.files);
