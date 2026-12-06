@@ -19,9 +19,57 @@
 <meta property="og:description" content="Universal RPG Maker &amp; Ren'Py Save Editor and Database Modder running 100% locally in browser memory.">
 <meta property="og:url" content="https://universal-rpg-save-editor.pages.dev/">
 <meta property="og:type" content="website">
-<meta property="og:image" content="share.jpg">
+<meta property="og:site_name" content="SaveEditOffline">
+<meta property="og:image" content="https://universal-rpg-save-editor.pages.dev/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="share.jpg">
+<meta name="twitter:title" content="Universal RPG Maker &amp; Ren'Py Save Editor">
+<meta name="twitter:description" content="Edit .rmmzsave, .rpgsave, .rvdata2, .lsd, Ren'Py .save, and RPG Maker JSON tables offline in browser memory.">
+<meta name="twitter:image" content="https://universal-rpg-save-editor.pages.dev/share.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "Universal RPG Maker & Ren'Py Save Editor",
+      "url": "https://universal-rpg-save-editor.pages.dev/",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any (Web Browser)",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "description": "100% client-side offline save editor and JSON database modder for RPG Maker MZ, MV, VX Ace, VX, XP, 2000/2003, and Ren'Py."
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Which save file formats are supported?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Supports RPG Maker MZ (.rmmzsave), MV (.rpgsave), VX Ace/VX/XP (.rvdata2, .rvdata, .rxdata), 2000/2003 (.lsd), Ren'Py (.save), JSON/Gzip/XML, and WOLF RPG (.sav header inspection)."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why do items show as Item #33 instead of their names?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "RPG Maker save files only store numeric IDs. Click Select Game Folder or drop your game's data/ folder (Items.json, Weapons.json, Armors.json, Skills.json, System.json, and IconSet.png) to display real names and icons."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are my save files uploaded to a server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. All parsing, decompression, editing, and re-packing run 100% locally in your browser memory with zero file uploads."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -87,7 +135,7 @@ footer.footer > .wrap{max-width: 1440px;width: 100%;padding-inline: 20px;}#studi
 </div>
 <div>
 <div style="display:flex; align-items:center; flex-wrap:wrap; gap:6px;">
-<span class="brand-title">Universal RPG Maker Save Editor</span>
+<h1 class="brand-title" style="margin:0;">Universal RPG Maker &amp; Ren'Py Save Editor</h1>
 </div>
 </div>
 </div>
@@ -160,6 +208,14 @@ Runs locally in your browser.
 <span class="studio-codec-tag">+ DB JSON</span>
 </div>
 </div>
+<details style="margin:14px auto 0; max-width:760px; width:100%; text-align:left; background:var(--bg-card); border:1px solid var(--border-subtle); border-radius:var(--radius-md); padding:10px 14px; font-size:0.8rem; color:var(--text-secondary);">
+<summary style="cursor:pointer; font-weight:600; color:var(--text-primary); outline:none;">Supported Formats &amp; Quick FAQ (RPG Maker &amp; Ren'Py)</summary>
+<div style="margin-top:10px; display:grid; gap:8px; line-height:1.55;">
+<div><strong style="color:var(--text-primary);">Supported saves:</strong> RPG Maker MZ (<code>.rmmzsave</code>), MV (<code>.rpgsave</code>), VX Ace / VX / XP (<code>.rvdata2</code>, <code>.rvdata</code>, <code>.rxdata</code>), 2000/2003 (<code>.lsd</code>), Ren'Py (<code>.save</code> Pickle Protocol 2 &amp; 5), plus JSON/Gzip/XML saves.</div>
+<div><strong style="color:var(--text-primary);">How to show item names &amp; icons:</strong> Save files only store numeric IDs. Click <em>Select Game Folder</em> (or drop your game folder) to load <code>Items.json</code>, <code>Weapons.json</code>, <code>Armors.json</code>, <code>Skills.json</code>, <code>System.json</code>, and <code>IconSet.png</code>.</div>
+<div><strong style="color:var(--text-primary);">Privacy &amp; backups:</strong> Everything runs 100% locally in your browser with zero uploads, and downloads automatically create a <code>.bak</code> backup of your original save.</div>
+</div>
+</details>
 </div>
 <div id="save-editor-screen" style="display:none; flex-direction:column; gap:16px; width:100%;">
 <div class="loaded-file-bar">
