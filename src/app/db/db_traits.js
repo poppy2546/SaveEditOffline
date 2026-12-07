@@ -83,11 +83,10 @@
       const row = document.createElement('div');
       row.className = `db-list-row ${currentDb.selectedId === item.id ? 'active' : ''} ${currentDb.modifiedIds.has(item.id) ? 'is-modified' : ''}`;
       row.innerHTML = `
-        <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+        <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
           <span class="db-row-id" title="Database ID #${escapeHtml(item.id)}">#${renderedCount}</span>
           <span class="db-row-name" title="${escapeHtml(name)}">${escapeHtml(name)}</span>
         </div>
-        <span style="font-size:0.78rem; color:var(--text-secondary); font-family:var(--font-mono); white-space:nowrap;">${escapeHtml(getQuickPreviewBadge(item))}</span>
       `;
 
       row.onclick = () => {
@@ -134,38 +133,6 @@
       currentDb.selectedId = selectedObj.id;
       if (skipDetailRender !== true) renderDbDetail(selectedObj);
     }
-  }
-
-  function getQuickPreviewBadge(item) {
-    const meta = decodeEntitySummary(item, currentDb.category);
-    if (currentDb.category === 'weapons' || currentDb.category === 'armors') {
-      const params = item.params || [];
-      const atk = params[2] || 0;
-      const def = params[3] || 0;
-      const primary = currentDb.category === 'weapons' ? atk : def;
-      if (primary === 0 && meta.badgeText) return meta.badgeText.slice(0, 26);
-      return currentDb.category === 'weapons' ? `ATK ${atk}` : `DEF ${def}`;
-    }
-    if (currentDb.category === 'skills') {
-      if ((item.mpCost || 0) === 0 && meta.badgeText) return meta.badgeText.slice(0, 26);
-      return `${item.mpCost || 0} MP`;
-    }
-    if (currentDb.category === 'items') {
-      const inf = item.consumable === false ? 'INF · ' : '';
-      if (meta.badgeText) return inf + meta.badgeText.slice(0, 26);
-      return inf + (item.price !== undefined ? `${item.price} G` : '');
-    }
-    if (currentDb.category === 'enemies') {
-      return `${item.exp || 0} EXP · ${item.gold || 0} G`;
-    }
-    if (currentDb.category === 'classes') {
-      const skillsCount = Array.isArray(item.learnings) ? item.learnings.length : 0;
-      return `${skillsCount} skills`;
-    }
-    if (currentDb.category === 'actors') {
-      return `Lv ${item.initialLevel || 1}–${item.maxLevel || 99}`;
-    }
-    return '';
   }
 
   document.getElementById('db-search-input').oninput = debounceInput(() => renderDbMasterList(), 250);
