@@ -34,6 +34,11 @@
   const SAMPLE_RPGSAVE_FALLBACK = 'N4IgDghgTgLgniAXKA5gewDYBMkFYAMhANCAJYwCmAtgM5IDaIACmjKWgHYgkCiMAFhSggAugF8SEAMYw0UOonqgOEKhSQgAEkLTcQ/MEgCMxEFQgAPTYcQn8Y8UA===';
   const btnTrySampleSave = document.getElementById('btn-try-sample-save');
   if (btnTrySampleSave) {
+    const isLocalDev = typeof location !== 'undefined' && (location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+    if (isLocalDev) {
+      btnTrySampleSave.hidden = false;
+      btnTrySampleSave.style.display = '';
+    }
     btnTrySampleSave.onclick = async () => {
       let text = '';
       try {
