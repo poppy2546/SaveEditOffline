@@ -182,4 +182,24 @@ module.exports = function runDbTraitsUnitTests(it) {
       '<Max Item: 5>\n\n<Passive State: 12>'
     );
   });
+
+  it('db_traits: renderDbMasterList numbers visible rows sequentially without gaps when dummy items are hidden', () => {
+    const dbApp = createAppHarness({ extraExports: ['renderDbMasterList'] });
+    dbApp.currentDb.category = 'weapons';
+    dbApp.currentDb.fileName = 'Weapons.json';
+    dbApp.currentDb.items = [
+      null,
+      { id: 1, name: 'Raygun', params: [0, 0, 10] },
+      { id: 2, name: '---', params: [0, 0, 0] },
+      { id: 3, name: '', params: [0, 0, 0] },
+      { id: 4, name: '===Separator===', params: [0, 0, 0] },
+      { id: 5, name: 'Decayed', params: [0, 0, -2] }
+    ];
+    dbApp.renderDbMasterList(true);
+    const rows = dbApp.elementsById['db-items-list-container'].children;
+    assert.strictEqual(rows.length, 2);
+    assert.ok(rows[0].innerHTML.includes('#1'));
+    assert.ok(rows[1].innerHTML.includes('#2'));
+    assert.ok(rows[1].innerHTML.includes('Database ID #5'));
+  });
 };

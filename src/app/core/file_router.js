@@ -31,6 +31,23 @@
     btnSelectWelcomeFolder.onclick = () => pickGameFolder(handleIncomingFiles);
   }
 
+  const SAMPLE_RPGSAVE_FALLBACK = 'N4IgDghgTgLgniAXKA5gewDYBMkFYAMhANCAJYwCmAtgM5IDaIACmjKWgHYgkCiMAFhSggAugF8SEAMYw0UOonqgOEKhSQgAEkLTcQ/MEgCMxEFQgAPTYcQn8Y8UA===';
+  const btnTrySampleSave = document.getElementById('btn-try-sample-save');
+  if (btnTrySampleSave) {
+    btnTrySampleSave.onclick = async () => {
+      let text = '';
+      try {
+        const res = await fetch('sample/test_save.rpgsave');
+        if (res && res.ok) text = await res.text();
+      } catch (_) {
+        // Fallback for offline/file:// or strict runtime server
+      }
+      if (!text || !text.trim()) text = SAMPLE_RPGSAVE_FALLBACK;
+      const sampleFile = new File([text.trim()], 'test_save.rpgsave', { type: 'text/plain' });
+      loadSaveFile(sampleFile);
+    };
+  }
+
   if (dbDropBanner && dbMultiFileInput) {
     dbDropBanner.onclick = (e) => {
       if (e.target.tagName !== 'BUTTON' && e.target.tagName !== 'INPUT') dbMultiFileInput.click();

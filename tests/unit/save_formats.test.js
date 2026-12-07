@@ -180,6 +180,51 @@ module.exports = async function runSaveFormatsUnitTests(it) {
 
     const wolfDat = SaveFormats.parseSaveData(Buffer.from([0x01, 0x02, 0x03, 0x04]), 'Save01.dat', libs);
     assert.strictEqual(wolfDat.format, 'wolf_rpg');
+
+    // Pro/Protected modes (0x02, 0x03, 0xFF) must stay strictly read-only
+    for (const proMode of [0x02, 0x03, 0xff]) {
+      const proHdr = Buffer.from([0x57, 0x4f, 0x4c, 0x46, 0x00, proMode, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]);
+      const pPro = SaveFormats.parseSaveData(proHdr, 'SaveData02.sav', libs);
+      assert.strictEqual(pPro.format, 'wolf_rpg');
+      assert.strictEqual(pPro.engine, 'wolf');
+      assert.strictEqual(pPro.meta.wolfMode, proMode);
+      assert.strictEqual(SaveFormats.validateSaveData(pPro.root, pPro.format, pPro.engine).valid, false);
+      assert.throws(() => SaveFormats.serializeSaveData(pPro.root, pPro.format, pPro.meta, libs), /read-only/i);
+    }
+  });
+
+  await it('SaveFormats: WOLF RPG Mode 0x00 (v2.x-v3.279) decode, edit, checksum, and round-trip', () => {
+    const Wolf = require(path.resolve(__dirname, '../../src/formats/wolf_format.js'));
+    const fixture = Wolf.buildWolfMode00Fixture({
+      money: 1250,
+      variables: [0, 10, 20, -5],
+      switches: [false, true, false, true]
+    });
+    const parsed = SaveFormats.parseSaveData(fixture, 'SaveData01.sav', libs);
+    assert.strictEqual(parsed.format, 'wolf_rpg_std');
+    assert.strictEqual(parsed.engine, 'wolf_std');
+    assert.strictEqual(parsed.root.party._gold, 1250);
+    assert.strictEqual(parsed.root.variables._data[1], 10);
+    assert.strictEqual(parsed.root.variables._data[3], -5);
+    assert.strictEqual(parsed.root.switches._data[1], true);
+
+    parsed.root.party._gold = 99999;
+    parsed.root.variables._data[2] = 777;
+    parsed.root.switches._data[2] = true;
+
+    const rt = SaveFormats.verifyRoundTripBeforeExport({
+      root: parsed.root,
+      format: parsed.format,
+      meta: parsed.meta,
+      name: 'SaveData01.sav'
+    }, libs);
+    assert.strictEqual(rt.ok, true);
+
+    const out = SaveFormats.serializeSaveData(parsed.root, parsed.format, parsed.meta, libs);
+    const reparsed = SaveFormats.parseSaveData(out.bytes, 'SaveData01.sav', libs);
+    assert.strictEqual(reparsed.root.party._gold, 99999);
+    assert.strictEqual(reparsed.root.variables._data[2], 777);
+    assert.strictEqual(reparsed.root.switches._data[2], true);
   });
 
   await it('SaveFormats: Generic Gzip, Zlib, JSON, XML, and Base64 formats round-trip', () => {
@@ -267,5 +312,63 @@ module.exports = async function runSaveFormatsUnitTests(it) {
     // verifyRoundTripBeforeExport failure on read-only / invalid format
     const badRt = SaveFormats.verifyRoundTripBeforeExport({ root: { __wolf_rpg__: true }, format: 'wolf_rpg', meta: {}, name: 'SaveData.sav' }, libs);
     assert.strictEqual(badRt.ok, false);
+  });
+
+  await it('SaveFormats: Twine SugarCube 2 round-trip and malformed rejection', () => {
+    const scSave = {
+      id: 'twine-story-1',
+      state: {
+        history: [{ title: 'Start', variables: { gold: 50, hp: 100 } }],
+        index: 0,
+        delta: { 0: { variables: { gold: 50 } } }
+      }
+    };
+    const scBytes = Buffer.from(LZString.compressToBase64(JSON.stringify(scSave)), 'utf8');
+    const parsed = SaveFormats.parseSaveData(scBytes, 'slot0.save', libs);
+    assert.strictEqual(parsed.format, 'sugarcube2');
+    assert.strictEqual(parsed.root.state.history[0].variables.gold, 50);
+
+    parsed.root.state.history[0].variables.gold = 999;
+    const rt = SaveFormats.verifyRoundTripBeforeExport({ root: parsed.root, format: parsed.format, meta: parsed.meta, name: 'slot0.save' }, libs);
+    assert.strictEqual(rt.ok, true);
+
+    const nonScLz = Buffer.from(LZString.compressToBase64(JSON.stringify({ hello: 'world' })), 'utf8');
+    assert.throws(() => SaveFormats.parseSaveData(nonScLz, 'not_sc.tws', libs), /unsupported|unrecognized/i);
+  });
+
+  await it('SaveFormats: Unity .es3 plain JSON and AES-CBC encrypted round-trip', async () => {
+    const es3Obj = {
+      playerGold: { __type: 'int', value: 250 },
+      playerName: { __type: 'string', value: 'Hero' }
+    };
+    const plainBytes = Buffer.from(JSON.stringify(es3Obj, null, 2), 'utf8');
+    const pPlain = SaveFormats.parseSaveData(plainBytes, 'SaveFile.es3', libs);
+    assert.strictEqual(pPlain.format, 'es3_json');
+    assert.strictEqual(pPlain.root.playerGold.value, 250);
+    pPlain.root.playerGold.value = 9999;
+    assert.strictEqual(SaveFormats.verifyRoundTripBeforeExport({ root: pPlain.root, format: pPlain.format, meta: pPlain.meta, name: 'SaveFile.es3' }, libs).ok, true);
+
+    // Encrypted .es3 (16-byte IV + AES-CBC)
+    const Es3 = require(path.resolve(__dirname, '../../src/formats/es3_format.js'));
+    const encBytes = await Es3.encryptEs3Bytes(JSON.stringify(es3Obj), 'secret123', pako, true);
+    const pEnc = SaveFormats.parseSaveData(encBytes, 'Encrypted.es3', libs);
+    assert.strictEqual(pEnc.format, 'es3_encrypted');
+    assert.strictEqual(SaveFormats.validateSaveData(pEnc.root, pEnc.format, pEnc.engine).valid, false);
+
+    const dec = await Es3.decryptEs3Bytes(encBytes, 'secret123', pako);
+    assert.strictEqual(dec.format, 'es3_json');
+    assert.strictEqual(dec.root.playerGold.value, 250);
+    assert.strictEqual(dec.meta.gzip, true);
+
+    await assert.rejects(() => Es3.decryptEs3Bytes(encBytes, 'wrong-password', pako), /decrypt|password/i);
+    assert.throws(() => SaveFormats.parseSaveData(Buffer.from([1, 2, 3, 4, 5]), 'corrupt.es3', libs), /corrupt/i);
+
+    // Easy Save 3 unquoted numeric Dictionary<int, int> keys
+    const dictEs3 = Buffer.from('{\n\t"ownedItem" : {501:13,502:23},\n\t"note" : "keep 501:13 in string"\n}', 'utf8');
+    const pDict = SaveFormats.parseSaveData(dictEs3, 'SaveFile01.es3', libs);
+    assert.strictEqual(pDict.format, 'es3_json');
+    assert.strictEqual(pDict.root.ownedItem['501'], 13);
+    assert.strictEqual(pDict.root.note, 'keep 501:13 in string');
+    assert.strictEqual(SaveFormats.verifyRoundTripBeforeExport({ root: pDict.root, format: pDict.format, meta: pDict.meta, name: 'SaveFile01.es3' }, libs).ok, true);
   });
 };

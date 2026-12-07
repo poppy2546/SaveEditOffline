@@ -41,6 +41,7 @@ async function run() {
     const gamedataStorageTests = require(path.join(__dirname, 'unit/gamedata_storage.test.js'));
     const savePresetsExportTests = require(path.join(__dirname, 'unit/save_presets_export.test.js'));
     const saveCharactersTests = require(path.join(__dirname, 'unit/save_characters.test.js'));
+    const compareScanTests = require(path.join(__dirname, 'unit/compare_scan.test.js'));
     const dbEditorTests = require(path.join(__dirname, 'unit/db_editor.test.js'));
     const buildGuardsTests = require(path.join(__dirname, 'unit/build_guards.test.js'));
     await rubyMarshalTests(it);
@@ -54,6 +55,7 @@ async function run() {
     await gamedataStorageTests(it);
     await savePresetsExportTests(it);
     await saveCharactersTests(it);
+    await compareScanTests(it);
     await dbEditorTests(it);
     await buildGuardsTests(it);
     console.log('');

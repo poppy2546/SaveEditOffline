@@ -239,6 +239,10 @@
       } else {
         serialized = SaveFormats.serializeSaveData(currentFile.parsedRoot, currentFile.format, currentFile.meta || {}, libs);
       }
+      if (currentFile.format === 'es3_json' && currentFile.meta && currentFile.meta.encrypted && currentFile._es3Password && typeof SaveFormatEs3 !== 'undefined') {
+        const encBytes = await SaveFormatEs3.encryptEs3Bytes(new TextDecoder().decode(serialized.bytes), currentFile._es3Password, libs.pako, Boolean(currentFile.meta.gzip));
+        serialized = { bytes: encBytes, mimeType: 'application/octet-stream' };
+      }
     } catch (err) {
       const msg = 'Failed to serialize save: ' + (err && err.message ? err.message : String(err));
       showSaveErrorBanner(msg);

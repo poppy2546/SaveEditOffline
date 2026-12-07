@@ -283,6 +283,10 @@
     if (!root) return;
     applyEngineUiVisibility(currentFile.engine);
 
+    if (currentFile.format === 'es3_encrypted') {
+      renderEs3LockedTab();
+      return;
+    }
     if (currentFile.engine === 'wolf') {
       renderWolfRpgTab();
       return;
@@ -443,6 +447,8 @@
     if (aOwned) aOwned.onchange = () => renderArmorsTab(adapt.party);
     document.getElementById('variables-search').oninput = debounceInput(() => renderVariablesTab(adapt.variables), 250);
     document.getElementById('vars-nonzero-only').onchange = () => renderVariablesTab(adapt.variables);
+    const varsCompareMode = document.getElementById('vars-compare-mode');
+    if (varsCompareMode) varsCompareMode.onchange = () => { if (compareBaseline) renderVariablesTab(adapt.variables); };
     const swSearch = document.getElementById('switches-search');
     if (swSearch) swSearch.oninput = debounceInput(() => renderSwitchesTab(adapt.switches), 250);
     const swFilter = document.getElementById('switches-filter');
@@ -466,15 +472,15 @@
           try {
             const p = await parseSaveData(new Uint8Array(r.result), f.name);
             const ad = getGameAdapters(p.root, p.engine);
-            compareBaseline = {
-              fileName: f.name,
-              vars: getJsonExArray(ad.variables ? (ad.variables['@data'] || ad.variables._data || ad.variables) : []),
-              switches: getJsonExArray(ad.switches ? (ad.switches['@data'] || ad.switches._data || ad.switches) : [])
-            };
+            const baseVars = getJsonExArray(ad.variables ? (ad.variables['@data'] || ad.variables._data || ad.variables) : []);
+            const baseSwitches = getJsonExArray(ad.switches ? (ad.switches['@data'] || ad.switches._data || ad.switches) : []);
+            const currentVars = getJsonExArray(adapt.variables ? (adapt.variables['@data'] || adapt.variables._data || adapt.variables) : []);
+            const mode = (varsCompareMode && varsCompareMode.value) || 'changed';
+            const res = applyComparisonBaseline(f.name, baseVars, baseSwitches, currentVars, mode);
             if (btnClearCompare) btnClearCompare.style.display = 'inline-block';
             renderVariablesTab(adapt.variables);
             renderSwitchesTab(adapt.switches);
-            showToast('Compared against ' + f.name, 'success');
+            showToast(`Compared against ${f.name} (Round ${res.round})`, 'success');
           } catch (err) {
             showToast('Could not parse comparison save: ' + err.message, 'danger');
           }
@@ -502,9 +508,43 @@
     renderSwitchesTab(adapt.switches);
   }
 
+  function applyComparisonBaseline(fileName, baseVars, baseSwitches, currentVarsArr, mode) {
+    const activeMode = mode || 'changed';
+    let matchedIds = null;
+    let round = 1;
+    if (compareBaseline) {
+      const prevMax = Math.max(currentVarsArr.length, compareBaseline.vars.length);
+      const prevSet = compareBaseline.matchedIds instanceof Set ? compareBaseline.matchedIds : null;
+      const prevMode = compareBaseline.mode || activeMode;
+      const nextSet = new Set();
+      const maxLen = Math.max(prevMax, baseVars.length);
+      for (let id = 1; id < maxLen; id++) {
+        if (prevSet && !prevSet.has(id)) continue;
+        if (!prevSet && !matchesVariableCompareMode(currentVarsArr[id], compareBaseline.vars[id], prevMode)) continue;
+        if (matchesVariableCompareMode(currentVarsArr[id], baseVars[id], activeMode)) {
+          nextSet.add(id);
+        }
+      }
+      matchedIds = nextSet;
+      round = (compareBaseline.round || 1) + 1;
+    }
+    compareBaseline = {
+      fileName,
+      vars: baseVars,
+      switches: baseSwitches,
+      matchedIds,
+      mode: activeMode,
+      round
+    };
+    return compareBaseline;
+  }
+
   function renderWolfRpgTab() {
     const charDropdown = document.getElementById('char-dropdown');
     const safeWolfName = escapeHtml(currentFile.name || 'SaveData.sav');
+    const wolfMode = currentFile.meta && currentFile.meta.wolfMode !== undefined
+      ? 'Mode 0x' + Number(currentFile.meta.wolfMode).toString(16).toUpperCase().padStart(2, '0')
+      : 'Protected';
     charDropdown.innerHTML = '<option>WOLF RPG Editor: ' + safeWolfName + '</option>';
     document.getElementById('badge-char-count').textContent = 'WOLF';
     document.getElementById('badge-item-count').textContent = '0';
@@ -523,8 +563,8 @@
     container.innerHTML = `
       <div style="grid-column: 1 / -1; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 24px; display: flex; flex-direction: column; gap: 16px;">
         <div>
-          <h3 style="color:var(--accent-sand); margin:0 0 4px 0;">WOLF RPG Editor Save Detected</h3>
-          <div style="color:var(--text-secondary); font-size:0.84rem;">File: <b>${safeWolfName}</b> (${formatBytes(currentFile.size)}) | Engine: WOLF RPG Editor Pro 3.50+</div>
+          <h3 style="color:var(--accent-sand); margin:0 0 4px 0;">WOLF RPG Editor Save Detected (Read-Only)</h3>
+          <div style="color:var(--text-secondary); font-size:0.84rem;">File: <b>${safeWolfName}</b> (${formatBytes(currentFile.size)}) | Engine: WOLF RPG Pro/Protected (v3.31+, ${escapeHtml(wolfMode)})</div>
         </div>
 
         <div style="background:var(--accent-amber-bg); border-left: 3px solid var(--accent-amber); padding: 14px 18px; border-radius: var(--radius-sm); font-size: 0.86rem; line-height: 1.5; color: var(--text-primary);">

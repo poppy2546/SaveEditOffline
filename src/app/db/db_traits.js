@@ -84,7 +84,7 @@
       row.className = `db-list-row ${currentDb.selectedId === item.id ? 'active' : ''} ${currentDb.modifiedIds.has(item.id) ? 'is-modified' : ''}`;
       row.innerHTML = `
         <div style="display:flex; align-items:center; gap:8px; min-width:0;">
-          <span class="db-row-id">#${escapeHtml(item.id)}</span>
+          <span class="db-row-id" title="Database ID #${escapeHtml(item.id)}">#${renderedCount}</span>
           <span class="db-row-name" title="${escapeHtml(name)}">${escapeHtml(name)}</span>
         </div>
         <span style="font-size:0.78rem; color:var(--text-secondary); font-family:var(--font-mono); white-space:nowrap;">${escapeHtml(getQuickPreviewBadge(item))}</span>

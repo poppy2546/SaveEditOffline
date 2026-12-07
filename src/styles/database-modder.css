@@ -53,7 +53,6 @@
     font-family: var(--font-sans);
   }
   .db-search-input:focus {
-    outline: none;
     border-color: var(--border-focus);
   }
 
@@ -140,10 +139,9 @@
     border-radius: var(--radius-md);
     padding: 7px 12px;
     flex: 1;
-    min-width: 200px;
+    min-width: 140px;
   }
   .db-name-input:focus {
-    outline: none;
     border-color: var(--border-focus);
   }
 
@@ -184,7 +182,6 @@
     resize: vertical;
   }
   .db-textarea:focus {
-    outline: none;
     border-color: var(--border-focus);
   }
 

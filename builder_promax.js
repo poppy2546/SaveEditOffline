@@ -130,6 +130,8 @@ const saveFormatBundleCode = [
   'src/formats/binary_utils.js',
   'src/formats/lsd_format.js',
   'src/formats/wolf_format.js',
+  'src/formats/sugarcube_format.js',
+  'src/formats/es3_format.js',
   'src/formats/save_diff.js',
   'src/formats/xml_format.js',
   'src/formats/save_validator.js',

@@ -1,8 +1,8 @@
   :root {
-    --p-bg: #0c0a08; --p-surface: #181512; --p-ink: #ffffff; --p-muted: #b8b2aa;
-    --p-accent: #c9a45a; --p-accent-ink: #0c0a08; --p-action: #c9a45a; --p-action-ink: #0c0a08;
-    --p-inv-bg: #ffffff; --p-inv-surface: #ecedec; --p-inv-ink: #0c0a08; --p-inv-muted: #66615b;
-    --p-inv-accent: #0c0a08; --p-inv-accent-ink: #ffffff; --p-inv-action: #0c0a08; --p-inv-action-ink: #ffffff;
+    --p-bg: #0d1117; --p-surface: #161b22; --p-ink: #c9d1d9; --p-muted: #8b949e;
+    --p-accent: #58a6ff; --p-accent-ink: #0d1117; --p-action: #58a6ff; --p-action-ink: #0d1117;
+    --p-inv-bg: #ffffff; --p-inv-surface: #ecedec; --p-inv-ink: #0d1117; --p-inv-muted: #66615b;
+    --p-inv-accent: #0d1117; --p-inv-accent-ink: #ffffff; --p-inv-action: #0d1117; --p-inv-action-ink: #ffffff;
     --action: var(--p-action);
     --action-ink: var(--p-action-ink);
     --font-display: "Instrument Sans", system-ui, sans-serif;
@@ -29,29 +29,29 @@
     --dur-ui: 150ms;
     --dur-modal: 170ms;
 
-    /* Workbench surface & ink tokens mapped to warm-black-gold (shadcn dark neutral + warm gold accent) */
+    /* Workbench surface & ink tokens mapped to GitHub Dark / Oceanic */
     --bg-main: var(--p-bg);
-    --bg-header: #12100e;
-    --bg-card: #181512;
-    --bg-card-hover: #211d19;
-    --bg-elevated: #28231e;
-    --bg-input: #090806;
-    --border-color: rgba(255, 255, 255, 0.16);
-    --border-subtle: rgba(255, 255, 255, 0.09);
-    --border-focus: #c9a45a;
-    --text-primary: #ffffff;
-    --text-secondary: #d4cec6;
-    --text-muted: #b8b2aa;
-    --accent-sand: #c9a45a;
-    --accent-sand-hover: #dbb86e;
-    --accent-sand-text: #0c0a08;
-    --accent-sage: #8a7240;
-    --accent-sage-bright: #e0be75;
-    --accent-sage-bg: #241e14;
-    --accent-amber: #e9c46a;
-    --accent-amber-bg: #2c2415;
-    --accent-terra: #e28570;
-    --accent-terra-bg: #321b16;
+    --bg-header: #131820;
+    --bg-card: #161b22;
+    --bg-card-hover: #1f252e;
+    --bg-elevated: #21262d;
+    --bg-input: #090c10;
+    --border-color: rgba(240, 246, 252, 0.16);
+    --border-subtle: rgba(240, 246, 252, 0.09);
+    --border-focus: #58a6ff;
+    --text-primary: #c9d1d9;
+    --text-secondary: #adb5bd;
+    --text-muted: #8b949e;
+    --accent-sand: #58a6ff;
+    --accent-sand-hover: #79c0ff;
+    --accent-sand-text: #0d1117;
+    --accent-sage: #2ea043;
+    --accent-sage-bright: #3fb950;
+    --accent-sage-bg: #12261e;
+    --accent-amber: #d29922;
+    --accent-amber-bg: #271e0f;
+    --accent-terra: #f85149;
+    --accent-terra-bg: #2c1618;
     --font-sans: var(--font-text);
     --radius-sm: var(--r-sm);
     --radius-md: var(--r-md);
@@ -68,12 +68,12 @@
   h1, h2, h3, h4, p, ul, ol { margin: 0; }
   code { font-family: var(--font-mono); }
   .wrap { margin-inline: auto; }
-  ::selection { background: rgba(201, 164, 90, 0.3); }
+  ::selection { background: rgba(88, 166, 255, 0.28); }
 
   ::placeholder { color: var(--text-muted); opacity: 0.95; }
 
-  a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
-    outline: 2px solid var(--accent-sand, #c9a45a);
+  a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
+    outline: 2px solid var(--accent-sand, #58a6ff);
     outline-offset: 2px;
   }
 

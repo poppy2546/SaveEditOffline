@@ -72,11 +72,35 @@
 
   // Tab switching in Save Editor
   window.switchTab = (tabId) => {
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === tabId));
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      const isActive = b.getAttribute('data-tab') === tabId;
+      b.classList.toggle('active', isActive);
+      b.setAttribute('aria-selected', String(isActive));
+      b.setAttribute('tabindex', isActive ? '0' : '-1');
+    });
     document.querySelectorAll('.section-panel').forEach(p => p.classList.toggle('active', p.id === tabId));
     if (tabId === 'tab-raw') renderRawTable();
   };
   document.querySelectorAll('.tab-btn').forEach(b => b.onclick = () => switchTab(b.getAttribute('data-tab')));
+  const navTabList = document.getElementById('main-nav-tabs');
+  if (navTabList && typeof navTabList.addEventListener === 'function') {
+    navTabList.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'Home' && e.key !== 'End') return;
+      const tabs = Array.from(navTabList.querySelectorAll('.tab-btn')).filter(b => b.style.display !== 'none');
+      if (tabs.length === 0) return;
+      const currentIdx = tabs.indexOf(document.activeElement);
+      if (currentIdx === -1) return;
+      e.preventDefault();
+      let nextIdx = currentIdx;
+      if (e.key === 'ArrowRight') nextIdx = (currentIdx + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') nextIdx = (currentIdx - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') nextIdx = 0;
+      else if (e.key === 'End') nextIdx = tabs.length - 1;
+      const targetTab = tabs[nextIdx];
+      switchTab(targetTab.getAttribute('data-tab'));
+      targetTab.focus();
+    });
+  }
 
   // Offline PWA registration & install prompt
   let deferredInstallPrompt = null;

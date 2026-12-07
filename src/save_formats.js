@@ -4,6 +4,8 @@
   const bin = root.SaveFormatBinaryUtils || (typeof require === 'function' ? require('./formats/binary_utils.js') : null);
   const lsd = root.SaveFormatLsd || (typeof require === 'function' ? require('./formats/lsd_format.js') : null);
   const wolf = root.SaveFormatWolf || (typeof require === 'function' ? require('./formats/wolf_format.js') : null);
+  const sugarcube = root.SaveFormatSugarCube || (typeof require === 'function' ? require('./formats/sugarcube_format.js') : null);
+  const es3 = root.SaveFormatEs3 || (typeof require === 'function' ? require('./formats/es3_format.js') : null);
   const diffMod = root.SaveFormatDiff || (typeof require === 'function' ? require('./formats/save_diff.js') : null);
   const xmlMod = root.SaveFormatXml || (typeof require === 'function' ? require('./formats/xml_format.js') : null);
   const valMod = root.SaveFormatValidator || (typeof require === 'function' ? require('./formats/save_validator.js') : null);
@@ -27,7 +29,9 @@
   } = bin;
 
   const { parseLsd, serializeLsd } = lsd;
-  const { isWolfMagicBytes, isWolfDatFileName, isWolfDirectFileName, makeWolfResult } = wolf;
+  const { isWolfMagicBytes, isWolfDatFileName, isWolfDirectFileName, parseWolfSave, serializeWolfMode00 } = wolf;
+  const { tryParseSugarCube, serializeSugarCube } = sugarcube;
+  const { parseEs3Sync } = es3;
   const { computeSaveDiff } = diffMod;
   const { parseXml, serializeXml, looksLikeXml } = xmlMod;
   const { validateSaveData, verifyRoundTripBeforeExport: verifyRoundTripCore } = valMod;
@@ -171,7 +175,11 @@
       }
     }
 
-    // 1b. Ren'Py (.save — ZIP archive containing Pickle `log`)
+    // 1b. SugarCube 2 (.save when not ZIP) or Ren'Py (.save — ZIP archive containing Pickle `log`)
+    if (ext === '.save' && !isZipMagic) {
+      const scRes = tryParseSugarCube(rawBytes, resolvedLibs.LZString);
+      if (scRes) return scRes;
+    }
     if (isZipMagic || ext === '.save') {
       if (!resolvedLibs.RenpyZip || !resolvedLibs.RenpyPickleDecode) {
         throw new Error('RenpyZip and RenpyPickleDecode libraries are required to parse Ren\'Py .save files.');
@@ -254,11 +262,16 @@
       return parseLsd(rawBytes);
     }
 
+    // 5b. Unity Easy Save 3 (.es3 — plain JSON or AES-CBC encrypted)
+    if (ext === '.es3') {
+      return parseEs3Sync(rawBytes, name);
+    }
+
     // 6a. Wolf RPG explicit magic or .sav / savedata / system.sav
     const isWolfDatName = isWolfDatFileName(baseNameLower);
     const isWolfDirectName = isWolfDirectFileName(ext, baseNameLower);
     if (isWolfMagic || isWolfDirectName) {
-      return makeWolfResult(rawBytes, name);
+      return parseWolfSave(rawBytes, name);
     }
 
     // 7. Generic formats (checked BEFORE Wolf fallback for Save*.dat)
@@ -272,7 +285,7 @@
         const text = resolvedLibs.pako.ungzip(rawBytes, { to: 'string' });
         return parseCompressedPayload(text, 'gzip', 'Gzip-compressed');
       } catch (e) {
-        if (isWolfDatName) return makeWolfResult(rawBytes, name);
+        if (isWolfDatName) return parseWolfSave(rawBytes, name);
         throw new Error('Corrupt Gzip file: ' + (e && e.message ? e.message : String(e)));
       }
     }
@@ -286,7 +299,7 @@
         const text = resolvedLibs.pako.inflate(rawBytes, { to: 'string' });
         return parseCompressedPayload(text, 'zlib', 'Zlib-compressed');
       } catch (e) {
-        if (isWolfDatName) return makeWolfResult(rawBytes, name);
+        if (isWolfDatName) return parseWolfSave(rawBytes, name);
         throw new Error('Corrupt Zlib file: ' + (e && e.message ? e.message : String(e)));
       }
     }
@@ -375,9 +388,13 @@
       }
     }
 
-    // 6b. Wolf RPG fallback for Save*.dat
+    // 6b. Twine SugarCube 2 (LZString JSON for .tws/.txt/.json/other)
+    const scFallback = tryParseSugarCube(rawBytes, resolvedLibs.LZString);
+    if (scFallback) return scFallback;
+
+    // 6c. Wolf RPG fallback for Save*.dat
     if (isWolfDatName) {
-      return makeWolfResult(rawBytes, name);
+      return parseWolfSave(rawBytes, name);
     }
 
     throw new Error('Unsupported or unrecognized save file format' + (name ? ' (' + name + ')' : '') + '.');
@@ -418,6 +435,9 @@
 
     if (format === 'wolf_rpg' || (rootObj && rootObj.__wolf_rpg__)) {
       throw new Error('WOLF RPG saves are encrypted/checksummed and read-only in this editor.');
+    }
+    if (format === 'es3_encrypted' || (rootObj && rootObj.__es3_encrypted__)) {
+      throw new Error('Encrypted .es3 file must be unlocked with a password before exporting.');
     }
 
     switch (format) {
@@ -470,6 +490,9 @@
       case 'rpgmaker_lsd':
         return serializeLsd(rootObj);
 
+      case 'wolf_rpg_std':
+        return serializeWolfMode00(rootObj);
+
       case 'gzip_json':
       case 'gzip_xml':
       case 'gzip_text': {
@@ -506,6 +529,10 @@
         return { bytes: toUint8Array(deflated), mimeType: 'application/octet-stream' };
       }
 
+      case 'sugarcube2':
+        return serializeSugarCube(rootObj, resolvedLibs.LZString);
+
+      case 'es3_json':
       case 'json': {
         const str = serializeJsonWithMeta(rootObj, meta);
         return { bytes: utf8Encode(str), mimeType: 'application/json;charset=utf-8' };

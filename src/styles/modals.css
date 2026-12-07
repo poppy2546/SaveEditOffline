@@ -2,7 +2,7 @@
   .confirm-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(8, 7, 5, 0.78);
+    background: rgba(1, 4, 9, 0.8);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -96,7 +96,7 @@
   }
   .kbd-tag {
     border-color: var(--border-color);
-    color: #f3d284;
+    color: #e3b341;
   }
   #save-error-banner {
     opacity: 0;
@@ -174,12 +174,12 @@
   .diff-validation-errors {
     background: var(--accent-terra-bg);
     border: 1px solid var(--accent-terra);
-    color: #f4aca0;
+    color: #ffa198;
   }
   .diff-validation-warnings {
     background: var(--accent-amber-bg);
     border: 1px solid var(--accent-amber);
-    color: #f3d284;
+    color: #e3b341;
   }
   .diff-table-wrap {
     overflow: auto;
@@ -218,8 +218,8 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .diff-val-before { color: #f4aca0; }
-  .diff-val-after { color: #e0be75; }
+  .diff-val-before { color: #ffa198; }
+  .diff-val-after { color: #79c0ff; }
   .diff-badge {
     display: inline-block;
     padding: 2px 7px;
@@ -229,9 +229,9 @@
     font-weight: 600;
     text-transform: uppercase;
   }
-  .diff-badge-changed { background: var(--accent-amber-bg); color: #f3d284; border: 1px solid #8a6c2d; }
+  .diff-badge-changed { background: var(--accent-amber-bg); color: #e3b341; border: 1px solid #9e6a03; }
   .diff-badge-added { background: var(--accent-sage-bg); color: var(--accent-sage-bright); border: 1px solid var(--accent-sage); }
-  .diff-badge-removed { background: var(--accent-terra-bg); color: #f4aca0; border: 1px solid #8a4332; }
+  .diff-badge-removed { background: var(--accent-terra-bg); color: #ffa198; border: 1px solid #b62324; }
   .diff-backup-opt {
     display: flex;
     align-items: center;
@@ -273,8 +273,8 @@
   }
   .toast-undo {
     background: var(--bg-card);
-    color: #f3d284;
-    border: 1px solid #8a6c2d;
+    color: #e3b341;
+    border: 1px solid #9e6a03;
     border-radius: var(--radius-sm);
     padding: 4px 10px;
     font-size: 0.8125rem;
@@ -296,8 +296,23 @@
       word-break: break-word;
       transform-origin: bottom center;
     }
+    .toast-undo {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      min-width: 44px;
+    }
+    .footer a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+    .pwa-install-btn {
+      align-items: center;
+      min-height: 44px;
+    }
   }
-  .toast-undo:hover { background: #3a341e; border-color: var(--accent-amber); }
+  .toast-undo:hover { background: #2e2412; border-color: var(--accent-amber); }
   .toast.success { border-color: var(--accent-sage-bright); background: var(--accent-sage-bg); color: var(--text-primary); }
   .toast.warn { border-color: var(--accent-amber); background: var(--accent-amber-bg); }
   .toast.error, .toast.danger { border-color: var(--accent-terra); background: var(--accent-terra-bg); }

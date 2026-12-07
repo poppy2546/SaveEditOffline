@@ -30,6 +30,16 @@
       errors.push('WOLF RPG saves are encrypted/checksummed and read-only in this editor.');
       return { valid: false, errors, warnings };
     }
+    if (format === 'es3_encrypted' || rootObj.__es3_encrypted__) {
+      errors.push('Encrypted .es3 file must be unlocked with a password before exporting.');
+      return { valid: false, errors, warnings };
+    }
+    if (format === 'wolf_rpg_std' || engine === 'wolf_std') {
+      const gold = rootObj.party && rootObj.party._gold;
+      if (gold !== undefined && (!Number.isFinite(gold) || gold < INT32_MIN || gold > INT32_MAX)) {
+        errors.push('WOLF RPG money (' + gold + ') must be within 32-bit signed integer range.');
+      }
+    }
 
     const visited = new Set();
     let entries = 0;

@@ -277,6 +277,19 @@
   let varsRenderLimit = 250;
   let switchesRenderLimit = 250;
 
+  function matchesVariableCompareMode(val, baseVal, mode) {
+    if (mode === 'all') return true;
+    if (mode === 'unchanged') return (val ?? 0) === (baseVal ?? 0);
+    if (mode === 'increased' || mode === 'decreased') {
+      if (typeof val === 'boolean' || typeof baseVal === 'boolean') return false;
+      const cur = Number(val ?? 0);
+      const prev = Number(baseVal ?? 0);
+      if (!Number.isFinite(cur) || !Number.isFinite(prev)) return false;
+      return mode === 'increased' ? cur > prev : cur < prev;
+    }
+    return (val ?? 0) !== (baseVal ?? 0);
+  }
+
   function renderVariablesTab(varsObj) {
     const container = document.getElementById('variables-cards-container');
     container.innerHTML = '';
@@ -286,6 +299,11 @@
     }
     const varsArr = getJsonExArray(varsObj['@data'] || varsObj._data || varsObj);
     const nonZeroOnly = document.getElementById('vars-nonzero-only').checked;
+    const compareModeEl = document.getElementById('vars-compare-mode');
+    const compareMode = (compareModeEl && compareModeEl.value) || 'changed';
+    if (compareBaseline && !(compareBaseline.matchedIds instanceof Set)) {
+      compareBaseline.mode = compareMode;
+    }
     const q = document.getElementById('variables-search').value.trim().toLowerCase().replace(/^#/, '');
     const diffBanner = document.getElementById('vars-diff-banner');
 
@@ -298,7 +316,9 @@
       const val = varsArr[id];
       const baseVal = compareBaseline ? compareBaseline.vars[id] : undefined;
       if (compareBaseline) {
-        if ((val ?? 0) === (baseVal ?? 0)) continue;
+        if (compareBaseline.matchedIds instanceof Set && !compareBaseline.matchedIds.has(id)) continue;
+        if (!matchesVariableCompareMode(val, baseVal, compareMode)) continue;
+        if (compareMode === 'all' && val === undefined && baseVal === undefined && !(gameData.variables && gameData.variables[id])) continue;
       } else {
         if (nonZeroOnly && (val === undefined || val === null || val === 0 || val === '0')) continue;
         if (!nonZeroOnly && (val === undefined || val === null) && !(gameData.variables && gameData.variables[id])) continue;
@@ -311,7 +331,20 @@
       if (rendered >= varsRenderLimit) continue;
       rendered++;
 
-      const diffSub = compareBaseline ? ` <span style="color:var(--accent-sand); font-size:0.78rem;">(Was: ${escapeHtml(String(baseVal ?? 0))})</span>` : '';
+      let diffSub = '';
+      if (compareBaseline) {
+        const oldDisplay = escapeHtml(String(baseVal ?? 0));
+        let gapText = '';
+        if (typeof val !== 'boolean' && typeof baseVal !== 'boolean') {
+          const curNum = Number(val ?? 0);
+          const oldNum = Number(baseVal ?? 0);
+          if (Number.isFinite(curNum) && Number.isFinite(oldNum)) {
+            const gap = curNum - oldNum;
+            gapText = `, Gap: ${gap > 0 ? '+' : ''}${gap}`;
+          }
+        }
+        diffSub = ` <span style="color:var(--accent-sand); font-size:0.78rem;">(Old: ${oldDisplay}${gapText})</span>`;
+      }
       const hintSub = hasAsciiHint ? `<div style="font-size:0.78rem; color:var(--accent-sage-bright);">${escapeHtml(enHint)}</div>` : '';
       const card = document.createElement('div');
       card.className = 'item-card';
@@ -345,7 +378,8 @@
     if (diffBanner) {
       if (compareBaseline) {
         diffBanner.style.display = 'block';
-        diffBanner.textContent = `Comparing against ${compareBaseline.fileName}: Showing ${count} changed variable(s).`;
+        const roundLabel = compareBaseline.round && compareBaseline.round > 1 ? ` (Round ${compareBaseline.round}, ${compareMode})` : ` (${compareMode})`;
+        diffBanner.textContent = `Comparing against ${compareBaseline.fileName}${roundLabel}: Showing ${count} variable(s).`;
       } else {
         diffBanner.style.display = 'none';
       }
@@ -364,6 +398,40 @@
           renderVariablesTab(varsObj);
         } : null
       );
+    }
+  }
+
+  function renderEs3LockedTab() {
+    const container = document.getElementById('char-stats-container');
+    if (!container) return;
+    const safeName = escapeHtml(currentFile.name || 'SaveFile.es3');
+    container.innerHTML = `
+      <div style="grid-column:1/-1;background:var(--bg-card);border:1px solid var(--border-color);border-radius:var(--radius-lg);padding:24px;display:flex;flex-direction:column;gap:12px;">
+        <h3 style="color:var(--accent-sand);margin:0;">Encrypted Unity Easy Save 3 (.es3)</h3>
+        <div style="color:var(--text-secondary);font-size:0.84rem;">File: <b>${safeName}</b> (${formatBytes(currentFile.size)})</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input type="password" id="es3-password-input" class="toolbar-input" placeholder="Enter Easy Save 3 password..." autocomplete="off">
+          <button type="button" id="btn-es3-unlock" class="btn btn-primary btn-sm">Unlock .es3</button>
+        </div>
+      </div>`;
+    const btn = document.getElementById('btn-es3-unlock');
+    const pwdInput = document.getElementById('es3-password-input');
+    if (btn && pwdInput) {
+      btn.onclick = async () => {
+        try {
+          const dec = await SaveFormatEs3.decryptEs3Bytes(currentFile.parsedRoot.rawBytes, pwdInput.value, typeof pako !== 'undefined' ? pako : null);
+          currentFile.parsedRoot = dec.root;
+          currentFile.format = dec.format;
+          currentFile.meta = dec.meta;
+          currentFile._es3Password = pwdInput.value;
+          currentFile.originalRoot = JSON.parse(JSON.stringify(dec.root));
+          labelFormat.textContent = dec.formatLabel;
+          setupVisualEditor();
+          showToast('Decrypted .es3 file.', 'success');
+        } catch (err) {
+          showToast(err && err.message ? err.message : 'Failed to decrypt .es3 file.', 'danger');
+        }
+      };
     }
   }
 
